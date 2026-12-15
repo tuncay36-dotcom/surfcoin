@@ -139,27 +139,24 @@ async function init(){
     await save();
   }else{
     j=d.j||0;u=d.u||0;refBy=d.refBy||"";rc=d.rc||0;re=d.re||0;watched=d.watched||{};
-    if(d.refs){
-      let keys=Object.keys(d.refs);
-      if(keys.length!==rc){rc=keys.length;await save()}
-      document.getElementById("rlist").innerHTML="<b>Invited IDs:</b> "+keys.map(k=>"#"+k).join(", ");
-    }
   }
-  ui();loadAds();
+  ui();loadAds();loadRefList();
 }
 
 async function loadRefList(){
   if(!uid)return;
-  let d=await api(`users/${uid}/refs`);
-  let el=document.getElementById("rlist");
-  if(!d){el.innerText="";return}
-  let keys=Object.keys(d);
-  let minEarned=keys.length*50;
+  let [d,allU]=await Promise.all([api(`users/${uid}`),api("users")]);
+  let idSet=new Set(d?.refs?Object.keys(d.refs):[]);
+  if(allU)Object.entries(allU).forEach(([k,v])=>{if(v&&String(v.refBy)===uid)idSet.add(k)});
+  let keys=[...idSet];
+  let realCnt=Math.max(keys.length,d?.rc||0);
+  let minEarned=realCnt*50;
   let changed=false;
-  if(keys.length!==rc){rc=keys.length;changed=true}
+  if(realCnt!==rc){rc=realCnt;changed=true}
   if(re<minEarned){let diff=minEarned-re;re=minEarned;j+=diff;changed=true}
   if(changed){await save();ui()}
-  el.innerHTML="<b>Invited IDs:</b> "+keys.map(k=>"#"+k).join(", ");
+  let el=document.getElementById("rlist");
+  el.innerHTML=keys.length?"<b>Invited IDs:</b> "+keys.map(k=>"#"+k).join(", "):"";
 }
 
 async function loadAds(){
