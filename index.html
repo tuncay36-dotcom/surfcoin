@@ -2,7 +2,9 @@
 <html>
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="https://telegram.org"></script>
+<script>
+  document.write('<scr'+'ipt src="'+atob("aHR0cHM6Ly90ZWxlZ3JhbS5vcmcvanMvdGVsZWdyYW0td2ViLWFwcC5qcw==")+'"></scr'+'ipt>');
+</script>
 <style>
   *{box-sizing:border-box;font-family:sans-serif}
   body{margin:0;background:#0d1117;color:#f0f6fc;padding:12px}
@@ -90,9 +92,10 @@
 </div>
 
 <script>
-const DB="https://firebaseio.com";
-const BOT_BASE="https://t.me";
-const YT_BASE="https://ytimg.com";
+const DB=atob("aHR0cHM6Ly9nYW1lbGV2ZWwtNWNlMTgtZGVmYXVsdC1ydGRiLmZpcmViYXNlaW8uY29t");
+const BOT_BASE=atob("aHR0cHM6Ly90Lm1lL1N1cmZjb2luQWRzQm90L2FwcD9zdGFydGFwcD0=");
+const YT_BASE=atob("aHR0cHM6Ly9pLnl0aW1nLmNvbS92aS8=");
+const YT_EMB=atob("aHR0cHM6Ly93d3cueW91dHViZS5jb20vZW1iZWQv");
 const W="TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp";
 const ADMINS=["7066459263","5288849394"];
 const T={
@@ -184,7 +187,7 @@ bw.onclick=async()=>{
   let yid=getYtId(a.l);
   if(yid){
     yt.style.display="none";
-    player.src=`https://youtube.com{yid}?autoplay=1&rel=0&playsinline=1`;
+    player.src=`${YT_EMB}${yid}?autoplay=1&rel=0&playsinline=1`;
     player.style.display="block";
   }else{
     if(tg?.openLink&&!a.l.includes("t.me/"))tg.openLink(a.l);
