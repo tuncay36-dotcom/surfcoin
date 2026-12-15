@@ -5,9 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<script>
-  document.write('<scr'+'ipt src="'+atob("aHR0cHM6Ly90ZWxlZ3JhbS5vcmcvanMvdGVsZWdyYW0td2ViLWFwcC5qcw==")+'"></scr'+'ipt>');
-</script>
+<script src="https://telegram.org"></script>
 <style>
   *{box-sizing:border-box;font-family:sans-serif}
   body{margin:0;background:#0d1117;color:#f0f6fc;padding:12px}
@@ -118,7 +116,7 @@ const sw=x=>{["ref","tasks","wal","adm"].forEach(k=>{document.getElementById("p-
 const validTx=tx=>/^[a-fA-F0-9]{64}$/.test(tx);
 const validW=w=>/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(w);
 const api=(p,m="GET",b=null)=>fetch(`${DB}/${p}.json?t=${Date.now()}`,{method:m,body:b?JSON.stringify(b):null}).then(x=>x.json());
-const save=()=>uid?api(`users/${uid}`,"PATCH",{j,u,refBy,rc,re}):null;
+const save=()=>uid?api(`users/${uid}`,"PATCH",{j,u,refBy}):null;
 const spam=()=>{if(Date.now()-lastAct<30000){say(T[lang].wait,1);return 1}lastAct=Date.now();return 0};
 const getYtId=url=>{if(!url)return null;let m=url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);return m?m[1]:null};
 
@@ -126,28 +124,31 @@ async function init(){
   if(!uid){say("Please open via Telegram",1);loadAds();return}
   rlink.value=BOT_BASE+uid;
   let d=await api(`users/${uid}`);
-  
+  const isNew=!d||typeof d!=="object"||(!d.joined&&d.j===undefined);
+
   const urlParams=new URLSearchParams(window.location.search);
   let sp=tg?.initDataUnsafe?.start_param||urlParams.get("tgWebAppStartParam")||urlParams.get("startapp")||"";
   sp=String(sp).replace("ref_","").trim();
 
-  if(!d){
+  if(isNew){
     if(sp&&sp!==uid&&/^\d+$/.test(sp)){
       let inv=await api(`users/${sp}`);
-      if(inv){
+      if(inv&&typeof inv==="object"){
         refBy=sp;
-        let currentRefs=inv.refs||{};
-        currentRefs[uid]=Date.now();
-        let newCount=Object.keys(currentRefs).length;
-        await api(`users/${sp}`,"PATCH",{
-          j:(Number(inv.j)||0)+50,
-          rc:Math.max((Number(inv.rc)||0)+1,newCount),
-          re:(Number(inv.re)||0)+50,
-          refs:currentRefs
-        });
+        let currentRefs=(inv.refs&&typeof inv.refs==="object")?inv.refs:{};
+        if(!currentRefs[uid]){
+          currentRefs[uid]=Date.now();
+          let newCount=Math.max(Object.keys(currentRefs).length,(Number(inv.rc)||0)+1);
+          await api(`users/${sp}`,"PATCH",{
+            j:(Number(inv.j)||0)+50,
+            rc:newCount,
+            re:(Number(inv.re)||0)+50,
+            refs:currentRefs
+          });
+        }
       }
     }
-    await save();
+    await api(`users/${uid}`,"PATCH",{j:0,u:0,refBy,rc:0,re:0,joined:Date.now()});
   }else{
     j=Number(d.j)||0;
     u=Number(d.u)||0;
@@ -155,6 +156,7 @@ async function init(){
     rc=Number(d.rc)||0;
     re=Number(d.re)||0;
     watched=d.watched||{};
+    if(!d.joined)await api(`users/${uid}`,"PATCH",{joined:Date.now()});
   }
   ui();
   loadAds();
@@ -164,36 +166,36 @@ async function init(){
 async function loadRefList(){
   if(!uid)return;
   let [d,allU]=await Promise.all([api(`users/${uid}`),api("users")]);
-  let idSet=new Set(d?.refs?Object.keys(d.refs):[]);
-  
+  let idSet=new Set((d?.refs&&typeof d.refs==="object")?Object.keys(d.refs):[]);
+
   if(allU&&typeof allU==="object"){
     Object.entries(allU).forEach(([k,v])=>{
-      if(v&&v.refBy&&String(v.refBy)===String(uid)&&String(k)!==String(uid)){
+      if(v&&typeof v==="object"&&v.refBy&&String(v.refBy)===String(uid)&&String(k)!==String(uid)){
         idSet.add(String(k));
       }
     });
   }
-  
+
   let keys=[...idSet];
-  let realCnt=Math.max(keys.length,Number(d?.rc)||0);
+  let dbRc=Number(d?.rc)||0;
+  let dbRe=Number(d?.re)||0;
+  let earnedFromCount=Math.floor(dbRe/50);
+  let realCnt=Math.max(keys.length,dbRc,earnedFromCount);
   let minEarned=realCnt*50;
-  let changed=false;
+  let realRe=Math.max(dbRe,minEarned);
 
-  if(realCnt!==rc){rc=realCnt;changed=true}
-  if(re<minEarned){
-    let diff=minEarned-re;
-    re=minEarned;
-    j+=diff;
-    changed=true;
-  }
+  rc=realCnt;
+  re=realRe;
+  j=Number(d?.j)||j;
+  u=Number(d?.u)||u;
 
-  if(changed){
-    let updatedRefs=d?.refs||{};
+  if(realCnt!==dbRc||realRe!==dbRe||keys.length>Object.keys(d?.refs||{}).length){
+    let updatedRefs=(d?.refs&&typeof d.refs==="object")?d.refs:{};
     keys.forEach(k=>{if(!updatedRefs[k])updatedRefs[k]=Date.now()});
-    await api(`users/${uid}`,"PATCH",{j,rc,re,refs:updatedRefs});
-    ui();
+    await api(`users/${uid}`,"PATCH",{rc:realCnt,re:realRe,refs:updatedRefs});
   }
-  
+
+  ui();
   let el=document.getElementById("rlist");
   el.innerHTML=keys.length?"<b>Invited IDs:</b> "+keys.map(k=>"#"+k).join(", "):"";
 }
