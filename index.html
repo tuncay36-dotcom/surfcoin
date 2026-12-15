@@ -1,28 +1,101 @@
-{
-  "rules": {
-    "users": {
-      "$uid": {
-        ".read": true,
-        ".write": true
-      }
-    },
-    "ads": {
-      ".read": true,
-      ".write": true
-    },
-    "deposits": {
-      ".read": true,
-      ".write": true
-    },
-    "reqs": {
-      ".read": true,
-      ".write": true
-    },
-    "refLogs": {
-      "$uid": {
-        ".read": true,
-        ".write": true
-      }
-    }
-  }
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AdStream Admin</title>
+<style>
+  *{box-sizing:border-box;font-family:sans-serif}
+  body{margin:0;background:#0f172a;color:#f8fafc;padding:16px}
+  h2{margin:16px 0 8px;font-size:16px;color:#38bdf8;border-bottom:1px solid #334155;padding-bottom:6px}
+  .item{background:#1e293b;padding:12px;border-radius:10px;margin-bottom:10px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  button{background:#22c55e;color:#fff;border:none;padding:8px 12px;border-radius:8px;font-weight:700;cursor:pointer}
+  button.red{background:#ef4444}
+  .code{font-family:monospace;font-size:11px;color:#94a3b8;word-break:break-all}
+</style>
+</head>
+<body>
+
+<div id="auth">
+  <h2>Admin Girişi</h2>
+  <input id="pw" type="password" placeholder="Admin Şifresi" style="padding:10px;border-radius:8px;border:none;width:200px">
+  <button onclick="login()">Giriş</button>
+</div>
+
+<div id="panel" style="display:none">
+  <h2>💳 Bekleyen Yatırımlar (Deposits)</h2>
+  <div id="deps">Yükleniyor...</div>
+
+  <h2>💸 Bekleyen Çekimler (Withdrawals)</h2>
+  <div id="reqs">Yükleniyor...</div>
+
+  <h2>📢 Aktif Reklamlar (Ads)</h2>
+  <div id="ads">Yükleniyor...</div>
+</div>
+
+<script>
+const DB = "https://firebaseio.com";
+const ADMIN_PASS = "123456"; // Burayı kendi şifrenizle değiştirin
+
+function login() {
+  if (pw.value !== ADMIN_PASS) return alert("Hatalı şifre!");
+  auth.style.display = "none";
+  panel.style.display = "block";
+  loadAll();
 }
+
+async function loadAll() {
+  // 1. Deposits
+  const d = await fetch(`${DB}/deposits.json`).then(r=>r.json()) || {};
+  deps.innerHTML = Object.entries(d).filter(([,v])=>v.st==="pending").map(([k,v])=>`
+    <div class="item">
+      <div><b>UID:</b> ${v.uid} • <b>${v.tutar} USDT</b><div class="code">TxID: ${v.txid}</div></div>
+      <div>
+        <button onclick="okDep('${k}','${v.uid}',${v.tutar})">Onayla</button>
+        <button class="red" onclick="del('${DB}/deposits/${k}.json')">Sil</button>
+      </div>
+    </div>`).join("") || "Bekleyen yatırım yok.";
+
+  // 2. Withdrawals
+  const q = await fetch(`${DB}/reqs.json`).then(r=>r.json()) || {};
+  reqs.innerHTML = Object.entries(q).filter(([,v])=>v.st==="pending").map(([k,v])=>`
+    <div class="item">
+      <div><b>UID:</b> ${v.uid} • <b>${v.amount} USDT</b><div class="code">Adres: ${v.addr}</div></div>
+      <div>
+        <button onclick="okReq('${k}')">Ödendi</button>
+        <button class="red" onclick="del('${DB}/reqs/${k}.json')">Sil</button>
+      </div>
+    </div>`).join("") || "Bekleyen çekim yok.";
+
+  // 3. Ads
+  const a = await fetch(`${DB}/ads.json`).then(r=>r.json()) || {};
+  ads.innerHTML = Object.entries(a).map(([k,v])=>`
+    <div class="item">
+      <div><b>${v.b}</b> (${v.kalan} gösterim kaldı)<div class="code">${v.l}</div></div>
+      <button class="red" onclick="del('${DB}/ads/${k}.json')">Kaldır</button>
+    </div>`).join("") || "Reklam yok.";
+}
+
+async function okDep(key, uid, tutar) {
+  const u = await fetch(`${DB}/users/${uid}.json`).then(r=>r.json()) || {};
+  const yeniUsdt = Number(((+u.usdt || 0) + Number(tutar)).toFixed(4));
+  await fetch(`${DB}/users/${uid}/usdt.json`, {method:"PUT", body:JSON.stringify(yeniUsdt)});
+  await fetch(`${DB}/deposits/${key}/st.json`, {method:"PUT", body:JSON.stringify("approved")});
+  alert("Bakiye eklendi!");
+  loadAll();
+}
+
+async function okReq(key) {
+  await fetch(`${DB}/reqs/${key}/st.json`, {method:"PUT", body:JSON.stringify("paid")});
+  alert("Ödendi olarak işaretlendi!");
+  loadAll();
+}
+
+async function del(url) {
+  if (!confirm("Silinsin mi?")) return;
+  await fetch(url, {method:"DELETE"});
+  loadAll();
+}
+</script>
+</body>
+</html>
