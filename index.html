@@ -106,7 +106,7 @@
 </nav>
 
 <script>
-const DB = "https://" + "firebaseio.com";
+const DB = "https://firebaseio.com";
 const BOT = "SurfcoinAdsBot";
 const APP = "app";
 
@@ -138,26 +138,28 @@ const rc_el = document.getElementById("rc"), re_el = document.getElementById("re
 async function init() {
   applyLang();
   rlink.value = "https://t.me" + BOT + "/" + APP + "?startapp=" + uid;
-  let u = await fetch(DB + "/users/" + uid + ".json").then(x => x.json());
-  if (u) {
-    jeton = +u.jeton || 0; usdt = +u.usdt || 0; refBy = u.refBy || ""; rc = +u.refs || 0; re = +u.refEarn || 0;
-  } else {
-    if (rawRef && rawRef !== uid) {
-      let rs = await fetch(DB + "/users/" + rawRef + ".json").then(x => x.json());
-      if (rs) {
-        refBy = rawRef;
-        await fetch(DB + "/users/" + rawRef + ".json", {method:"PATCH", body:JSON.stringify({refs:(+rs.refs||0)+1, jeton:(+rs.jeton||0)+50, refEarn:(+rs.refEarn||0)+50})});
-        await fetch(DB + "/refLogs/" + rawRef + "/" + uid + ".json", {method:"PUT", body:JSON.stringify({n:uname, d:new Date().toLocaleDateString()})});
+  try {
+    let u = await fetch(DB + "/users/" + uid + ".json").then(x => x.json());
+    if (u) {
+      jeton = +u.jeton || 0; usdt = +u.usdt || 0; refBy = u.refBy || ""; rc = +u.refs || 0; re = +u.refEarn || 0;
+    } else {
+      if (rawRef && rawRef !== uid) {
+        let rs = await fetch(DB + "/users/" + rawRef + ".json").then(x => x.json());
+        if (rs) {
+          refBy = rawRef;
+          await fetch(DB + "/users/" + rawRef + ".json", {method:"PATCH", body:JSON.stringify({refs:(+rs.refs||0)+1, jeton:(+rs.jeton||0)+50, refEarn:(+rs.refEarn||0)+50})});
+          await fetch(DB + "/refLogs/" + rawRef + "/" + uid + ".json", {method:"PUT", body:JSON.stringify({n:uname, d:new Date().toLocaleDateString()})});
+        }
       }
+      await fetch(DB + "/users/" + uid + ".json", {method:"PUT", body:JSON.stringify({n:uname, jeton:0, usdt:0, refBy, refs:0, refEarn:0})});
     }
-    await fetch(DB + "/users/" + uid + ".json", {method:"PUT", body:JSON.stringify({n:uname, jeton:0, usdt:0, refBy, refs:0, refEarn:0})});
-  }
-  ui(); loadRefs();
-  let a = await fetch(DB + "/ads.json").then(x => x.json());
-  if (a) {
-    let l = Object.entries(a).map(([id, v]) => ({id, ...v})).filter(x => (x.kalan ?? 1) > 0);
-    if (l.length) r = l;
-  }
+    ui(); loadRefs();
+    let a = await fetch(DB + "/ads.json").then(x => x.json());
+    if (a) {
+      let l = Object.entries(a).map(([id, v]) => ({id, ...v})).filter(x => (x.kalan ?? 1) > 0);
+      if (l.length) r = l;
+    }
+  } catch (e) {}
   draw();
 }
 
