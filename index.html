@@ -66,10 +66,13 @@
 </div>
 
 <script>
-const DB="https://firebaseio.com",W="TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp";
+const SL=String.fromCharCode(47);
+const DB="https:"+SL+SL+"firebaseio.com";
+const W="TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp";
 const T={en:{noT:"No Active Ads",noD:"Add an ad below or check later",noB:"🚫 No Ads",wB:"▶️ Watch & Earn",ok:"Done!",er:"Error / Low Balance"},ru:{noT:"Нет рекламы",noD:"Добавьте рекламу ниже",noB:"🚫 Нет рекламы",wB:"▶️ Смотреть",ok:"Готово!",er:"Ошибка / Мало средств"}};
 const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand()}
-let uid=localStorage.getItem("sc_id")||("u"+Math.floor(Math.random()*89999+10000));localStorage.setItem("sc_id",uid);
+let tgId=tg?.initDataUnsafe?.user?.id?("u"+tg.initDataUnsafe.user.id):"";
+let uid=tgId||localStorage.getItem("sc_id")||("u"+Math.floor(Math.random()*89999+10000));localStorage.setItem("sc_id",uid);
 let lang="en",j=0,u=0,refBy="",rc=0,re=0,i=0,busy=0,r=[];
 const msg=document.getElementById("msg"),vj=document.getElementById("vj"),vu=document.getElementById("vu"),wb=document.getElementById("wb"),yt=document.getElementById("yt"),bw=document.getElementById("bw"),lbtn=document.getElementById("lbtn"),rlink=document.getElementById("rlink"),rt=document.getElementById("rt"),rb=document.getElementById("rb"),rl=document.getElementById("rl"),rq=document.getElementById("rq");
 const say=(t,e)=>{msg.innerText=t;msg.style.background=e?"#ef4444":"#10b981";msg.style.display="block";setTimeout(()=>msg.style.display="none",2e3)};
@@ -83,7 +86,7 @@ function draw(){
   i%=r.length;let c=r[i],s=+c.sure||5,w=+c.odul||5;
   wb.innerText=`🎬 ${s}s • +${w} 🪙 (${r.length})`;document.getElementById("st-t").innerText=c.b||"Ad";document.getElementById("st-d").innerText=c.a||c.l||"";bw.innerText=`${T[lang].wB} (+${w} 🪙)`;bw.disabled=0;
   let m=c.l?.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/))([^&?\/]+)/);
-  yt.style.display=m?"block":"none";if(m)yt.src=`https://youtube.com{m[1]}/mqdefault.jpg`;
+  yt.style.display=m?"block":"none";if(m)yt.src="https:"+SL+SL+"ytimg.com"+SL+"vi"+SL+m[1]+SL+"mqdefault.jpg";
 }
 
 bw.onclick=()=>{
@@ -145,7 +148,7 @@ document.getElementById("bwd").onclick=async()=>{
 
 (async()=>{
   try{
-    rlink.value=`https://t.me{uid}`;
+    rlink.value="https:"+SL+SL+"t.me"+SL+"SurfcoinAdsBot"+SL+"app?startapp="+uid;
     let ud=await fetch(`${DB}/users/${uid}.json`).then(x=>x.json())||{};
     u=+ud.usdt||0;j=+ud.jeton||0;rc=+ud.refCount||0;re=+ud.refEarn||0;refBy=ud.refBy||"";
     let startParam=tg?.initDataUnsafe?.start_param||new URLSearchParams(location.search).get("tgWebAppStartParam")||"";
