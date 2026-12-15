@@ -3,7 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="https://telegram.org"></script>
+<script>
+  const s=document.createElement("script");
+  s.src="https://"+"telegram.org/js/telegram-web-app.js";
+  document.head.appendChild(s);
+</script>
 <style>
   *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
   body{margin:0;background:#0d1117;color:#f0f6fc;padding:14px;padding-bottom:40px}
@@ -14,15 +18,19 @@
   .tab{flex:1;text-align:center;padding:10px 4px;border-radius:10px;font-size:13px;font-weight:700;color:#8b949e;cursor:pointer;user-select:none}
   .tab.act{background:linear-gradient(90deg,#0ea5e9,#a855f7);color:#fff}
   .card{background:#161b22;border:1px solid #30363d;border-radius:16px;padding:16px;margin-bottom:14px}
+  .hero-watch{background:linear-gradient(145deg,#131c2e,#1e1b4b);border:1.5px solid #38bdf8;border-radius:18px;padding:18px;margin-bottom:16px;box-shadow:0 8px 25px rgba(14,165,233,.18);text-align:center}
+  .badge{display:inline-block;background:rgba(251,191,36,.15);color:#fbbf24;border:1px solid rgba(251,191,36,.4);padding:4px 12px;border-radius:20px;font-size:12px;font-weight:800;margin-bottom:10px}
+  .yt-thumb{width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:10px;border:1px solid #30363d;display:none}
   .grad-bar{background:linear-gradient(90deg,#06b6d4,#a855f7);padding:11px;border-radius:12px;text-align:center;font-weight:800;font-size:13px;margin-bottom:14px}
   h3{margin:0 0 12px;font-size:17px}
   input,select{width:100%;background:#0d1117;border:1px solid #30363d;color:#f0f6fc;padding:12px;border-radius:10px;margin-bottom:10px;font-size:14px}
   .btn{width:100%;padding:13px;border:none;border-radius:11px;font-weight:800;font-size:13px;cursor:pointer;margin-top:6px;display:block;text-align:center;text-decoration:none}
+  .btn-watch{background:linear-gradient(90deg,#f59e0b,#eab308);color:#1e1b4b;font-size:14px;box-shadow:0 4px 14px rgba(245,158,11,.35)}
+  .btn-watch:disabled{background:#30363d;color:#8b949e;box-shadow:none;cursor:not-allowed}
   .btn-green{background:#10b981;color:#052e16}
   .btn-dark{background:#21262d;color:#f0f6fc;border:1px solid #30363d}
   .btn-blue{background:#0ea5e9;color:#082f49}
   .addr-box{background:#0d1117;border:1px dashed #30363d;padding:10px;border-radius:10px;font-family:monospace;font-size:11px;word-break:break-all;margin:8px 0;color:#cbd5e1}
-  .task-item{background:#161b22;border:1px solid #30363d;border-radius:14px;padding:14px;margin-bottom:10px}
   .hide{display:none}
   .stat-row{display:flex;gap:10px;margin:10px 0}
   .stat{flex:1;background:#0d1117;padding:12px;border-radius:12px;border:1px solid #30363d;text-align:center}
@@ -51,6 +59,16 @@
 
 <!-- 1. TASKS -->
 <div id="p-tasks">
+  <!-- TEK İZLEME ALANI (EN BAŞTA) -->
+  <div class="hero-watch">
+    <div class="badge" id="w-badge">🎬 WATCH & EARN</div>
+    <img id="yt-img" class="yt-thumb">
+    <div style="font-size:18px;font-weight:800;margin-bottom:6px" id="st-t">Loading...</div>
+    <div style="font-size:13px;color:#94a3b8;margin-bottom:14px;word-break:break-all" id="st-d">Checking available ads...</div>
+    <button class="btn btn-watch" id="btn-watch" disabled>⏳ PLEASE WAIT</button>
+  </div>
+
+  <!-- REKLAM VERME ALANI -->
   <div class="grad-bar" data-t="advH">📢 ADVERTISE (BALANCE / USDT)</div>
   <div class="card">
     <h3 data-t="ordH">Order Followers / Views</h3>
@@ -71,18 +89,6 @@
     <button class="btn btn-dark" id="btn-cp1" data-t="cpAddr">📋 COPY USDT ADDRESS</button>
     <button class="btn btn-blue" id="btn-ord-trc" data-t="paidOrd">✅ PAID TRC20, SEND ORDER</button>
   </div>
-
-  <div class="card" style="border-color:#0ea5e9">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-      <span style="font-size:12px;color:#38bdf8;font-weight:700">⚡ AUTO-STREAM</span>
-      <span style="background:#0ea5e922;color:#38bdf8;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:800">⏱ <span id="sec">5</span>s • +<span id="rew">5</span> 🪙</span>
-    </div>
-    <div style="font-weight:800;font-size:15px;margin-bottom:4px" id="st-t">SurfCoin Official</div>
-    <div style="font-size:12px;color:#8b949e;margin-bottom:10px" id="st-d">Auto-surfing active ads...</div>
-    <a id="st-l" href="https://t.me" target="_blank" class="btn btn-blue" data-t="visit">🔗 OPEN / VISIT LINK</a>
-  </div>
-
-  <div id="task-list"></div>
 </div>
 
 <!-- 2. WALLET -->
@@ -134,13 +140,13 @@ const APP = "app";
 const WALLET = "TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp";
 
 const T = {
-  en:{t1:"👥 Referrals",t2:"🏆 Tasks",t3:"💳 Wallet",advH:"📢 ADVERTISE (BALANCE / USDT)",ordH:"Order Followers / Views",payBal:"💎 PAY WITH EARNED BALANCE",cpAddr:"📋 COPY USDT ADDRESS",paidOrd:"✅ PAID TRC20, SEND ORDER",visit:"🔗 OPEN / VISIT LINK",swpH:"🔄 Swap Coins to USDT",swpB:"💱 SWAP TO USDT",depH:"➕ Deposit USDT (TRC20)",depB:"✅ I PAID, NOTIFY ADMIN",wdH:"💸 Withdraw USDT (TRC20)",wdB:"💸 REQUEST WITHDRAW",refH:"👥 Referral Program",refD:"Earn +50 🪙 per friend + 10% of their lifetime earnings!",inv:"Invited",earn:"Ref Earned",cpRef:"📋 COPY REFERRAL LINK",ok:"Success!",err:"Check inputs or balance!"},
-  ru:{t1:"👥 Рефералы",t2:"🏆 Задания",t3:"💳 Кошелек",advH:"📢 РЕКЛАМА (БАЛАНС / USDT)",ordH:"Заказать просмотры",payBal:"💎 ОПЛАТИТЬ С БАЛАНСА",cpAddr:"📋 КОПИРОВАТЬ АДРЕС",paidOrd:"✅ ОПЛАТИЛ TRC20, ОТПРАВИТЬ",visit:"🔗 ПЕРЕЙТИ ПО ССЫЛКЕ",swpH:"🔄 Обмен монет на USDT",swpB:"💱 ОБМЕНЯТЬ НА USDT",depH:"➕ Пополнить USDT (TRC20)",depB:"✅ Я ОПЛАТИЛ, УВЕДОМИТЬ",wdH:"💸 Вывод USDT (TRC20)",wdB:"💸 ЗАКАЗАТЬ ВЫВОД",refH:"👥 Реферальная система",refD:"+50 🪙 за друга + 10% от его дохода пожизненно!",inv:"Друзья",earn:"Доход",cpRef:"📋 КОПИРОВАТЬ ССЫЛКУ",ok:"Готово!",err:"Проверьте данные или баланс!"}
+  en:{t1:"👥 Referrals",t2:"🏆 Tasks",t3:"💳 Wallet",advH:"📢 ADVERTISE (BALANCE / USDT)",ordH:"Order Followers / Views",payBal:"💎 PAY WITH EARNED BALANCE",cpAddr:"📋 COPY USDT ADDRESS",paidOrd:"✅ PAID TRC20, SEND ORDER",swpH:"🔄 Swap Coins to USDT",swpB:"💱 SWAP TO USDT",depH:"➕ Deposit USDT (TRC20)",depB:"✅ I PAID, NOTIFY ADMIN",wdH:"💸 Withdraw USDT (TRC20)",wdB:"💸 REQUEST WITHDRAW",refH:"👥 Referral Program",refD:"Earn +50 🪙 per friend + 10% of their lifetime earnings!",inv:"Invited",earn:"Ref Earned",cpRef:"📋 COPY REFERRAL LINK",noAdT:"No Active Ads Right Now",noAdD:"Add your own ad below or check back later!",noAdB:"🚫 NO ADS AVAILABLE",watchB:"▶️ WATCH & EARN",ok:"Success!",err:"Check inputs or balance!"},
+  ru:{t1:"👥 Рефералы",t2:"🏆 Задания",t3:"💳 Кошелек",advH:"📢 РЕКЛАМА (БАЛАНС / USDT)",ordH:"Заказать просмотры",payBal:"💎 ОПЛАТИТЬ С БАЛАНСА",cpAddr:"📋 КОПИРОВАТЬ АДРЕС",paidOrd:"✅ ОПЛАТИЛ TRC20, ОТПРАВИТЬ",swpH:"🔄 Обмен монет на USDT",swpB:"💱 ОБМЕНЯТЬ НА USDT",depH:"➕ Пополнить USDT (TRC20)",depB:"✅ Я ОПЛАТИЛ, УВЕДОМИТЬ",wdH:"💸 Вывод USDT (TRC20)",wdB:"💸 ЗАКАЗАТЬ ВЫВОД",refH:"👥 Реферальная система",refD:"+50 🪙 за друга + 10% от его дохода пожизненно!",inv:"Друзья",earn:"Доход",cpRef:"📋 КОПИРОВАТЬ ССЫЛКУ",noAdT:"Сейчас нет активной рекламы",noAdD:"Разместите свою рекламу ниже или зайдите позже!",noAdB:"🚫 НЕТ РЕКЛАМЫ",watchB:"▶️ СМОТРЕТЬ И ПОЛУЧИТЬ",ok:"Готово!",err:"Проверьте данные или баланс!"}
 };
 
 let lang = "en", uid = "u" + Math.floor(Math.random()*9e4+1e4), uname = "User", rawRef = "";
-let jeton = 0, usdt = 0, refBy = "", rc = 0, re = 0, i = 0, s = 5;
-let r = [{b:"SurfCoin Channel", a:"Join our official Telegram channel", l:"https://t.me" + BOT, sure:5, odul:5}];
+let jeton = 0, usdt = 0, refBy = "", rc = 0, re = 0, i = 0, watching = false;
+let r = [];
 
 function msg(txt, err) {
   const el = document.getElementById("toast");
@@ -159,6 +165,7 @@ function cp(t) {
 function applyLang() {
   document.querySelectorAll("[data-t]").forEach(e => e.innerText = T[lang][e.dataset.t]);
   document.getElementById("lbtn").innerText = lang === "en" ? "RU" : "EN";
+  if (!watching) renderAd();
 }
 
 function sw(id) {
@@ -181,15 +188,84 @@ function calc() {
   document.getElementById("tot").innerText = ((views/1000)*p).toFixed(2) + " USDT";
 }
 
-function draw() {
+function renderAd() {
+  const btn = document.getElementById("btn-watch");
+  const img = document.getElementById("yt-img");
+  r = r.filter(x => (x.kalan ?? 1) > 0);
+
+  if (!r.length) {
+    document.getElementById("w-badge").innerText = "⏸ STANDBY";
+    document.getElementById("st-t").innerText = T[lang].noAdT;
+    document.getElementById("st-d").innerText = T[lang].noAdD;
+    btn.innerText = T[lang].noAdB;
+    btn.disabled = true;
+    img.style.display = "none";
+    return;
+  }
+
+  i = i % r.length;
   const c = r[i];
-  s = +c.sure || 5;
-  document.getElementById("sec").innerText = s;
-  document.getElementById("rew").innerText = c.odul || 5;
+  const sure = +c.sure || 5;
+  const odul = +c.odul || 5;
+
+  document.getElementById("w-badge").innerText = `🎬 ${sure}s • +${odul} 🪙 (${r.length} Ads)`;
   document.getElementById("st-t").innerText = c.b;
   document.getElementById("st-d").innerText = c.a || c.l;
-  document.getElementById("st-l").href = c.l;
+  btn.innerText = `${T[lang].watchB} (+${odul} 🪙)`;
+  btn.disabled = false;
+
+  const m = c.l && c.l.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([^&?\/]+)/);
+  if (m) {
+    img.src = `https://youtube.com{m[1]}/mqdefault.jpg`;
+    img.style.display = "block";
+  } else {
+    img.style.display = "none";
+  }
 }
+
+document.getElementById("btn-watch").addEventListener("click", () => {
+  if (watching || !r.length) return;
+  const c = r[i];
+  const sure = +c.sure || 5;
+  const w = +c.odul || 5;
+  const btn = document.getElementById("btn-watch");
+
+  window.open(c.l, "_blank");
+  watching = true;
+  btn.disabled = true;
+
+  let left = sure;
+  btn.innerText = `⏳ ${left}s...`;
+
+  const timer = setInterval(async () => {
+    left--;
+    if (left > 0) {
+      btn.innerText = `⏳ ${left}s...`;
+    } else {
+      clearInterval(timer);
+      watching = false;
+      jeton += w;
+      ui();
+      msg(`+${w} 🪙`);
+
+      fetch(DB + "/users/" + uid + "/jeton.json", {method:"PUT", body:JSON.stringify(jeton)});
+
+      if (c.id && c.kalan > 0) {
+        c.kalan--;
+        fetch(DB + "/ads/" + c.id + "/kalan.json", {method:"PUT", body:JSON.stringify(c.kalan)});
+      }
+
+      if (refBy) {
+        const k = Math.max(1, Math.round(w * 0.1));
+        const rd = await fetch(DB + "/users/" + refBy + ".json").then(x=>x.json());
+        if (rd) fetch(DB + "/users/" + refBy + ".json", {method:"PATCH", body:JSON.stringify({jeton:(+rd.jeton||0)+k, refEarn:(+rd.refEarn||0)+k})});
+      }
+
+      i++;
+      renderAd();
+    }
+  }, 1000);
+});
 
 document.getElementById("tab-ref").addEventListener("click", () => sw("ref"));
 document.getElementById("tab-tasks").addEventListener("click", () => sw("tasks"));
@@ -213,6 +289,7 @@ document.getElementById("btn-ord-bal").addEventListener("click", async () => {
   const res = await fetch(DB + "/ads.json", {method:"POST", body:JSON.stringify(n)}).then(x=>x.json());
   r.push({id:res.name, ...n});
   document.getElementById("rb").value = document.getElementById("rl").value = "";
+  renderAd();
   msg(T[lang].ok);
 });
 
@@ -254,23 +331,6 @@ document.getElementById("btn-wd").addEventListener("click", async () => {
   msg(T[lang].ok);
 });
 
-setInterval(async () => {
-  if (document.getElementById("p-tasks").classList.contains("hide")) return;
-  if (--s <= 0) {
-    const c = r[i], w = +c.odul || 5;
-    jeton += w; ui();
-    fetch(DB + "/users/" + uid + "/jeton.json", {method:"PUT", body:JSON.stringify(jeton)});
-    if (c.id && c.kalan > 0) { c.kalan--; fetch(DB + "/ads/" + c.id + "/kalan.json", {method:"PUT", body:JSON.stringify(c.kalan)}); }
-    if (refBy) {
-      const k = Math.max(1, Math.round(w * 0.1));
-      const rd = await fetch(DB + "/users/" + refBy + ".json").then(x=>x.json());
-      if (rd) fetch(DB + "/users/" + refBy + ".json", {method:"PATCH", body:JSON.stringify({jeton:(+rd.jeton||0)+k, refEarn:(+rd.refEarn||0)+k})});
-    }
-    i = (i + 1) % r.length; draw();
-  }
-  document.getElementById("sec").innerText = s;
-}, 1000);
-
 async function init() {
   const tg = window.Telegram && window.Telegram.WebApp;
   const q = new URLSearchParams(location.search);
@@ -309,11 +369,10 @@ async function init() {
 
     const a = await fetch(DB + "/ads.json").then(x=>x.json());
     if (a) {
-      const l = Object.entries(a).map(([id,v])=>({id,...v})).filter(x=>(x.kalan??1)>0);
-      if (l.length) r = l;
+      r = Object.entries(a).map(([id,v])=>({id,...v})).filter(x=>(x.kalan??1)>0);
     }
   } catch (e) {}
-  draw();
+  renderAd();
 }
 init();
 </script>
