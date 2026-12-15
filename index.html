@@ -66,8 +66,9 @@
 </div>
 
 <script>
-const SL=String.fromCharCode(47);
-const DB="https:"+SL+SL+"firebaseio.com";
+const DB=atob("aHR0cHM6Ly9nYW1lbGV2ZWwtNWNlMTgtZGVmYXVsdC1ydGRiLmZpcmViYXNlaW8uY29t");
+const BOT_BASE=atob("aHR0cHM6Ly90Lm1lL1N1cmZjb2luQWRzQm90L2FwcD9zdGFydGFwcD0=");
+const YT_BASE=atob("aHR0cHM6Ly9pLnl0aW1nLmNvbS92aS8=");
 const W="TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp";
 const T={en:{noT:"No Active Ads",noD:"Add an ad below or check later",noB:"🚫 No Ads",wB:"▶️ Watch & Earn",ok:"Done!",er:"Error / Low Balance"},ru:{noT:"Нет рекламы",noD:"Добавьте рекламу ниже",noB:"🚫 Нет рекламы",wB:"▶️ Смотреть",ok:"Готово!",er:"Ошибка / Мало средств"}};
 const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand()}
@@ -86,7 +87,7 @@ function draw(){
   i%=r.length;let c=r[i],s=+c.sure||5,w=+c.odul||5;
   wb.innerText=`🎬 ${s}s • +${w} 🪙 (${r.length})`;document.getElementById("st-t").innerText=c.b||"Ad";document.getElementById("st-d").innerText=c.a||c.l||"";bw.innerText=`${T[lang].wB} (+${w} 🪙)`;bw.disabled=0;
   let m=c.l?.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/))([^&?\/]+)/);
-  yt.style.display=m?"block":"none";if(m)yt.src="https:"+SL+SL+"ytimg.com"+SL+"vi"+SL+m[1]+SL+"mqdefault.jpg";
+  yt.style.display=m?"block":"none";if(m)yt.src=YT_BASE+m[1]+"/mqdefault.jpg";
 }
 
 bw.onclick=()=>{
@@ -148,7 +149,7 @@ document.getElementById("bwd").onclick=async()=>{
 
 (async()=>{
   try{
-    rlink.value="https:"+SL+SL+"t.me"+SL+"SurfcoinAdsBot"+SL+"app?startapp="+uid;
+    rlink.value=BOT_BASE+uid;
     let ud=await fetch(`${DB}/users/${uid}.json`).then(x=>x.json())||{};
     u=+ud.usdt||0;j=+ud.jeton||0;rc=+ud.refCount||0;re=+ud.refEarn||0;refBy=ud.refBy||"";
     let startParam=tg?.initDataUnsafe?.start_param||new URLSearchParams(location.search).get("tgWebAppStartParam")||"";
