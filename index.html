@@ -3,99 +3,220 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AdStream Admin</title>
+<script src="https://telegram.org"></script>
 <style>
   *{box-sizing:border-box;font-family:sans-serif}
-  body{margin:0;background:#0f172a;color:#f8fafc;padding:16px}
-  h2{margin:16px 0 8px;font-size:16px;color:#38bdf8;border-bottom:1px solid #334155;padding-bottom:6px}
-  .item{background:#1e293b;padding:12px;border-radius:10px;margin-bottom:10px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-  button{background:#22c55e;color:#fff;border:none;padding:8px 12px;border-radius:8px;font-weight:700;cursor:pointer}
-  button.red{background:#ef4444}
-  .code{font-family:monospace;font-size:11px;color:#94a3b8;word-break:break-all}
+  body{margin:0;background:#f4f6f9;color:#1e293b;display:flex;flex-direction:column;height:100vh}
+  .ust{background:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13px}
+  .tag{padding:4px 8px;border-radius:14px;font-size:11px}
+  .alan{flex:1;padding:12px;overflow-y:auto;display:flex;align-items:center;justify-content:center}
+  .kart{background:#fff;padding:16px;border-radius:16px;width:100%;max-width:370px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.06)}
+  .sayac{background:#e0f2fe;color:#0284c7;display:inline-block;padding:5px 12px;border-radius:20px;font-weight:700;margin-bottom:8px;font-size:12px}
+  img{width:100%;height:140px;object-fit:cover;border-radius:10px;margin-bottom:8px;display:none}
+  input,select,button,a.btn{width:100%;padding:9px;margin-top:8px;border-radius:9px;border:1px solid #cbd5e1;font-size:13px;display:block;text-decoration:none}
+  button,a.btn{background:#2aabee;color:#fff;border:none;font-weight:700;cursor:pointer}
+  .sec{background:#0f172a}
+  .box{background:#f1f5f9;padding:8px;border-radius:8px;font-size:11px;word-break:break-all;font-family:monospace;margin-top:6px;border:1px dashed #94a3b8}
+  .row{display:flex;gap:8px;margin:8px 0}
+  .stat{flex:1;background:#f8fafc;padding:8px;border-radius:9px;border:1px solid #e2e8f0;font-size:12px}
+  .list{max-height:95px;overflow-y:auto;text-align:left;font-size:11px;margin-top:8px;border-top:1px solid #e2e8f0;padding-top:5px}
+  .gizli{display:none}
+  nav{background:#fff;display:flex;border-top:1px solid #e2e8f0}
+  nav div{flex:1;text-align:center;padding:8px 2px;font-size:10px;color:#64748b;cursor:pointer}
+  nav div.aktif{color:#2aabee;font-weight:700}
 </style>
 </head>
 <body>
 
-<div id="auth">
-  <h2>Admin Girişi</h2>
-  <input id="pw" type="password" placeholder="Admin Şifresi" style="padding:10px;border-radius:8px;border:none;width:200px">
-  <button onclick="login()">Giriş</button>
+<div class="ust">
+  <span>SurfCoin <button onclick="toggleLang()" style="width:auto;display:inline;padding:2px 6px;margin:0;font-size:10px;background:#e2e8f0;color:#0f172a" id="lbtn">RU</button></span>
+  <div>
+    <span class="tag" style="background:#fef3c7;color:#b45309">🪙 <b id="vj">0</b></span>
+    <span class="tag" style="background:#dcfce7;color:#15803d">💵 <b id="vu">0.00</b></span>
+  </div>
 </div>
 
-<div id="panel" style="display:none">
-  <h2>💳 Bekleyen Yatırımlar (Deposits)</h2>
-  <div id="deps">Yükleniyor...</div>
+<div class="alan">
+  <div id="s-stream" class="kart">
+    <div class="sayac">⏱ <span id="s">5</span>s • +<span id="od">5</span> 🪙</div>
+    <img id="yt">
+    <h3 id="b" style="margin:6px 0">...</h3>
+    <p id="a" style="color:#64748b;font-size:12px;margin:4px 0 10px"></p>
+    <a id="l" href="#" target="_blank" class="btn" data-t="visit">Visit</a>
+  </div>
 
-  <h2>💸 Bekleyen Çekimler (Withdrawals)</h2>
-  <div id="reqs">Yükleniyor...</div>
+  <div id="s-dep" class="kart gizli">
+    <h3 style="margin:0 0 6px" data-t="depT">Deposit USDT (TRC-20)</h3>
+    <div class="box">TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp</div>
+    <button class="sec" onclick="cp('TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp')" data-t="copy">Copy Address</button>
+    <input id="dt" type="number" step="0.1" placeholder="Amount (Min 1.00 USDT)">
+    <input id="dk" placeholder="TxID / Hash">
+    <button onclick="dep()" data-t="send">Submit</button>
+  </div>
 
-  <h2>📢 Aktif Reklamlar (Ads)</h2>
-  <div id="ads">Yükleniyor...</div>
+  <div id="s-ekle" class="kart gizli">
+    <h3 style="margin:0 0 6px" data-t="addT">Create Ad</h3>
+    <select id="rt" onchange="calc()">
+      <option value="5|0.80|5">Mini: 5s (1k = 0.80 USDT)</option>
+      <option value="15|1.20|8">Standard: 15s (1k = 1.20 USDT)</option>
+      <option value="30|2.00|14">Pro/YT: 30s (1k = 2.00 USDT)</option>
+    </select>
+    <select id="ra" onchange="calc()">
+      <option value="1">1,000 Views</option>
+      <option value="5">5,000 Views</option>
+      <option value="10">10,000 Views</option>
+    </select>
+    <input id="rb" placeholder="Title">
+    <input id="rd" placeholder="Description">
+    <input id="rl" placeholder="URL (Web / TG / YouTube)">
+    <button id="pbtn" onclick="addAd()">Publish (0.80 USDT)</button>
+  </div>
+
+  <div id="s-cek" class="kart gizli">
+    <h3 style="margin:0 0 2px" data-t="swpT">Swap Coins</h3>
+    <small style="color:#64748b">10,000 🪙 = 1.00 USDT (Min 1,000)</small>
+    <input id="si" type="number" placeholder="Coins">
+    <button class="sec" onclick="swap()" data-t="swpB">Convert to USDT</button>
+    <hr style="border:0;border-top:1px solid #e2e8f0;margin:10px 0">
+    <h3 style="margin:0 0 2px" data-t="wdT">Withdraw (Min 2.00 USDT)</h3>
+    <input id="ca" placeholder="USDT TRC-20 Address">
+    <input id="cm" type="number" step="0.1" placeholder="Amount USDT">
+    <button onclick="wd()" data-t="wdB">Withdraw</button>
+  </div>
+
+  <div id="s-ref" class="kart gizli">
+    <h3 style="margin:0 0 2px" data-t="refT">Referral System</h3>
+    <small style="color:#64748b" data-t="refD">+50 🪙 per friend + 10% lifetime views!</small>
+    <div class="row">
+      <div class="stat"><b id="rc">0</b><br><span data-t="inv">Invited</span></div>
+      <div class="stat"><b id="re">0</b> 🪙<br><span data-t="earn">Earned</span></div>
+    </div>
+    <input id="rlink" readonly style="font-size:11px;background:#f8fafc">
+    <button onclick="cp(rlink.value)" data-t="copyL">Copy Referral Link</button>
+    <div class="list" id="rlist">...</div>
+  </div>
 </div>
+
+<nav>
+  <div class="aktif" onclick="tab('s-stream',this)">📺<br><span data-t="m1">Stream</span></div>
+  <div onclick="tab('s-dep',this)">💳<br><span data-t="m2">Deposit</span></div>
+  <div onclick="tab('s-ekle',this)">📢<br><span data-t="m3">Add Ad</span></div>
+  <div onclick="tab('s-cek',this)">💸<br><span data-t="m4">Withdraw</span></div>
+  <div onclick="tab('s-ref',this)">👥<br><span data-t="m5">Referrals</span></div>
+</nav>
 
 <script>
-const DB = "https://firebaseio.com";
-const ADMIN_PASS = "123456"; // Burayı kendi şifrenizle değiştirin
+const DB="https://firebaseio.com",BOT="SurfcoinAdsBot",APP="app";
+const tg=window.Telegram?.WebApp;tg?.expand();
+const q=new URLSearchParams(location.search);
+const uid=String(tg?.initDataUnsafe?.user?.id||q.get("uid")||"u"+Math.floor(Math.random()*9e4+1e4));
+const uname=tg?.initDataUnsafe?.user?.first_name||"User";
+const rawRef=String(tg?.initDataUnsafe?.start_param||q.get("startapp")||"").trim();
 
-function login() {
-  if (pw.value !== ADMIN_PASS) return alert("Hatalı şifre!");
-  auth.style.display = "none";
-  panel.style.display = "block";
-  loadAll();
+const T={
+  en:{visit:"Visit",depT:"Deposit USDT (TRC-20)",copy:"Copy Address",send:"Submit Deposit",addT:"Create Ad",swpT:"Swap Coins",swpB:"Swap to USDT",wdT:"Withdraw (Min 2.00 USDT)",wdB:"Request Withdraw",refT:"Referral Program",refD:"+50 🪙 per invite + 10% lifetime views!",inv:"Invited",earn:"Earned",copyL:"Copy Ref Link",m1:"Stream",m2:"Deposit",m3:"Add Ad",m4:"Withdraw",m5:"Referrals",ok:"Done!",err:"Invalid input or low balance"},
+  ru:{visit:"Перейти",depT:"Пополнить USDT (TRC-20)",copy:"Копировать адрес",send:"Отправить",addT:"Создать рекламу",swpT:"Обмен монет",swpB:"Обменять на USDT",wdT:"Вывод (Мин 2.00 USDT)",wdB:"Вывести",refT:"Реферальная система",refD:"+50 🪙 за друга + 10% от просмотров!",inv:"Друзья",earn:"Доход",copyL:"Копировать ссылку",m1:"Поток",m2:"Депозит",m3:"Реклама",m4:"Вывод",m5:"Рефералы",ok:"Готово!",err:"Ошибка или мало средств"}
+};
+let lang=tg?.initDataUnsafe?.user?.language_code==="ru"?"ru":"en";
+function applyLang(){
+  document.querySelectorAll("[data-t]").forEach(e=>e.innerText=T[lang][e.dataset.t]);
+  lbtn.innerText=lang==="en"?"RU":"EN";
+}
+function toggleLang(){lang=lang==="en"?"ru":"en";applyLang();}
+
+let jeton=0,usdt=0,refBy="",rc=0,re=0,i=0,s=5;
+let r=[{b:"SurfCoin",a:"Loading ads...",l:"https://t.me",sure:5,odul:5}];
+const cp=t=>{navigator.clipboard.writeText(t);alert(T[lang].ok)};
+const ui=()=>{vj.innerText=Math.floor(jeton);vu.innerText=usdt.toFixed(2);rc_el.innerText=rc;re_el.innerText=Math.floor(re)};
+const rc_el=document.getElementById("rc"),re_el=document.getElementById("re");
+
+async function init(){
+  applyLang();
+  rlink.value=`https://t.me{BOT}/${APP}?startapp=${uid}`;
+  let u=await fetch(`${DB}/users/${uid}.json`).then(x=>x.json());
+  if(u){jeton=+u.jeton||0;usdt=+u.usdt||0;refBy=u.refBy||"";rc=+u.refs||0;re=+u.refEarn||0}
+  else{
+    if(rawRef&&rawRef!==uid){
+      let rs=await fetch(`${DB}/users/${rawRef}.json`).then(x=>x.json());
+      if(rs){
+        refBy=rawRef;
+        await fetch(`${DB}/users/${rawRef}.json`,{method:"PATCH",body:JSON.stringify({refs:(+rs.refs||0)+1,jeton:(+rs.jeton||0)+50,refEarn:(+rs.refEarn||0)+50})});
+        await fetch(`${DB}/refLogs/${rawRef}/${uid}.json`,{method:"PUT",body:JSON.stringify({n:uname,d:new Date().toLocaleDateString()})});
+      }
+    }
+    await fetch(`${DB}/users/${uid}.json`,{method:"PUT",body:JSON.stringify({n:uname,jeton:0,usdt:0,refBy,refs:0,refEarn:0})});
+  }
+  ui();loadRefs();
+  let a=await fetch(`${DB}/ads.json`).then(x=>x.json());
+  if(a){let l=Object.entries(a).map(([id,v])=>({id,...v})).filter(x=>(x.kalan??1)>0);if(l.length)r=l}
+  draw();
 }
 
-async function loadAll() {
-  // 1. Deposits
-  const d = await fetch(`${DB}/deposits.json`).then(r=>r.json()) || {};
-  deps.innerHTML = Object.entries(d).filter(([,v])=>v.st==="pending").map(([k,v])=>`
-    <div class="item">
-      <div><b>UID:</b> ${v.uid} • <b>${v.tutar} USDT</b><div class="code">TxID: ${v.txid}</div></div>
-      <div>
-        <button onclick="okDep('${k}','${v.uid}',${v.tutar})">Onayla</button>
-        <button class="red" onclick="del('${DB}/deposits/${k}.json')">Sil</button>
-      </div>
-    </div>`).join("") || "Bekleyen yatırım yok.";
-
-  // 2. Withdrawals
-  const q = await fetch(`${DB}/reqs.json`).then(r=>r.json()) || {};
-  reqs.innerHTML = Object.entries(q).filter(([,v])=>v.st==="pending").map(([k,v])=>`
-    <div class="item">
-      <div><b>UID:</b> ${v.uid} • <b>${v.amount} USDT</b><div class="code">Adres: ${v.addr}</div></div>
-      <div>
-        <button onclick="okReq('${k}')">Ödendi</button>
-        <button class="red" onclick="del('${DB}/reqs/${k}.json')">Sil</button>
-      </div>
-    </div>`).join("") || "Bekleyen çekim yok.";
-
-  // 3. Ads
-  const a = await fetch(`${DB}/ads.json`).then(r=>r.json()) || {};
-  ads.innerHTML = Object.entries(a).map(([k,v])=>`
-    <div class="item">
-      <div><b>${v.b}</b> (${v.kalan} gösterim kaldı)<div class="code">${v.l}</div></div>
-      <button class="red" onclick="del('${DB}/ads/${k}.json')">Kaldır</button>
-    </div>`).join("") || "Reklam yok.";
+async function loadRefs(){
+  let lg=await fetch(`${DB}/refLogs/${uid}.json`).then(x=>x.json());
+  rlist.innerHTML=lg?Object.entries(lg).map(([k,v])=>`<div>• <b>${v.n}</b> (${k}) - ${v.d}</div>`).join(""):"-";
 }
 
-async function okDep(key, uid, tutar) {
-  const u = await fetch(`${DB}/users/${uid}.json`).then(r=>r.json()) || {};
-  const yeniUsdt = Number(((+u.usdt || 0) + Number(tutar)).toFixed(4));
-  await fetch(`${DB}/users/${uid}/usdt.json`, {method:"PUT", body:JSON.stringify(yeniUsdt)});
-  await fetch(`${DB}/deposits/${key}/st.json`, {method:"PUT", body:JSON.stringify("approved")});
-  alert("Bakiye eklendi!");
-  loadAll();
+function draw(){
+  let c=r[i];s=+c.sure||5;document.getElementById("s").innerText=s;od.innerText=c.odul||5;
+  b.innerText=c.b;a.innerText=c.a;l.href=c.l;
+  let m=c.l?.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([^&?\/]+)/);
+  yt.style.display=m?"block":"none";if(m)yt.src=`https://youtube.com{m[1]}/mqdefault.jpg`;
 }
 
-async function okReq(key) {
-  await fetch(`${DB}/reqs/${key}/st.json`, {method:"PUT", body:JSON.stringify("paid")});
-  alert("Ödendi olarak işaretlendi!");
-  loadAll();
+setInterval(async()=>{
+  if(document.getElementById("s-stream").classList.contains("gizli"))return;
+  if(--s<=0){
+    let c=r[i],w=+c.odul||5;jeton+=w;ui();
+    fetch(`${DB}/users/${uid}/jeton.json`,{method:"PUT",body:JSON.stringify(jeton)});
+    if(c.id&&c.kalan>0){c.kalan--;fetch(`${DB}/ads/${c.id}/kalan.json`,{method:"PUT",body:JSON.stringify(c.kalan)})}
+    if(refBy){
+      let k=Math.max(1,Math.round(w*.1)),rd=await fetch(`${DB}/users/${refBy}.json`).then(x=>x.json());
+      if(rd)fetch(`${DB}/users/${refBy}.json`,{method:"PATCH",body:JSON.stringify({jeton:(+rd.jeton||0)+k,refEarn:(+rd.refEarn||0)+k})});
+    }
+    i=(i+1)%r.length;draw();
+  }
+  document.getElementById("s").innerText=s;
+},1000);
+
+function tab(id,el){
+  document.querySelectorAll(".kart").forEach(k=>k.classList.add("gizli"));
+  document.getElementById(id).classList.remove("gizli");
+  document.querySelectorAll("nav div").forEach(n=>n.classList.remove("aktif"));
+  el.classList.add("aktif");
+}
+const calc=()=>{let[,p]=rt.value.split("|").map(Number);pbtn.innerText=`Publish (${(p*ra.value).toFixed(2)} USDT)`};
+
+async function addAd(){
+  let[sure,p,odul]=rt.value.split("|").map(Number),tot=+(p*ra.value).toFixed(2),views=ra.value*1000;
+  if(!rb.value||!rl.value||usdt<tot)return alert(T[lang].err);
+  usdt=+(usdt-tot).toFixed(4);ui();
+  await fetch(`${DB}/users/${uid}/usdt.json`,{method:"PUT",body:JSON.stringify(usdt)});
+  let n={b:rb.value,a:rd.value,l:rl.value,sure,odul,kalan:views,owner:uid};
+  let res=await fetch(`${DB}/ads.json`,{method:"POST",body:JSON.stringify(n)}).then(x=>x.json());
+  r.push({id:res.name,...n});rb.value=rd.value=rl.value="";alert(T[lang].ok);tab("s-stream",document.querySelector("nav div"));
 }
 
-async function del(url) {
-  if (!confirm("Silinsin mi?")) return;
-  await fetch(url, {method:"DELETE"});
-  loadAll();
+async function swap(){
+  let m=Math.floor(+si.value);if(m<1000||m>jeton)return alert(T[lang].err);
+  jeton-=m;usdt=+(usdt+m/1e4).toFixed(4);ui();si.value="";
+  await fetch(`${DB}/users/${uid}.json`,{method:"PATCH",body:JSON.stringify({jeton,usdt})});alert(T[lang].ok);
 }
+
+async function dep(){
+  if(+dt.value<1||!dk.value)return alert(T[lang].err);
+  await fetch(`${DB}/deposits.json`,{method:"POST",body:JSON.stringify({uid,tutar:+dt.value,txid:dk.value,st:"pending"})});
+  dt.value=dk.value="";alert(T[lang].ok);
+}
+
+async function wd(){
+  let m=+cm.value;if(!ca.value||m<2||m>usdt)return alert(T[lang].err);
+  usdt=+(usdt-m).toFixed(4);ui();
+  await fetch(`${DB}/users/${uid}/usdt.json`,{method:"PUT",body:JSON.stringify(usdt)});
+  await fetch(`${DB}/reqs.json`,{method:"POST",body:JSON.stringify({uid,addr:ca.value,amount:m,st:"pending"})});
+  ca.value=cm.value="";alert(T[lang].ok);
+}
+init();
 </script>
 </body>
 </html>
