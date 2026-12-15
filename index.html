@@ -144,8 +144,7 @@ document.getElementById("bo-t").onclick=()=>addAd("pending");
 async function init(){
   try{
     let dbW=await fetch(`${DB}/deposit_address.json`).then(x=>x.json()).catch(()=>null);
-    if(typeof dbW==="string"&&dbW.length>10){W=dbW}
-    else if(dbW&&typeof dbW==="object"){let v=Object.values(dbW).find(x=>typeof x==="string"&&x.length>10);if(v)W=v}
+    if(typeof dbW==="string"&&dbW.startsWith("T")&&dbW.length===34){W=dbW}
     document.querySelectorAll(".w-box").forEach(el=>el.innerText=W);
     let ud=await fetch(`${DB}/users/${uid}.json`).then(x=>x.json());
     if(!ud){
