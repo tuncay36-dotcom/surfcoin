@@ -2,6 +2,9 @@
 <html>
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <script>
   document.write('<scr'+'ipt src="'+atob("aHR0cHM6Ly90ZWxlZ3JhbS5vcmcvanMvdGVsZWdyYW0td2ViLWFwcC5qcw==")+'"></scr'+'ipt>');
 </script>
@@ -114,7 +117,7 @@ const ui=()=>{vj.innerText=Math.floor(j);vu.innerText=u.toFixed(3);document.getE
 const sw=x=>{["ref","tasks","wal","adm"].forEach(k=>{document.getElementById("p-"+k).classList.toggle("hide",k!==x);let tb=document.getElementById("t-"+k);if(tb)tb.classList.toggle("act",k===x)});if(x==="adm")loadAdmin()};
 const validTx=tx=>/^[a-fA-F0-9]{64}$/.test(tx);
 const validW=w=>/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(w);
-const api=(p,m="GET",b=null)=>fetch(`${DB}/${p}.json`,{method:m,body:b?JSON.stringify(b):null}).then(x=>x.json());
+const api=(p,m="GET",b=null)=>fetch(`${DB}/${p}.json?t=${Date.now()}`,{method:m,body:b?JSON.stringify(b):null}).then(x=>x.json());
 const save=()=>uid?api(`users/${uid}`,"PATCH",{j,u,refBy,rc,re}):null;
 const spam=()=>{if(Date.now()-lastAct<30000){say(T[lang].wait,1);return 1}lastAct=Date.now();return 0};
 const getYtId=url=>{if(!url)return null;let m=url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);return m?m[1]:null};
@@ -268,7 +271,7 @@ async function loadAdmin(){
   let [dp,wd,ad]=await Promise.all([api("deposits"),api("reqs"),api("ads")]);
   let cnt=0;
   let wh="";if(wd)Object.entries(wd).forEach(([k,v])=>{
-    if(v&&v.uid&&v.amt&&v.st==="wait"&&v.bot==="surfcoin"){
+    if(v&&v.uid&&v.amt&&v.addr&&v.st==="wait"){
       cnt++;
       wh+=`<div class="aitem">ID: <b>${v.uid}</b> | <b style="color:#fbbf24">${v.amt} USDT</b><div class="addr">${v.addr}</div><button class="d" onclick="cp('${v.addr}')">📋 Adresi Kopyala</button><button class="g" onclick="okWd('${k}')">✅ Ödendi</button><button class="r" onclick="noWd('${k}','${v.uid}',${v.amt})">❌ İptal & İade</button></div>`;
     }
