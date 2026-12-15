@@ -18,7 +18,7 @@
   button:disabled{background:#30363d;color:#8b949e}
   .addr{background:#0d1117;border:1px dashed #30363d;padding:8px;border-radius:8px;font-family:monospace;font-size:11px;word-break:break-all;margin-top:6px}
   .hide{display:none}
-  #msg{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#10b981;color:#052e16;padding:8px 16px;border-radius:10px;font-weight:800;font-size:12px;display:none;z-index:99}
+  #msg{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#10b981;color:#052e16;padding:8px 16px;border-radius:10px;font-weight:800;font-size:12px;display:none;z-index:99;text-align:center;max-width:90%}
 </style>
 </head>
 <body>
@@ -46,14 +46,15 @@
     <button id="bo-b" class="g">💎 Pay with Balance</button>
     <div class="addr">TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp</div>
     <button id="bc1" class="d">📋 Copy USDT Address</button>
+    <input id="rtx" placeholder="TRC20 TxID (64 chars - Required for TRC20)">
     <button id="bo-t">✅ Paid TRC20, Send Order</button>
   </div>
 </div>
 
 <div id="p-wal" class="hide">
   <div class="card"><b>🔄 Swap (10,000 🪙 = 1 USDT)</b><input id="si" type="number" placeholder="Coins (Min 1000)"><button id="bsw">💱 Swap to USDT</button></div>
-  <div class="card"><b>➕ Deposit USDT (TRC20)</b><div class="addr">TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp</div><button id="bc2" class="d">📋 Copy Address</button><input id="dt" type="number" placeholder="Amount"><input id="dk" placeholder="TxID"><button id="bdp" class="g">✅ Notify Admin</button></div>
-  <div class="card"><b>💸 Withdraw (Min 2.00 USDT)</b><input id="ca" placeholder="TRC20 Address"><input id="cm" type="number" placeholder="Amount"><button id="bwd">💸 Withdraw</button></div>
+  <div class="card"><b>➕ Deposit USDT (TRC20)</b><div class="addr">TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp</div><button id="bc2" class="d">📋 Copy Address</button><input id="dt" type="number" placeholder="Amount (Min 1 USDT)"><input id="dk" placeholder="TRC20 TxID (64 chars)"><button id="bdp" class="g">✅ Notify Admin</button></div>
+  <div class="card"><b>💸 Withdraw (Min 2.00 USDT)</b><input id="ca" placeholder="TRC20 Address (Starts with T, 34 chars)"><input id="cm" type="number" placeholder="Amount"><button id="bwd">💸 Withdraw</button></div>
 </div>
 
 <div id="p-ref" class="hide">
@@ -70,16 +71,22 @@ const DB=atob("aHR0cHM6Ly9nYW1lbGV2ZWwtNWNlMTgtZGVmYXVsdC1ydGRiLmZpcmViYXNlaW8uY
 const BOT_BASE=atob("aHR0cHM6Ly90Lm1lL1N1cmZjb2luQWRzQm90L2FwcD9zdGFydGFwcD0=");
 const YT_BASE=atob("aHR0cHM6Ly9pLnl0aW1nLmNvbS92aS8=");
 const W="TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp";
-const T={en:{noT:"No Active Ads",noD:"Add an ad below or check later",noB:"🚫 No Ads",wB:"▶️ Watch & Earn",ok:"Done!",er:"Error / Low Balance"},ru:{noT:"Нет рекламы",noD:"Добавьте рекламу ниже",noB:"🚫 Нет рекламы",wB:"▶️ Смотреть",ok:"Готово!",er:"Ошибка / Мало средств"}};
+const T={
+  en:{noT:"No Active Ads",noD:"Add an ad below or check later",noB:"🚫 No Ads",wB:"▶️ Watch & Earn",ok:"Done!",er:"Error / Low Balance",badTx:"Invalid TxID! Must be 64 chars.",badW:"Invalid TRC20 Address! Must start with T (34 chars).",wait:"Please wait 30s before sending again."},
+  ru:{noT:"Нет рекламы",noD:"Добавьте рекламу ниже",noB:"🚫 Нет рекламы",wB:"▶️ Смотреть",ok:"Готово!",er:"Ошибка / Мало средств",badTx:"Неверный TxID! Нужно 64 символа.",badW:"Неверный TRC20 адрес! Должен начинаться с T (34 символа).",wait:"Подождите 30 сек перед повторной отправкой."}
+};
 const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand()}
 let tgId=tg?.initDataUnsafe?.user?.id?String(tg.initDataUnsafe.user.id):"";
 let uid=tgId||localStorage.getItem("sc_id")||("u"+Math.floor(Math.random()*89999+10000));localStorage.setItem("sc_id",uid);
-let lang="en",j=0,u=0,refBy="",rc=0,re=0,i=0,busy=0,r=[];
+let lang="en",j=0,u=0,refBy="",rc=0,re=0,i=0,busy=0,r=[],lastAct=0;
 const msg=document.getElementById("msg"),vj=document.getElementById("vj"),vu=document.getElementById("vu"),wb=document.getElementById("wb"),yt=document.getElementById("yt"),bw=document.getElementById("bw"),lbtn=document.getElementById("lbtn"),rlink=document.getElementById("rlink"),rt=document.getElementById("rt"),rb=document.getElementById("rb"),rl=document.getElementById("rl"),rq=document.getElementById("rq");
-const say=(t,e)=>{msg.innerText=t;msg.style.background=e?"#ef4444":"#10b981";msg.style.display="block";setTimeout(()=>msg.style.display="none",2e3)};
+const say=(t,e)=>{msg.innerText=t;msg.style.background=e?"#ef4444":"#10b981";msg.style.display="block";setTimeout(()=>msg.style.display="none",2500)};
 const cp=t=>{navigator.clipboard?.writeText(t);say(T[lang].ok)};
 const ui=()=>{vj.innerText=Math.floor(j);vu.innerText=u.toFixed(3);document.getElementById("rc").innerText=rc;document.getElementById("re").innerText=Math.floor(re)};
 const sw=x=>["ref","tasks","wal"].forEach(k=>{document.getElementById("p-"+k).classList.toggle("hide",k!==x);document.getElementById("t-"+k).classList.toggle("act",k===x)});
+const validTx=tx=>/^[a-fA-F0-9]{64}$/.test(tx);
+const validW=w=>/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(w);
+const checkSpam=()=>{if(Date.now()-lastAct<30000){say(T[lang].wait,1);return false}lastAct=Date.now();return true};
 
 function draw(){
   r=r.filter(x=>(x.kalan??1)>0);
@@ -118,25 +125,36 @@ document.getElementById("bsw").onclick=()=>{
 
 document.getElementById("bdp").onclick=()=>{
   let t=+document.getElementById("dt").value||0,k=document.getElementById("dk").value.trim();
-  if(t<=0||!k)return say(T[lang].er,1);
+  if(t<1)return say(T[lang].er,1);
+  if(!validTx(k))return say(T[lang].badTx,1);
+  if(!checkSpam())return;
   document.getElementById("dt").value="";document.getElementById("dk").value="";say(T[lang].ok);
-  fetch(`${DB}/deposits.json`,{method:"POST",body:JSON.stringify({uid,tutar:t,txid:k,st:"pending"})});
+  fetch(`${DB}/deposits.json`,{method:"POST",body:JSON.stringify({uid,tutar:t,txid:k,st:"pending",time:Date.now()})});
 };
 
 document.getElementById("bwd").onclick=()=>{
   let a=document.getElementById("ca").value.trim(),m=+document.getElementById("cm").value||0;
-  if(m<2||m>u||a.length<10)return say(T[lang].er,1);
+  if(m<2||m>u)return say(T[lang].er,1);
+  if(!validW(a))return say(T[lang].badW,1);
+  if(!checkSpam())return;
   u-=m;ui();document.getElementById("ca").value="";document.getElementById("cm").value="";say(T[lang].ok);
   fetch(`${DB}/users/${uid}/usdt.json`,{method:"PUT",body:JSON.stringify(u)});
   fetch(`${DB}/reqs.json`,{method:"POST",body:JSON.stringify({uid,amt:m,info:a,type:"WITHDRAW",st:"pending",time:Date.now()})});
 };
 
 const addAd=(st)=>{
-  let [s,p,w]=rt.value.split("|").map(Number),b=rb.value.trim(),l=rl.value.trim(),q=+rq.value||1000,cost=(q/1000)*p;
+  let [s,p,w]=rt.value.split("|").map(Number),b=rb.value.trim(),l=rl.value.trim(),q=+rq.value||1000,cost=(q/1000)*p,tx=document.getElementById("rtx").value.trim();
   if(!b||!l||q<100)return say(T[lang].er,1);
-  if(st==="active"){if(u<cost)return say(T[lang].er,1);u-=cost;ui();fetch(`${DB}/users/${uid}/usdt.json`,{method:"PUT",body:JSON.stringify(u)})}
-  rb.value="";rl.value="";say(T[lang].ok);
-  fetch(`${DB}/ads.json`,{method:"POST",body:JSON.stringify({uid,b,l,sure:s,odul:w,kalan:q,st})}).then(()=>init());
+  if(st==="active"){
+    if(u<cost)return say(T[lang].er,1);
+    u-=cost;ui();
+    fetch(`${DB}/users/${uid}/usdt.json`,{method:"PUT",body:JSON.stringify(u)});
+  }else{
+    if(!validTx(tx))return say(T[lang].badTx,1);
+    if(!checkSpam())return;
+  }
+  rb.value="";rl.value="";document.getElementById("rtx").value="";say(T[lang].ok);
+  fetch(`${DB}/ads.json`,{method:"POST",body:JSON.stringify({uid,b,l,sure:s,odul:w,kalan:q,txid:tx||"BALANCE",st})}).then(()=>init());
 };
 document.getElementById("bo-b").onclick=()=>addAd("active");
 document.getElementById("bo-t").onclick=()=>addAd("pending");
