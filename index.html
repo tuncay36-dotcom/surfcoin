@@ -108,7 +108,7 @@ if(ADMINS.includes(uid)){document.getElementById("abtn").classList.remove("hide"
 let lang="en",j=0,u=0,refBy="",rc=0,re=0,busy=0,r=[],watched={},lastAct=0;
 const msg=document.getElementById("msg"),vj=document.getElementById("vj"),vu=document.getElementById("vu"),yt=document.getElementById("yt"),player=document.getElementById("player"),bw=document.getElementById("bw"),lbtn=document.getElementById("lbtn"),rlink=document.getElementById("rlink"),rt=document.getElementById("rt"),rb=document.getElementById("rb"),rl=document.getElementById("rl"),rq=document.getElementById("rq"),adCnt=document.getElementById("ad-cnt");
 const say=(t,e)=>{msg.innerText=t;msg.style.background=e?"#ef4444":"#10b981";msg.style.display="block";setTimeout(()=>msg.style.display="none",2500)};
-const cp=t=>{navigator.clipboard?.writeText(t);say(T[lang].ok)};
+window.cp=t=>{navigator.clipboard?.writeText(t);say(T[lang].ok)};
 const ui=()=>{vj.innerText=Math.floor(j);vu.innerText=u.toFixed(3);document.getElementById("rc").innerText=rc;document.getElementById("re").innerText=Math.floor(re)};
 const sw=x=>{["ref","tasks","wal","adm"].forEach(k=>{document.getElementById("p-"+k).classList.toggle("hide",k!==x);let tb=document.getElementById("t-"+k);if(tb)tb.classList.toggle("act",k===x)});if(x==="adm")loadAdmin()};
 const validTx=tx=>/^[a-fA-F0-9]{64}$/.test(tx);
@@ -260,11 +260,18 @@ async function loadAdmin(){
   if(!ADMINS.includes(uid))return;
   let [dp,wd,ad]=await Promise.all([api("deposits"),api("withdraws"),api("ads")]);
   let cnt=0;
-  let wh="";if(wd)Object.entries(wd).forEach(([k,v])=>{if(v&&(v.st==="wait"||!v.st)){cnt++;wh+=`<div class="aitem">ID: <b>${v.uid}</b> | <b style="color:#fbbf24">${v.amt} USDT</b><br><small>${v.addr}</small><button class="g" onclick="okWd('${k}')">✅ Ödendi</button><button class="r" onclick="noWd('${k}','${v.uid}',${v.amt})">❌ İptal & İade</button></div>`}});
+  let wh="";if(wd)Object.entries(wd).forEach(([k,v])=>{
+    if(v&&v.uid&&v.amt&&v.st==="wait"){
+      cnt++;
+      wh+=`<div class="aitem">ID: <b>${v.uid}</b> | <b style="color:#fbbf24">${v.amt} USDT</b><div class="addr">${v.addr}</div><button class="d" onclick="cp('${v.addr}')">📋 Adresi Kopyala</button><button class="g" onclick="okWd('${k}')">✅ Ödendi</button><button class="r" onclick="noWd('${k}','${v.uid}',${v.amt})">❌ İptal & İade</button></div>`;
+    }else if(v&&(!v.uid||!v.amt)){
+      api(`withdraws/${k}`,"DELETE");
+    }
+  });
   document.getElementById("adm-wd").innerHTML=wh||"Bekleyen yok";
-  let dh="";if(dp)Object.entries(dp).forEach(([k,v])=>{if(v&&v.st==="wait"){cnt++;dh+=`<div class="aitem">ID: <b>${v.uid}</b> | <b>${v.amt} USDT</b><br><small>${v.tx}</small><button class="g" onclick="okDep('${k}','${v.uid}',${v.amt})">✅ Onayla</button><button class="r" onclick="noItem('deposits','${k}')">❌ Reddet</button></div>`}});
+  let dh="";if(dp)Object.entries(dp).forEach(([k,v])=>{if(v&&v.uid&&v.st==="wait"){cnt++;dh+=`<div class="aitem">ID: <b>${v.uid}</b> | <b>${v.amt} USDT</b><br><small>${v.tx}</small><button class="g" onclick="okDep('${k}','${v.uid}',${v.amt})">✅ Onayla</button><button class="r" onclick="noItem('deposits','${k}')">❌ Reddet</button></div>`}});
   document.getElementById("adm-dep").innerHTML=dh||"Bekleyen yok";
-  let ah="";if(ad)Object.entries(ad).forEach(([k,v])=>{if(v&&v.st==="wait"){cnt++;ah+=`<div class="aitem"><b>${v.b}</b> (${v.q} izlenme - ${v.cost} USDT)<br><small>${v.l}<br>Tx: ${v.tx}</small><button class="g" onclick="okAd('${k}')">✅ Yayınla</button><button class="r" onclick="noItem('ads','${k}')">❌ Reddet</button></div>`}});
+  let ah="";if(ad)Object.entries(ad).forEach(([k,v])=>{if(v&&v.b&&v.st==="wait"){cnt++;ah+=`<div class="aitem"><b>${v.b}</b> (${v.q} izlenme - ${v.cost} USDT)<br><small>${v.l}<br>Tx: ${v.tx}</small><button class="g" onclick="okAd('${k}')">✅ Yayınla</button><button class="r" onclick="noItem('ads','${k}')">❌ Reddet</button></div>`}});
   document.getElementById("adm-ads").innerHTML=ah||"Bekleyen yok";
   let bg=document.getElementById("abadge");
   if(cnt>0){bg.innerText=cnt;bg.classList.remove("hide")}else bg.classList.add("hide");
@@ -272,7 +279,7 @@ async function loadAdmin(){
 
 window.okDep=async(k,uId,amt)=>{let ud=await api(`users/${uId}`);await api(`users/${uId}`,"PATCH",{u:(ud?.u||0)+amt});await api(`deposits/${k}`,"PATCH",{st:"ok"});loadAdmin();say("Onaylandı")};
 window.okWd=async(k)=>{await api(`withdraws/${k}`,"PATCH",{st:"ok"});loadAdmin();say("Tamamlandı")};
-window.noWd=async(k,uId,amt)=>{let ud=await api(`users/${uId}`);await api(`users/${uId}`,"PATCH",{u:(ud?.u||0)+amt});await api(`withdraws/${k}`,"PATCH",{st:"no"});loadAdmin();say("İptal edildi & Bakiye iade edildi",1)};
+window.noWd=async(k,uId,amt)=>{let ud=await api(`users/${uId}`);await api(`users/${uId}`,"PATCH",{u:(ud?.u||0)+Number(amt)});await api(`withdraws/${k}`,"PATCH",{st:"no"});if(uId===uid){u+=Number(amt);ui()}loadAdmin();say("İptal edildi & Bakiye iade edildi",1)};
 window.okAd=async(k)=>{await api(`ads/${k}`,"PATCH",{st:"ok"});loadAdmin();say("Yayında")};
 window.noItem=async(p,k)=>{await api(`${p}/${k}`,"PATCH",{st:"no"});loadAdmin();say("Reddedildi",1)};
 
