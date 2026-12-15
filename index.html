@@ -10,16 +10,18 @@
   body{margin:0;background:#0d1117;color:#f0f6fc;padding:12px}
   .top,.tabs,.row{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px}
   .tabs{background:#161b22;padding:5px;border-radius:12px;border:1px solid #30363d}
-  .tab{flex:1;text-align:center;padding:8px;border-radius:8px;font-size:12px;font-weight:700;color:#8b949e;cursor:pointer}
+  .tab{flex:1;text-align:center;padding:9px;border-radius:8px;font-size:13px;font-weight:700;color:#8b949e;cursor:pointer}
   .tab.act{background:linear-gradient(90deg,#0ea5e9,#a855f7);color:#fff}
   .card{background:#161b22;border:1px solid #30363d;border-radius:14px;padding:14px;margin-bottom:12px}
-  .hero{background:linear-gradient(145deg,#131c2e,#1e1b4b);border:1.5px solid #38bdf8;border-radius:16px;padding:16px;margin-bottom:12px;text-align:center}
-  input,select,button{width:100%;padding:10px;border-radius:9px;margin-top:7px;font-size:13px;border:1px solid #30363d;background:#0d1117;color:#fff}
+  .hero{background:linear-gradient(145deg,#131c2e,#1e1b4b);border:2px solid #38bdf8;border-radius:18px;padding:20px 16px;margin-bottom:14px;text-align:center}
+  input,select,button{width:100%;padding:11px;border-radius:10px;margin-top:8px;font-size:14px;border:1px solid #30363d;background:#0d1117;color:#fff}
   button{border:none;font-weight:800;cursor:pointer;background:#0ea5e9;color:#082f49}
   .g{background:#10b981;color:#052e16}.y{background:linear-gradient(90deg,#f59e0b,#eab308);color:#1e1b4b}.d{background:#21262d;color:#fff}.r{background:#ef4444;color:#fff}
   button:disabled{background:#30363d;color:#8b949e}
   .addr{background:#0d1117;border:1px dashed #30363d;padding:8px;border-radius:8px;font-family:monospace;font-size:11px;word-break:break-all;margin-top:6px}
   .aitem{background:#0d1117;border:1px solid #30363d;border-radius:10px;padding:10px;margin-top:8px;font-size:12px}
+  .badge{background:#ef4444;color:#fff;padding:2px 6px;border-radius:10px;font-size:11px;margin-left:4px}
+  .cnt-pill{background:#0d1117;border:1px solid #38bdf8;color:#38bdf8;padding:3px 9px;border-radius:12px;font-size:12px;margin-left:6px}
   .hide{display:none}
   #msg{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#10b981;color:#052e16;padding:8px 16px;border-radius:10px;font-weight:800;font-size:12px;display:none;z-index:99;text-align:center;max-width:90%}
 </style>
@@ -29,26 +31,31 @@
 <div class="top">
   <div><b>💎 SurfCoin</b><div style="font-size:20px;font-weight:800;color:#fbbf24"><span id="vu">0.000</span> USDT</div><small style="color:#38bdf8">🪙 <span id="vj">0</span> Coins</small></div>
   <div style="display:flex;gap:6px">
-    <button id="abtn" class="y hide" style="width:auto;padding:5px 10px">👑 Admin</button>
-    <button id="lbtn" class="d" style="width:auto;padding:5px 10px">RU</button>
+    <button id="abtn" class="y hide" style="width:auto;padding:6px 12px;margin:0">👑 Admin<span id="abadge" class="badge hide">0</span></button>
+    <button id="lbtn" class="d" style="width:auto;padding:6px 12px;margin:0">RU</button>
   </div>
 </div>
 <div class="tabs">
-  <div class="tab" id="t-ref">👥 Referrals</div><div class="tab act" id="t-tasks">🏆 Tasks</div><div class="tab" id="t-wal">💳 Wallet</div>
+  <div class="tab act" id="t-tasks">🏆 Watch</div><div class="tab" id="t-ref">👥 Referrals</div><div class="tab" id="t-wal">💳 Wallet</div>
 </div>
 
 <div id="p-tasks">
   <div class="hero">
-    <div id="wb" style="color:#fbbf24;font-size:12px;font-weight:800">🎬 WATCH & EARN</div>
-    <img id="yt" style="width:100%;height:130px;object-fit:cover;border-radius:10px;margin:8px 0;display:none">
-    <h3 id="st-t" style="margin:6px 0">Loading...</h3>
-    <div id="st-d" style="font-size:12px;color:#94a3b8;margin-bottom:8px"></div>
-    <button id="bw" class="y" disabled>⏳ WAIT</button>
+    <div id="wb" style="color:#fbbf24;font-size:14px;font-weight:800;letter-spacing:0.5px">🎬 WATCH & EARN <span id="ad-cnt" class="cnt-pill">0 / 0</span></div>
+    <img id="yt" style="width:100%;height:185px;object-fit:cover;border-radius:12px;margin:12px 0;display:none">
+    <iframe id="player" style="width:100%;height:240px;border:none;border-radius:12px;margin:12px 0;display:none;background:#000" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+    <h2 id="st-t" style="margin:10px 0 6px 0;font-size:22px">Loading...</h2>
+    <div id="st-d" style="font-size:16px;font-weight:700;color:#38bdf8;margin-bottom:14px"></div>
+    <button id="bw" class="y" style="padding:14px;font-size:16px" disabled>⏳ WAIT</button>
   </div>
   <div class="card">
     <b>📢 Create Ad</b>
-    <select id="rt"><option value="5|0.80|5">5s (1K = 0.80 USDT)</option><option value="15|1.20|8">15s (1K = 1.20 USDT)</option><option value="30|2.00|14">30s YT (1K = 2.00 USDT)</option></select>
-    <input id="rb" placeholder="Title"><input id="rl" placeholder="Link (Web / TG / YT)"><input id="rq" type="number" value="1000" min="100">
+    <select id="rt">
+      <option value="5|0.80|5">5s Web / TG (1K = 0.80 USDT)</option>
+      <option value="15|1.20|8">15s IG / TikTok / Web (1K = 1.20 USDT)</option>
+      <option value="30|2.00|14">30s YouTube (1K = 2.00 USDT)</option>
+    </select>
+    <input id="rb" placeholder="Title"><input id="rl" placeholder="Link (Web / TG / YT / IG / TikTok)"><input id="rq" type="number" value="1000" min="100">
     <button id="bo-b" class="g">💎 Pay with Balance</button>
     <div class="addr">TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp</div>
     <button id="bc1" class="d">📋 Copy USDT Address</button>
@@ -75,10 +82,10 @@
 <div id="p-adm" class="hide">
   <div class="card">
     <div class="row"><b>👑 Yönetim Paneli</b><button onclick="loadAdmin()" class="d" style="width:auto;padding:5px 10px;margin:0">🔄 Yenile</button></div>
-    <div style="color:#10b981;font-weight:700;margin-top:10px">💰 Bekleyen Yatırmalar</div>
-    <div id="adm-dep">Yükleniyor...</div>
-    <div style="color:#fbbf24;font-weight:700;margin-top:14px">💸 Bekleyen Çekimler</div>
+    <div style="color:#fbbf24;font-weight:700;margin-top:10px">💸 Bekleyen Çekimler</div>
     <div id="adm-wd">Yükleniyor...</div>
+    <div style="color:#10b981;font-weight:700;margin-top:14px">💰 Bekleyen Yatırmalar</div>
+    <div id="adm-dep">Yükleniyor...</div>
     <div style="color:#38bdf8;font-weight:700;margin-top:14px">📢 Bekleyen Reklamlar</div>
     <div id="adm-ads">Yükleniyor...</div>
   </div>
@@ -91,15 +98,15 @@ const YT_BASE=atob("aHR0cHM6Ly9pLnl0aW1nLmNvbS92aS8=");
 const W="TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp";
 const ADMINS=["7066459263","5288849394"];
 const T={
-  en:{noT:"No Active Ads",noD:"Add an ad below or check later",noB:"🚫 No Ads",wB:"▶️ Watch & Earn",ok:"Done!",er:"Error / Low Balance",badTx:"Invalid TxID! Must be 64 chars.",badW:"Invalid TRC20 Address! Must start with T (34 chars).",wait:"Please wait 30s before sending again."},
-  ru:{noT:"Нет рекламы",noD:"Добавьте рекламу ниже",noB:"🚫 Нет рекламы",wB:"▶️ Смотреть",ok:"Готово!",er:"Ошибка / Мало средств",badTx:"Неверный TxID! Нужно 64 символа.",badW:"Неверный TRC20 адрес! Должен начинаться с T (34 символа).",wait:"Подождите 30 сек перед повторной отправкой."}
+  en:{noT:"No Active Ads",noD:"You watched all ads! Check back later",noB:"🚫 No Ads",wB:"▶️ Watch & Earn",ok:"Done!",er:"Error / Low Balance",badTx:"Invalid TxID! Must be 64 chars.",badW:"Invalid TRC20 Address! Must start with T (34 chars).",wait:"Please wait 30s before sending again.",wdOk:"Withdraw request sent!"},
+  ru:{noT:"Нет рекламы",noD:"Вы посмотрели всю рекламу! Зайдите позже",noB:"🚫 Нет рекламы",wB:"▶️ Смотреть",ok:"Готово!",er:"Ошибка / Мало средств",badTx:"Неверный TxID! Нужно 64 символа.",badW:"Неверный TRC20 адрес! Должен начинаться с T (34 символа).",wait:"Подождите 30 сек перед повторной отправкой.",wdOk:"Заявка на вывод отправлена!"}
 };
 const tg=window.Telegram?.WebApp;
 if(tg){tg.ready();tg.expand()}
 const uid=tg?.initDataUnsafe?.user?.id?String(tg.initDataUnsafe.user.id):"";
-if(ADMINS.includes(uid)){document.getElementById("abtn").classList.remove("hide")}
-let lang="en",j=0,u=0,refBy="",rc=0,re=0,i=0,busy=0,r=[],lastAct=0;
-const msg=document.getElementById("msg"),vj=document.getElementById("vj"),vu=document.getElementById("vu"),wb=document.getElementById("wb"),yt=document.getElementById("yt"),bw=document.getElementById("bw"),lbtn=document.getElementById("lbtn"),rlink=document.getElementById("rlink"),rt=document.getElementById("rt"),rb=document.getElementById("rb"),rl=document.getElementById("rl"),rq=document.getElementById("rq");
+if(ADMINS.includes(uid)){document.getElementById("abtn").classList.remove("hide");loadAdmin()}
+let lang="en",j=0,u=0,refBy="",rc=0,re=0,busy=0,r=[],watched={},lastAct=0;
+const msg=document.getElementById("msg"),vj=document.getElementById("vj"),vu=document.getElementById("vu"),yt=document.getElementById("yt"),player=document.getElementById("player"),bw=document.getElementById("bw"),lbtn=document.getElementById("lbtn"),rlink=document.getElementById("rlink"),rt=document.getElementById("rt"),rb=document.getElementById("rb"),rl=document.getElementById("rl"),rq=document.getElementById("rq"),adCnt=document.getElementById("ad-cnt");
 const say=(t,e)=>{msg.innerText=t;msg.style.background=e?"#ef4444":"#10b981";msg.style.display="block";setTimeout(()=>msg.style.display="none",2500)};
 const cp=t=>{navigator.clipboard?.writeText(t);say(T[lang].ok)};
 const ui=()=>{vj.innerText=Math.floor(j);vu.innerText=u.toFixed(3);document.getElementById("rc").innerText=rc;document.getElementById("re").innerText=Math.floor(re)};
@@ -109,10 +116,10 @@ const validW=w=>/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(w);
 const api=(p,m="GET",b=null)=>fetch(`${DB}/${p}.json`,{method:m,body:b?JSON.stringify(b):null}).then(x=>x.json());
 const save=()=>uid?api(`users/${uid}`,"PATCH",{j,u,refBy,rc,re}):null;
 const spam=()=>{if(Date.now()-lastAct<30000){say(T[lang].wait,1);return 1}lastAct=Date.now();return 0};
+const getYtId=url=>{let m=url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);return m?m[1]:null};
 
 async function init(){
-  loadAds();
-  if(!uid){say("Please open via Telegram",1);return}
+  if(!uid){say("Please open via Telegram",1);loadAds();return}
   rlink.value=BOT_BASE+uid;
   let d=await api(`users/${uid}`);
   if(!d){
@@ -128,9 +135,9 @@ async function init(){
     }
     await save();
   }else{
-    j=d.j||0;u=d.u||0;refBy=d.refBy||"";rc=d.rc||0;re=d.re||0;
+    j=d.j||0;u=d.u||0;refBy=d.refBy||"";rc=d.rc||0;re=d.re||0;watched=d.watched||{};
   }
-  ui();loadRefList();
+  ui();loadAds();loadRefList();
 }
 
 async function loadRefList(){
@@ -146,37 +153,55 @@ async function loadRefList(){
 async function loadAds(){
   try{
     let d=await api("ads");
-    r=d?Object.entries(d).map(([id,v])=>({id,...v})).filter(x=>x.q>0&&x.st==="ok"):[];
-  }catch(e){r=[]}
+    let all=d?Object.entries(d).map(([id,v])=>({id,...v})).filter(x=>x.q>0&&x.st==="ok"):[];
+    r=all.filter(x=>!watched[x.id]);
+    adCnt.innerText=`${r.length} / ${all.length}`;
+  }catch(e){r=[];adCnt.innerText="0 / 0"}
   showAd();
 }
 
 function showAd(){
+  player.style.display="none";player.src="about:blank";
   if(!r.length){
     document.getElementById("st-t").innerText=T[lang].noT;
     document.getElementById("st-d").innerText=T[lang].noD;
     bw.innerText=T[lang].noB;bw.disabled=1;yt.style.display="none";return;
   }
-  let a=r[i%r.length];
+  let a=r[0];
   document.getElementById("st-t").innerText=a.b;
-  document.getElementById("st-d").innerText=`+${a.rw} 🪙 • ${a.s}s`;
+  document.getElementById("st-d").innerText=`+${a.rw} 🪙  •  ⏱️ ${a.s}s`;
   bw.innerText=`${T[lang].wB} (+${a.rw} 🪙)`;bw.disabled=0;
-  let m=a.l.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-  if(m){yt.src=`${YT_BASE}${m[1]}/mqdefault.jpg`;yt.style.display="block"}else yt.style.display="none";
+  let yid=getYtId(a.l);
+  if(yid){yt.src=`${YT_BASE}${yid}/mqdefault.jpg`;yt.style.display="block"}else yt.style.display="none";
 }
 
 bw.onclick=async()=>{
   if(busy||!r.length)return;
   busy=1;bw.disabled=1;
-  let a=r[i%r.length];
-  window.open(a.l,"_blank");
+  let a=r[0];
+  let yid=getYtId(a.l);
+  let isExt=/(t\.me\/|instagram\.com|tiktok\.com)/i.test(a.l);
+  if(yid){
+    yt.style.display="none";
+    player.src=`https://youtube.com{yid}?autoplay=1&rel=0`;
+    player.style.display="block";
+  }else if(isExt){
+    window.open(a.l,"_blank");
+  }else{
+    yt.style.display="none";
+    player.src=a.l;
+    player.style.display="block";
+  }
   let left=a.s;
   let tm=setInterval(async()=>{
     bw.innerText=`⏳ ${left--}s`;
     if(left<0){
       clearInterval(tm);
+      player.style.display="none";player.src="about:blank";
       j+=a.rw;
+      watched[a.id]=true;
       await api(`ads/${a.id}`,"PATCH",{q:Math.max(0,a.q-1)});
+      if(uid)await api(`users/${uid}/watched`,"PATCH",{[a.id]:true});
       if(refBy){
         let cm=Math.floor(a.rw*0.1);
         if(cm>0){
@@ -184,7 +209,7 @@ bw.onclick=async()=>{
           if(inv)await api(`users/${refBy}`,"PATCH",{j:(inv.j||0)+cm,re:(inv.re||0)+cm});
         }
       }
-      await save();ui();i++;busy=0;loadAds();say(`+${a.rw} 🪙`);
+      await save();ui();busy=0;loadAds();say(`+${a.rw} 🪙`);
     }
   },1000);
 };
@@ -228,22 +253,26 @@ document.getElementById("bwd").onclick=async()=>{
   if(amt<2||u<amt)return say(T[lang].er,1);
   u-=amt;await save();
   await api("withdraws","POST",{uid,addr,amt,st:"wait",t:Date.now()});
-  document.getElementById("ca").value="";document.getElementById("cm").value="";ui();say(T[lang].ok);
+  document.getElementById("ca").value="";document.getElementById("cm").value="";ui();say(T[lang].wdOk);
 };
 
 async function loadAdmin(){
   if(!ADMINS.includes(uid))return;
   let [dp,wd,ad]=await Promise.all([api("deposits"),api("withdraws"),api("ads")]);
-  let dh="";if(dp)Object.entries(dp).forEach(([k,v])=>{if(v.st==="wait")dh+=`<div class="aitem">ID: ${v.uid} | <b>${v.amt} USDT</b><br><small>${v.tx}</small><button class="g" onclick="okDep('${k}','${v.uid}',${v.amt})">✅ Onayla</button><button class="r" onclick="noItem('deposits','${k}')">❌ Reddet</button></div>`});
-  document.getElementById("adm-dep").innerHTML=dh||"Bekleyen yok";
-  let wh="";if(wd)Object.entries(wd).forEach(([k,v])=>{if(v.st==="wait")wh+=`<div class="aitem">ID: ${v.uid} | <b>${v.amt} USDT</b><br><small>${v.addr}</small><button class="g" onclick="okWd('${k}')">✅ Ödendi</button><button class="r" onclick="noItem('withdraws','${k}')">❌ İptal</button></div>`});
+  let cnt=0;
+  let wh="";if(wd)Object.entries(wd).forEach(([k,v])=>{if(v&&(v.st==="wait"||!v.st)){cnt++;wh+=`<div class="aitem">ID: <b>${v.uid}</b> | <b style="color:#fbbf24">${v.amt} USDT</b><br><small>${v.addr}</small><button class="g" onclick="okWd('${k}')">✅ Ödendi</button><button class="r" onclick="noWd('${k}','${v.uid}',${v.amt})">❌ İptal & İade</button></div>`}});
   document.getElementById("adm-wd").innerHTML=wh||"Bekleyen yok";
-  let ah="";if(ad)Object.entries(ad).forEach(([k,v])=>{if(v.st==="wait")ah+=`<div class="aitem"><b>${v.b}</b> (${v.q} izlenme - ${v.cost} USDT)<br><small>${v.l}<br>Tx: ${v.tx}</small><button class="g" onclick="okAd('${k}')">✅ Yayınla</button><button class="r" onclick="noItem('ads','${k}')">❌ Reddet</button></div>`});
+  let dh="";if(dp)Object.entries(dp).forEach(([k,v])=>{if(v&&v.st==="wait"){cnt++;dh+=`<div class="aitem">ID: <b>${v.uid}</b> | <b>${v.amt} USDT</b><br><small>${v.tx}</small><button class="g" onclick="okDep('${k}','${v.uid}',${v.amt})">✅ Onayla</button><button class="r" onclick="noItem('deposits','${k}')">❌ Reddet</button></div>`}});
+  document.getElementById("adm-dep").innerHTML=dh||"Bekleyen yok";
+  let ah="";if(ad)Object.entries(ad).forEach(([k,v])=>{if(v&&v.st==="wait"){cnt++;ah+=`<div class="aitem"><b>${v.b}</b> (${v.q} izlenme - ${v.cost} USDT)<br><small>${v.l}<br>Tx: ${v.tx}</small><button class="g" onclick="okAd('${k}')">✅ Yayınla</button><button class="r" onclick="noItem('ads','${k}')">❌ Reddet</button></div>`}});
   document.getElementById("adm-ads").innerHTML=ah||"Bekleyen yok";
+  let bg=document.getElementById("abadge");
+  if(cnt>0){bg.innerText=cnt;bg.classList.remove("hide")}else bg.classList.add("hide");
 }
 
 window.okDep=async(k,uId,amt)=>{let ud=await api(`users/${uId}`);await api(`users/${uId}`,"PATCH",{u:(ud?.u||0)+amt});await api(`deposits/${k}`,"PATCH",{st:"ok"});loadAdmin();say("Onaylandı")};
 window.okWd=async(k)=>{await api(`withdraws/${k}`,"PATCH",{st:"ok"});loadAdmin();say("Tamamlandı")};
+window.noWd=async(k,uId,amt)=>{let ud=await api(`users/${uId}`);await api(`users/${uId}`,"PATCH",{u:(ud?.u||0)+amt});await api(`withdraws/${k}`,"PATCH",{st:"no"});loadAdmin();say("İptal edildi & Bakiye iade edildi",1)};
 window.okAd=async(k)=>{await api(`ads/${k}`,"PATCH",{st:"ok"});loadAdmin();say("Yayında")};
 window.noItem=async(p,k)=>{await api(`${p}/${k}`,"PATCH",{st:"no"});loadAdmin();say("Reddedildi",1)};
 
