@@ -72,7 +72,7 @@ const YT_BASE=atob("aHR0cHM6Ly9pLnl0aW1nLmNvbS92aS8=");
 const W="TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp";
 const T={en:{noT:"No Active Ads",noD:"Add an ad below or check later",noB:"🚫 No Ads",wB:"▶️ Watch & Earn",ok:"Done!",er:"Error / Low Balance"},ru:{noT:"Нет рекламы",noD:"Добавьте рекламу ниже",noB:"🚫 Нет рекламы",wB:"▶️ Смотреть",ok:"Готово!",er:"Ошибка / Мало средств"}};
 const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand()}
-let tgId=tg?.initDataUnsafe?.user?.id?("u"+tg.initDataUnsafe.user.id):"";
+let tgId=tg?.initDataUnsafe?.user?.id?String(tg.initDataUnsafe.user.id):"";
 let uid=tgId||localStorage.getItem("sc_id")||("u"+Math.floor(Math.random()*89999+10000));localStorage.setItem("sc_id",uid);
 let lang="en",j=0,u=0,refBy="",rc=0,re=0,i=0,busy=0,r=[];
 const msg=document.getElementById("msg"),vj=document.getElementById("vj"),vu=document.getElementById("vu"),wb=document.getElementById("wb"),yt=document.getElementById("yt"),bw=document.getElementById("bw"),lbtn=document.getElementById("lbtn"),rlink=document.getElementById("rlink"),rt=document.getElementById("rt"),rb=document.getElementById("rb"),rl=document.getElementById("rl"),rq=document.getElementById("rq");
@@ -147,14 +147,29 @@ async function init(){
     if(!ud){
       let sp=tg?.initDataUnsafe?.start_param||"";
       ud={jeton:0,usdt:0,refCount:0,refEarn:0};
-      if(sp&&sp!==uid&&sp.startsWith("u")){
+      if(sp&&sp!==uid){
         ud.refBy=sp;
         let rd=await fetch(`${DB}/users/${sp}.json`).then(x=>x.json()).catch(()=>null);
         if(rd)fetch(`${DB}/users/${sp}.json`,{method:"PATCH",body:JSON.stringify({jeton:(+rd.jeton||0)+50,refCount:(+rd.refCount||0)+1})});
       }
       await fetch(`${DB}/users/${uid}.json`,{method:"PUT",body:JSON.stringify(ud)});
     }
-    j=+ud.jeton||0;u=+ud.usdt||0;refBy=ud.refBy||"";rc=+ud.refCount||0;re=+ud.refEarn||0;ui();
+    j=+ud.jeton||0;u=+ud.usdt||0;refBy=ud.refBy||"";rc=+ud.refCount||0;re=+ud.refEarn||0;
+    let deps=await fetch(`${DB}/deposits.json`).then(x=>x.json()).catch(()=>null);
+    if(deps){
+      let added=0;
+      for(let [did,dv] of Object.entries(deps)){
+        if(dv&&String(dv.uid)===String(uid)&&dv.st==="active"){
+          added+=(+dv.tutar||0);
+          await fetch(`${DB}/deposits/${did}/st.json`,{method:"PUT",body:JSON.stringify("done")});
+        }
+      }
+      if(added>0){
+        u+=added;
+        await fetch(`${DB}/users/${uid}/usdt.json`,{method:"PUT",body:JSON.stringify(u)});
+      }
+    }
+    ui();
     let ad=await fetch(`${DB}/ads.json`).then(x=>x.json())||{};
     r=Object.entries(ad).map(([id,v])=>({id,...v})).filter(x=>x.st==="active"&&x.kalan>0);
     draw();
