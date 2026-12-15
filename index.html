@@ -3,11 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script>
-  const s=document.createElement("script");
-  s.src="https://"+"telegram.org/js/telegram-web-app.js";
-  document.head.appendChild(s);
-</script>
+<script src="https://telegram.org"></script>
 <style>
   *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
   body{margin:0;background:#0d1117;color:#f0f6fc;padding:14px;padding-bottom:40px}
@@ -59,7 +55,6 @@
 
 <!-- 1. TASKS -->
 <div id="p-tasks">
-  <!-- TEK İZLEME ALANI (EN BAŞTA) -->
   <div class="hero-watch">
     <div class="badge" id="w-badge">🎬 WATCH & EARN</div>
     <img id="yt-img" class="yt-thumb">
@@ -68,7 +63,6 @@
     <button class="btn btn-watch" id="btn-watch" disabled>⏳ PLEASE WAIT</button>
   </div>
 
-  <!-- REKLAM VERME ALANI -->
   <div class="grad-bar" data-t="advH">📢 ADVERTISE (BALANCE / USDT)</div>
   <div class="card">
     <h3 data-t="ordH">Order Followers / Views</h3>
@@ -208,15 +202,15 @@ function renderAd() {
   const sure = +c.sure || 5;
   const odul = +c.odul || 5;
 
-  document.getElementById("w-badge").innerText = `🎬 ${sure}s • +${odul} 🪙 (${r.length} Ads)`;
+  document.getElementById("w-badge").innerText = "🎬 " + sure + "s • +" + odul + " 🪙 (" + r.length + " Ads)";
   document.getElementById("st-t").innerText = c.b;
   document.getElementById("st-d").innerText = c.a || c.l;
-  btn.innerText = `${T[lang].watchB} (+${odul} 🪙)`;
+  btn.innerText = T[lang].watchB + " (+" + odul + " 🪙)";
   btn.disabled = false;
 
   const m = c.l && c.l.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([^&?\/]+)/);
   if (m) {
-    img.src = `https://youtube.com{m[1]}/mqdefault.jpg`;
+    img.src = "https://youtube.com" + m[1] + "/mqdefault.jpg";
     img.style.display = "block";
   } else {
     img.style.display = "none";
@@ -235,18 +229,18 @@ document.getElementById("btn-watch").addEventListener("click", () => {
   btn.disabled = true;
 
   let left = sure;
-  btn.innerText = `⏳ ${left}s...`;
+  btn.innerText = "⏳ " + left + "s...";
 
   const timer = setInterval(async () => {
     left--;
     if (left > 0) {
-      btn.innerText = `⏳ ${left}s...`;
+      btn.innerText = "⏳ " + left + "s...";
     } else {
       clearInterval(timer);
       watching = false;
       jeton += w;
       ui();
-      msg(`+${w} 🪙`);
+      msg("+" + w + " 🪙");
 
       fetch(DB + "/users/" + uid + "/jeton.json", {method:"PUT", body:JSON.stringify(jeton)});
 
