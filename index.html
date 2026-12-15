@@ -130,23 +130,27 @@ async function init(){
       let inv=await api(`users/${sp}`);
       if(inv){
         refBy=sp;
-        await api(`users/${sp}`,"PATCH",{j:(inv.j||0)+50,rc:(inv.rc||0)+1,re:(inv.re||0)+50});
-        await api(`refs/${sp}/${uid}`,"PUT",{t:Date.now()});
+        await api(`users/${sp}`,"PATCH",{j:(inv.j||0)+50,rc:(inv.rc||0)+1,re:(inv.re||0)+50,refs:{...(inv.refs||{}),[uid]:Date.now()}});
       }
     }
     await save();
   }else{
     j=d.j||0;u=d.u||0;refBy=d.refBy||"";rc=d.rc||0;re=d.re||0;watched=d.watched||{};
+    if(d.refs){
+      let keys=Object.keys(d.refs);
+      if(keys.length!==rc){rc=keys.length;await save()}
+      document.getElementById("rlist").innerHTML="<b>Invited IDs:</b> "+keys.map(k=>"#"+k).join(", ");
+    }
   }
-  ui();loadAds();loadRefList();
+  ui();loadAds();
 }
 
 async function loadRefList(){
   if(!uid)return;
-  let rf=await api(`refs/${uid}`);
+  let d=await api(`users/${uid}/refs`);
   let el=document.getElementById("rlist");
-  if(!rf){el.innerText="";return}
-  let keys=Object.keys(rf);
+  if(!d){el.innerText="";return}
+  let keys=Object.keys(d);
   let minEarned=keys.length*50;
   let changed=false;
   if(keys.length!==rc){rc=keys.length;changed=true}
@@ -253,21 +257,20 @@ document.getElementById("bwd").onclick=async()=>{
   let addr=document.getElementById("ca").value.trim(),amt=Number(document.getElementById("cm").value);
   if(!validW(addr))return say(T[lang].badW,1);
   if(amt<2||u<amt)return say(T[lang].er,1);
+  let res=await api("reqs","POST",{uid,addr,amt,st:"wait",bot:"surfcoin",t:Date.now()});
+  if(!res||res.error)return say(T[lang].er,1);
   u-=amt;await save();
-  await api("withdraws","POST",{uid,addr,amt,st:"wait",t:Date.now()});
-  document.getElementById("ca").value="";document.getElementById("cm").value="";ui();say(T[lang].wdOk);
+  document.getElementById("ca").value="";document.getElementById("cm").value="";ui();say(T[lang].wdOk);loadAdmin();
 };
 
 async function loadAdmin(){
   if(!ADMINS.includes(uid))return;
-  let [dp,wd,ad]=await Promise.all([api("deposits"),api("withdraws"),api("ads")]);
+  let [dp,wd,ad]=await Promise.all([api("deposits"),api("reqs"),api("ads")]);
   let cnt=0;
   let wh="";if(wd)Object.entries(wd).forEach(([k,v])=>{
-    if(v&&v.uid&&v.amt&&v.st==="wait"){
+    if(v&&v.uid&&v.amt&&v.st==="wait"&&v.bot==="surfcoin"){
       cnt++;
       wh+=`<div class="aitem">ID: <b>${v.uid}</b> | <b style="color:#fbbf24">${v.amt} USDT</b><div class="addr">${v.addr}</div><button class="d" onclick="cp('${v.addr}')">📋 Adresi Kopyala</button><button class="g" onclick="okWd('${k}')">✅ Ödendi</button><button class="r" onclick="noWd('${k}','${v.uid}',${v.amt})">❌ İptal & İade</button></div>`;
-    }else if(v&&(!v.uid||!v.amt)){
-      api(`withdraws/${k}`,"DELETE");
     }
   });
   document.getElementById("adm-wd").innerHTML=wh||"Bekleyen yok";
@@ -280,8 +283,8 @@ async function loadAdmin(){
 }
 
 window.okDep=async(k,uId,amt)=>{let ud=await api(`users/${uId}`);await api(`users/${uId}`,"PATCH",{u:(ud?.u||0)+amt});await api(`deposits/${k}`,"PATCH",{st:"ok"});loadAdmin();say("Onaylandı")};
-window.okWd=async(k)=>{await api(`withdraws/${k}`,"PATCH",{st:"ok"});loadAdmin();say("Tamamlandı")};
-window.noWd=async(k,uId,amt)=>{let ud=await api(`users/${uId}`);await api(`users/${uId}`,"PATCH",{u:(ud?.u||0)+Number(amt)});await api(`withdraws/${k}`,"PATCH",{st:"no"});if(uId===uid){u+=Number(amt);ui()}loadAdmin();say("İptal edildi & Bakiye iade edildi",1)};
+window.okWd=async(k)=>{await api(`reqs/${k}`,"PATCH",{st:"ok"});loadAdmin();say("Tamamlandı")};
+window.noWd=async(k,uId,amt)=>{let ud=await api(`users/${uId}`);await api(`users/${uId}`,"PATCH",{u:(ud?.u||0)+Number(amt)});await api(`reqs/${k}`,"PATCH",{st:"no"});if(uId===uid){u+=Number(amt);ui()}loadAdmin();say("İptal edildi & Bakiye iade edildi",1)};
 window.okAd=async(k)=>{await api(`ads/${k}`,"PATCH",{st:"ok"});loadAdmin();say("Yayında")};
 window.noItem=async(p,k)=>{await api(`${p}/${k}`,"PATCH",{st:"no"});loadAdmin();say("Reddedildi",1)};
 
