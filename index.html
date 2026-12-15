@@ -44,7 +44,7 @@
     <select id="rt"><option value="5|0.80|5">5s (1K = 0.80 USDT)</option><option value="15|1.20|8">15s (1K = 1.20 USDT)</option><option value="30|2.00|14">30s YT (1K = 2.00 USDT)</option></select>
     <input id="rb" placeholder="Title"><input id="rl" placeholder="Link (Web / TG / YT)"><input id="rq" type="number" value="1000" min="100">
     <button id="bo-b" class="g">💎 Pay with Balance</button>
-    <div class="addr w-box">TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp</div>
+    <div class="addr">TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp</div>
     <button id="bc1" class="d">📋 Copy USDT Address</button>
     <button id="bo-t">✅ Paid TRC20, Send Order</button>
   </div>
@@ -52,7 +52,7 @@
 
 <div id="p-wal" class="hide">
   <div class="card"><b>🔄 Swap (10,000 🪙 = 1 USDT)</b><input id="si" type="number" placeholder="Coins (Min 1000)"><button id="bsw">💱 Swap to USDT</button></div>
-  <div class="card"><b>➕ Deposit USDT (TRC20)</b><div class="addr w-box">TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp</div><button id="bc2" class="d">📋 Copy Address</button><input id="dt" type="number" placeholder="Amount"><input id="dk" placeholder="TxID"><button id="bdp" class="g">✅ Notify Admin</button></div>
+  <div class="card"><b>➕ Deposit USDT (TRC20)</b><div class="addr">TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp</div><button id="bc2" class="d">📋 Copy Address</button><input id="dt" type="number" placeholder="Amount"><input id="dk" placeholder="TxID"><button id="bdp" class="g">✅ Notify Admin</button></div>
   <div class="card"><b>💸 Withdraw (Min 2.00 USDT)</b><input id="ca" placeholder="TRC20 Address"><input id="cm" type="number" placeholder="Amount"><button id="bwd">💸 Withdraw</button></div>
 </div>
 
@@ -69,7 +69,7 @@
 const DB=atob("aHR0cHM6Ly9nYW1lbGV2ZWwtNWNlMTgtZGVmYXVsdC1ydGRiLmZpcmViYXNlaW8uY29t");
 const BOT_BASE=atob("aHR0cHM6Ly90Lm1lL1N1cmZjb2luQWRzQm90L2FwcD9zdGFydGFwcD0=");
 const YT_BASE=atob("aHR0cHM6Ly9pLnl0aW1nLmNvbS92aS8=");
-let W="TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp";
+const W="TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp";
 const T={en:{noT:"No Active Ads",noD:"Add an ad below or check later",noB:"🚫 No Ads",wB:"▶️ Watch & Earn",ok:"Done!",er:"Error / Low Balance"},ru:{noT:"Нет рекламы",noD:"Добавьте рекламу ниже",noB:"🚫 Нет рекламы",wB:"▶️ Смотреть",ok:"Готово!",er:"Ошибка / Мало средств"}};
 const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand()}
 let tgId=tg?.initDataUnsafe?.user?.id?("u"+tg.initDataUnsafe.user.id):"";
@@ -120,7 +120,7 @@ document.getElementById("bdp").onclick=()=>{
   let t=+document.getElementById("dt").value||0,k=document.getElementById("dk").value.trim();
   if(t<=0||!k)return say(T[lang].er,1);
   document.getElementById("dt").value="";document.getElementById("dk").value="";say(T[lang].ok);
-  fetch(`${DB}/deposits.json`,{method:"POST",body:JSON.stringify({uid,tutar:t,txid:k,st:"pending",ts:Date.now()})});
+  fetch(`${DB}/deposits.json`,{method:"POST",body:JSON.stringify({uid,tutar:t,txid:k,st:"pending"})});
 };
 
 document.getElementById("bwd").onclick=()=>{
@@ -128,7 +128,7 @@ document.getElementById("bwd").onclick=()=>{
   if(m<2||m>u||a.length<10)return say(T[lang].er,1);
   u-=m;ui();document.getElementById("ca").value="";document.getElementById("cm").value="";say(T[lang].ok);
   fetch(`${DB}/users/${uid}/usdt.json`,{method:"PUT",body:JSON.stringify(u)});
-  fetch(`${DB}/withdraws.json`,{method:"POST",body:JSON.stringify({uid,adres:a,tutar:m,st:"pending",ts:Date.now()})});
+  fetch(`${DB}/reqs.json`,{method:"POST",body:JSON.stringify({uid,amt:m,info:a,type:"WITHDRAW",st:"pending",time:Date.now()})});
 };
 
 const addAd=(st)=>{
@@ -143,9 +143,6 @@ document.getElementById("bo-t").onclick=()=>addAd("pending");
 
 async function init(){
   try{
-    let dbW=await fetch(`${DB}/deposit_address.json`).then(x=>x.json()).catch(()=>null);
-    if(typeof dbW==="string"&&dbW.startsWith("T")&&dbW.length===34){W=dbW}
-    document.querySelectorAll(".w-box").forEach(el=>el.innerText=W);
     let ud=await fetch(`${DB}/users/${uid}.json`).then(x=>x.json());
     if(!ud){
       let sp=tg?.initDataUnsafe?.start_param||"";
