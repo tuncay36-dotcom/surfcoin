@@ -2,9 +2,7 @@
 <html>
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script>
-  document.write('<scr'+'ipt src="'+atob("aHR0cHM6Ly90ZWxlZ3JhbS5vcmcvanMvdGVsZWdyYW0td2ViLWFwcC5qcw==")+'"></scr'+'ipt>');
-</script>
+<script src="https://telegram.org"></script>
 <style>
   *{box-sizing:border-box;font-family:sans-serif}
   body{margin:0;background:#0d1117;color:#f0f6fc;padding:12px}
@@ -43,7 +41,7 @@
   <div class="hero">
     <div id="wb" style="color:#fbbf24;font-size:14px;font-weight:800;letter-spacing:0.5px">🎬 WATCH & EARN <span id="ad-cnt" class="cnt-pill">0 / 0</span></div>
     <img id="yt" style="width:100%;height:185px;object-fit:cover;border-radius:12px;margin:12px 0;display:none">
-    <iframe id="player" style="width:100%;height:240px;border:none;border-radius:12px;margin:12px 0;display:none;background:#000" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+    <iframe id="player" style="width:100%;height:240px;border:none;border-radius:12px;margin:12px 0;display:none;background:#000" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
     <h2 id="st-t" style="margin:10px 0 6px 0;font-size:22px">Loading...</h2>
     <div id="st-d" style="font-size:16px;font-weight:700;color:#38bdf8;margin-bottom:14px"></div>
     <button id="bw" class="y" style="padding:14px;font-size:16px" disabled>⏳ WAIT</button>
@@ -92,9 +90,9 @@
 </div>
 
 <script>
-const DB=atob("aHR0cHM6Ly9nYW1lbGV2ZWwtNWNlMTgtZGVmYXVsdC1ydGRiLmZpcmViYXNlaW8uY29t");
-const BOT_BASE=atob("aHR0cHM6Ly90Lm1lL1N1cmZjb2luQWRzQm90L2FwcD9zdGFydGFwcD0=");
-const YT_BASE=atob("aHR0cHM6Ly9pLnl0aW1nLmNvbS92aS8=");
+const DB="https://firebaseio.com";
+const BOT_BASE="https://t.me";
+const YT_BASE="https://ytimg.com";
 const W="TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp";
 const ADMINS=["7066459263","5288849394"];
 const T={
@@ -116,7 +114,7 @@ const validW=w=>/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(w);
 const api=(p,m="GET",b=null)=>fetch(`${DB}/${p}.json`,{method:m,body:b?JSON.stringify(b):null}).then(x=>x.json());
 const save=()=>uid?api(`users/${uid}`,"PATCH",{j,u,refBy,rc,re}):null;
 const spam=()=>{if(Date.now()-lastAct<30000){say(T[lang].wait,1);return 1}lastAct=Date.now();return 0};
-const getYtId=url=>{let m=url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);return m?m[1]:null};
+const getYtId=url=>{if(!url)return null;let m=url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);return m?m[1]:null};
 
 async function init(){
   if(!uid){say("Please open via Telegram",1);loadAds();return}
@@ -146,14 +144,18 @@ async function loadRefList(){
   let el=document.getElementById("rlist");
   if(!rf){el.innerText="";return}
   let keys=Object.keys(rf);
-  if(keys.length!==rc){rc=keys.length;save();ui()}
+  let minEarned=keys.length*50;
+  let changed=false;
+  if(keys.length!==rc){rc=keys.length;changed=true}
+  if(re<minEarned){let diff=minEarned-re;re=minEarned;j+=diff;changed=true}
+  if(changed){await save();ui()}
   el.innerHTML="<b>Invited IDs:</b> "+keys.map(k=>"#"+k).join(", ");
 }
 
 async function loadAds(){
   try{
     let d=await api("ads");
-    let all=d?Object.entries(d).map(([id,v])=>({id,...v})).filter(x=>x.q>0&&x.st==="ok"):[];
+    let all=d?Object.entries(d).map(([id,v])=>({id,...v})).filter(x=>x&&x.q>0&&x.st==="ok"):[];
     r=all.filter(x=>!watched[x.id]);
     adCnt.innerText=`${r.length} / ${all.length}`;
   }catch(e){r=[];adCnt.innerText="0 / 0"}
@@ -180,17 +182,14 @@ bw.onclick=async()=>{
   busy=1;bw.disabled=1;
   let a=r[0];
   let yid=getYtId(a.l);
-  let isExt=/(t\.me\/|instagram\.com|tiktok\.com)/i.test(a.l);
   if(yid){
     yt.style.display="none";
-    player.src=`https://youtube.com{yid}?autoplay=1&rel=0`;
+    player.src=`https://youtube.com{yid}?autoplay=1&rel=0&playsinline=1`;
     player.style.display="block";
-  }else if(isExt){
-    window.open(a.l,"_blank");
   }else{
-    yt.style.display="none";
-    player.src=a.l;
-    player.style.display="block";
+    if(tg?.openLink&&!a.l.includes("t.me/"))tg.openLink(a.l);
+    else if(tg?.openTelegramLink&&a.l.includes("t.me/"))tg.openTelegramLink(a.l);
+    else window.open(a.l,"_blank");
   }
   let left=a.s;
   let tm=setInterval(async()=>{
