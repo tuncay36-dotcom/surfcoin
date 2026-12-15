@@ -87,7 +87,7 @@ const DB=atob("aHR0cHM6Ly9nYW1lbGV2ZWwtNWNlMTgtZGVmYXVsdC1ydGRiLmZpcmViYXNlaW8uY
 const BOT_BASE=atob("aHR0cHM6Ly90Lm1lL1N1cmZjb2luQWRzQm90L2FwcD9zdGFydGFwcD0=");
 const YT_BASE=atob("aHR0cHM6Ly9pLnl0aW1nLmNvbS92aS8=");
 const W="TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp";
-const ADMINS=["7066459263"];
+const ADMINS=["7066459263","5288849394"];
 const T={
   en:{noT:"No Active Ads",noD:"Add an ad below or check later",noB:"🚫 No Ads",wB:"▶️ Watch & Earn",ok:"Done!",er:"Error / Low Balance",badTx:"Invalid TxID! Must be 64 chars.",badW:"Invalid TRC20 Address! Must start with T (34 chars).",wait:"Please wait 30s before sending again."},
   ru:{noT:"Нет рекламы",noD:"Добавьте рекламу ниже",noB:"🚫 Нет рекламы",wB:"▶️ Смотреть",ok:"Готово!",er:"Ошибка / Мало средств",badTx:"Неверный TxID! Нужно 64 символа.",badW:"Неверный TRC20 адрес! Должен начинаться с T (34 символа).",wait:"Подождите 30 сек перед повторной отправкой."}
@@ -109,6 +109,7 @@ const save=()=>uid?api(`users/${uid}`,"PATCH",{j,u,refBy,rc,re}):null;
 const spam=()=>{if(Date.now()-lastAct<30000){say(T[lang].wait,1);return 1}lastAct=Date.now();return 0};
 
 async function init(){
+  loadAds();
   if(!uid){say("Please open via Telegram",1);return}
   rlink.value=BOT_BASE+uid;
   let d=await api(`users/${uid}`);
@@ -127,7 +128,7 @@ async function init(){
   }else{
     j=d.j||0;u=d.u||0;refBy=d.refBy||"";rc=d.rc||0;re=d.re||0;
   }
-  ui();loadRefList();loadAds();
+  ui();loadRefList();
 }
 
 async function loadRefList(){
@@ -141,8 +142,10 @@ async function loadRefList(){
 }
 
 async function loadAds(){
-  let d=await api("ads");
-  r=d?Object.entries(d).map(([id,v])=>({id,...v})).filter(x=>x.q>0&&x.st==="ok"):[];
+  try{
+    let d=await api("ads");
+    r=d?Object.entries(d).map(([id,v])=>({id,...v})).filter(x=>x.q>0&&x.st==="ok"):[];
+  }catch(e){r=[]}
   showAd();
 }
 
