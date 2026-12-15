@@ -52,13 +52,13 @@
     <button id="bw" class="y" style="padding:14px;font-size:16px" disabled>⏳ WAIT</button>
   </div>
   <div class="card">
-    <b>📢 Create Ad</b>
+    <b>📢 Create YouTube Ad</b>
     <select id="rt">
-      <option value="5|0.80|5">5s Web / TG (1K = 0.80 USDT)</option>
-      <option value="15|1.20|8">15s IG / TikTok / Web (1K = 1.20 USDT)</option>
-      <option value="30|2.00|14">30s YouTube (1K = 2.00 USDT)</option>
+      <option value="30|2.00|14">30s YouTube (1K = 2.00 USDT | +14 🪙)</option>
+      <option value="45|3.00|22">45s YouTube (1K = 3.00 USDT | +22 🪙)</option>
+      <option value="60|4.00|30">60s YouTube (1K = 4.00 USDT | +30 🪙)</option>
     </select>
-    <input id="rb" placeholder="Title"><input id="rl" placeholder="Link (Web / TG / YT / IG / TikTok)"><input id="rq" type="number" value="1000" min="100">
+    <input id="rb" placeholder="Video Title"><input id="rl" placeholder="YouTube Video Link (youtube.com / youtu.be)"><input id="rq" type="number" value="1000" min="100">
     <button id="bo-b" class="g">💎 Pay with Balance</button>
     <div class="addr">TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp</div>
     <button id="bc1" class="d">📋 Copy USDT Address</button>
@@ -102,8 +102,8 @@ const YT_EMB=atob("aHR0cHM6Ly93d3cueW91dHViZS5jb20vZW1iZWQv");
 const W="TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp";
 const ADMINS=["7066459263","5288849394"];
 const T={
-  en:{noT:"No Active Ads",noD:"You watched all ads! Check back later",noB:"🚫 No Ads",wB:"▶️ Watch & Earn",ok:"Done!",er:"Error / Low Balance",badTx:"Invalid TxID! Must be 64 chars.",badW:"Invalid TRC20 Address! Must start with T (34 chars).",wait:"Please wait 30s before sending again.",wdOk:"Withdraw request sent!"},
-  ru:{noT:"Нет рекламы",noD:"Вы посмотрели всю рекламу! Зайдите позже",noB:"🚫 Нет рекламы",wB:"▶️ Смотреть",ok:"Готово!",er:"Ошибка / Мало средств",badTx:"Неверный TxID! Нужно 64 символа.",badW:"Неверный TRC20 адрес! Должен начинаться с T (34 символа).",wait:"Подождите 30 сек перед повторной отправкой.",wdOk:"Заявка на вывод отправлена!"}
+  en:{noT:"No Active Ads",noD:"You watched all ads! Check back later",noB:"🚫 No Ads",wB:"▶️ Watch & Earn",ok:"Done!",er:"Error / Low Balance",badYt:"Please enter a valid YouTube link!",badTx:"Invalid TxID! Must be 64 chars.",badW:"Invalid TRC20 Address! Must start with T (34 chars).",wait:"Please wait 30s before sending again.",wdOk:"Withdraw request sent!"},
+  ru:{noT:"Нет рекламы",noD:"Вы посмотрели всю рекламу! Зайдите позже",noB:"🚫 Нет рекламы",wB:"▶️ Смотреть",ok:"Готово!",er:"Ошибка / Мало средств",badYt:"Введите корректную ссылку YouTube!",badTx:"Неверный TxID! Нужно 64 символа.",badW:"Неверный TRC20 адрес! Должен начинаться с T (34 символа).",wait:"Подождите 30 сек перед повторной отправкой.",wdOk:"Заявка на вывод отправлена!"}
 };
 const tg=window.Telegram?.WebApp;
 if(tg){tg.ready();tg.expand()}
@@ -225,7 +225,8 @@ bw.onclick=async()=>{
 
 document.getElementById("bo-b").onclick=async()=>{
   let [s,p,rw]=rt.value.split("|").map(Number),b=rb.value.trim(),l=rl.value.trim(),q=Number(rq.value),cost=(q/1000)*p;
-  if(!b||!l||q<100||u<cost)return say(T[lang].er,1);
+  if(!getYtId(l))return say(T[lang].badYt,1);
+  if(!b||q<100||u<cost)return say(T[lang].er,1);
   u-=cost;await save();
   await api("ads","POST",{b,l,s,rw,q,uid,st:"ok",t:Date.now()});
   rb.value="";rl.value="";ui();loadAds();say(T[lang].ok);
@@ -234,7 +235,8 @@ document.getElementById("bo-b").onclick=async()=>{
 document.getElementById("bo-t").onclick=async()=>{
   if(spam())return;
   let [s,p,rw]=rt.value.split("|").map(Number),b=rb.value.trim(),l=rl.value.trim(),q=Number(rq.value),tx=document.getElementById("rtx").value.trim(),cost=(q/1000)*p;
-  if(!b||!l||q<100)return say(T[lang].er,1);
+  if(!getYtId(l))return say(T[lang].badYt,1);
+  if(!b||q<100)return say(T[lang].er,1);
   if(!validTx(tx))return say(T[lang].badTx,1);
   await api("ads","POST",{b,l,s,rw,q,uid,tx,cost,st:"wait",t:Date.now()});
   rb.value="";rl.value="";document.getElementById("rtx").value="";say(T[lang].ok);
