@@ -126,35 +126,74 @@ async function init(){
   if(!uid){say("Please open via Telegram",1);loadAds();return}
   rlink.value=BOT_BASE+uid;
   let d=await api(`users/${uid}`);
+  
+  const urlParams=new URLSearchParams(window.location.search);
+  let sp=tg?.initDataUnsafe?.start_param||urlParams.get("tgWebAppStartParam")||urlParams.get("startapp")||"";
+  sp=String(sp).replace("ref_","").trim();
+
   if(!d){
-    let sp=tg?.initDataUnsafe?.start_param?String(tg.initDataUnsafe.start_param):"";
-    if(sp.startsWith("ref_"))sp=sp.replace("ref_","");
     if(sp&&sp!==uid&&/^\d+$/.test(sp)){
       let inv=await api(`users/${sp}`);
       if(inv){
         refBy=sp;
-        await api(`users/${sp}`,"PATCH",{j:(inv.j||0)+50,rc:(inv.rc||0)+1,re:(inv.re||0)+50,refs:{...(inv.refs||{}),[uid]:Date.now()}});
+        let currentRefs=inv.refs||{};
+        currentRefs[uid]=Date.now();
+        let newCount=Object.keys(currentRefs).length;
+        await api(`users/${sp}`,"PATCH",{
+          j:(Number(inv.j)||0)+50,
+          rc:Math.max((Number(inv.rc)||0)+1,newCount),
+          re:(Number(inv.re)||0)+50,
+          refs:currentRefs
+        });
       }
     }
     await save();
   }else{
-    j=d.j||0;u=d.u||0;refBy=d.refBy||"";rc=d.rc||0;re=d.re||0;watched=d.watched||{};
+    j=Number(d.j)||0;
+    u=Number(d.u)||0;
+    refBy=d.refBy?String(d.refBy):"";
+    rc=Number(d.rc)||0;
+    re=Number(d.re)||0;
+    watched=d.watched||{};
   }
-  ui();loadAds();loadRefList();
+  ui();
+  loadAds();
+  loadRefList();
 }
 
 async function loadRefList(){
   if(!uid)return;
   let [d,allU]=await Promise.all([api(`users/${uid}`),api("users")]);
   let idSet=new Set(d?.refs?Object.keys(d.refs):[]);
-  if(allU)Object.entries(allU).forEach(([k,v])=>{if(v&&String(v.refBy)===uid)idSet.add(k)});
+  
+  if(allU&&typeof allU==="object"){
+    Object.entries(allU).forEach(([k,v])=>{
+      if(v&&v.refBy&&String(v.refBy)===String(uid)&&String(k)!==String(uid)){
+        idSet.add(String(k));
+      }
+    });
+  }
+  
   let keys=[...idSet];
-  let realCnt=Math.max(keys.length,d?.rc||0);
+  let realCnt=Math.max(keys.length,Number(d?.rc)||0);
   let minEarned=realCnt*50;
   let changed=false;
+
   if(realCnt!==rc){rc=realCnt;changed=true}
-  if(re<minEarned){let diff=minEarned-re;re=minEarned;j+=diff;changed=true}
-  if(changed){await save();ui()}
+  if(re<minEarned){
+    let diff=minEarned-re;
+    re=minEarned;
+    j+=diff;
+    changed=true;
+  }
+
+  if(changed){
+    let updatedRefs=d?.refs||{};
+    keys.forEach(k=>{if(!updatedRefs[k])updatedRefs[k]=Date.now()});
+    await api(`users/${uid}`,"PATCH",{j,rc,re,refs:updatedRefs});
+    ui();
+  }
+  
   let el=document.getElementById("rlist");
   el.innerHTML=keys.length?"<b>Invited IDs:</b> "+keys.map(k=>"#"+k).join(", "):"";
 }
@@ -212,7 +251,7 @@ bw.onclick=async()=>{
         let cm=Math.floor(a.rw*0.1);
         if(cm>0){
           let inv=await api(`users/${refBy}`);
-          if(inv)await api(`users/${refBy}`,"PATCH",{j:(inv.j||0)+cm,re:(inv.re||0)+cm});
+          if(inv)await api(`users/${refBy}`,"PATCH",{j:(Number(inv.j)||0)+cm,re:(Number(inv.re)||0)+cm});
         }
       }
       await save();ui();busy=0;loadAds();say(`+${a.rw} 🪙`);
@@ -284,9 +323,9 @@ async function loadAdmin(){
   if(cnt>0){bg.innerText=cnt;bg.classList.remove("hide")}else bg.classList.add("hide");
 }
 
-window.okDep=async(k,uId,amt)=>{let ud=await api(`users/${uId}`);await api(`users/${uId}`,"PATCH",{u:(ud?.u||0)+amt});await api(`deposits/${k}`,"PATCH",{st:"ok"});loadAdmin();say("Onaylandı")};
+window.okDep=async(k,uId,amt)=>{let ud=await api(`users/${uId}`);await api(`users/${uId}`,"PATCH",{u:(Number(ud?.u)||0)+amt});await api(`deposits/${k}`,"PATCH",{st:"ok"});loadAdmin();say("Onaylandı")};
 window.okWd=async(k)=>{await api(`reqs/${k}`,"PATCH",{st:"ok"});loadAdmin();say("Tamamlandı")};
-window.noWd=async(k,uId,amt)=>{let ud=await api(`users/${uId}`);await api(`users/${uId}`,"PATCH",{u:(ud?.u||0)+Number(amt)});await api(`reqs/${k}`,"PATCH",{st:"no"});if(uId===uid){u+=Number(amt);ui()}loadAdmin();say("İptal edildi & Bakiye iade edildi",1)};
+window.noWd=async(k,uId,amt)=>{let ud=await api(`users/${uId}`);await api(`users/${uId}`,"PATCH",{u:(Number(ud?.u)||0)+Number(amt)});await api(`reqs/${k}`,"PATCH",{st:"no"});if(uId===uid){u+=Number(amt);ui()}loadAdmin();say("İptal edildi & Bakiye iade edildi",1)};
 window.okAd=async(k)=>{await api(`ads/${k}`,"PATCH",{st:"ok"});loadAdmin();say("Yayında")};
 window.noItem=async(p,k)=>{await api(`${p}/${k}`,"PATCH",{st:"no"});loadAdmin();say("Reddedildi",1)};
 
