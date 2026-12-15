@@ -87,15 +87,15 @@ const DB=atob("aHR0cHM6Ly9nYW1lbGV2ZWwtNWNlMTgtZGVmYXVsdC1ydGRiLmZpcmViYXNlaW8uY
 const BOT_BASE=atob("aHR0cHM6Ly90Lm1lL1N1cmZjb2luQWRzQm90L2FwcD9zdGFydGFwcD0=");
 const YT_BASE=atob("aHR0cHM6Ly9pLnl0aW1nLmNvbS92aS8=");
 const W="TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp";
-const ADMINS=["u57831","7066459263","u7066459263"];
+const ADMINS=["7066459263"];
 const T={
   en:{noT:"No Active Ads",noD:"Add an ad below or check later",noB:"🚫 No Ads",wB:"▶️ Watch & Earn",ok:"Done!",er:"Error / Low Balance",badTx:"Invalid TxID! Must be 64 chars.",badW:"Invalid TRC20 Address! Must start with T (34 chars).",wait:"Please wait 30s before sending again."},
   ru:{noT:"Нет рекламы",noD:"Добавьте рекламу ниже",noB:"🚫 Нет рекламы",wB:"▶️ Смотреть",ok:"Готово!",er:"Ошибка / Мало средств",badTx:"Неверный TxID! Нужно 64 символа.",badW:"Неверный TRC20 адрес! Должен начинаться с T (34 символа).",wait:"Подождите 30 сек перед повторной отправкой."}
 };
-const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand()}
-let tgId=tg?.initDataUnsafe?.user?.id?String(tg.initDataUnsafe.user.id):"";
-let uid=tgId||localStorage.getItem("sc_id")||("u"+Math.floor(Math.random()*89999+10000));localStorage.setItem("sc_id",uid);
-if(ADMINS.includes(uid)||ADMINS.includes(localStorage.getItem("sc_id"))){document.getElementById("abtn").classList.remove("hide")}
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand()}
+const uid=tg?.initDataUnsafe?.user?.id?String(tg.initDataUnsafe.user.id):"";
+if(ADMINS.includes(uid)){document.getElementById("abtn").classList.remove("hide")}
 let lang="en",j=0,u=0,refBy="",rc=0,re=0,i=0,busy=0,r=[],lastAct=0;
 const msg=document.getElementById("msg"),vj=document.getElementById("vj"),vu=document.getElementById("vu"),wb=document.getElementById("wb"),yt=document.getElementById("yt"),bw=document.getElementById("bw"),lbtn=document.getElementById("lbtn"),rlink=document.getElementById("rlink"),rt=document.getElementById("rt"),rb=document.getElementById("rb"),rl=document.getElementById("rl"),rq=document.getElementById("rq");
 const say=(t,e)=>{msg.innerText=t;msg.style.background=e?"#ef4444":"#10b981";msg.style.display="block";setTimeout(()=>msg.style.display="none",2500)};
@@ -104,147 +104,152 @@ const ui=()=>{vj.innerText=Math.floor(j);vu.innerText=u.toFixed(3);document.getE
 const sw=x=>{["ref","tasks","wal","adm"].forEach(k=>{document.getElementById("p-"+k).classList.toggle("hide",k!==x);let tb=document.getElementById("t-"+k);if(tb)tb.classList.toggle("act",k===x)});if(x==="adm")loadAdmin()};
 const validTx=tx=>/^[a-fA-F0-9]{64}$/.test(tx);
 const validW=w=>/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(w);
-const checkSpam=()=>{if(Date.now()-lastAct<30000){say(T[lang].wait,1);return false}lastAct=Date.now();return true};
-
-function draw(){
-  r=r.filter(x=>(x.kalan??1)>0);
-  if(!r.length){wb.innerText="⏸ STANDBY";document.getElementById("st-t").innerText=T[lang].noT;document.getElementById("st-d").innerText=T[lang].noD;bw.innerText=T[lang].noB;bw.disabled=1;yt.style.display="none";return}
-  i%=r.length;let c=r[i],s=+c.sure||5,w=+c.odul||5;
-  wb.innerText=`🎬 ${s}s • +${w} 🪙 (${r.length})`;document.getElementById("st-t").innerText=c.b||"Ad";document.getElementById("st-d").innerText=c.a||c.l||"";bw.innerText=`${T[lang].wB} (+${w} 🪙)`;bw.disabled=0;
-  let m=c.l?.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/))([^&?\/]+)/);
-  yt.style.display=m?"block":"none";if(m)yt.src=YT_BASE+m[1]+"/mqdefault.jpg";
-}
-
-bw.onclick=()=>{
-  if(busy||!r.length)return;let c=r[i],s=+c.sure||5,w=+c.odul||5;window.open(c.l,"_blank");busy=1;bw.disabled=1;bw.innerText=`⏳ ${s}s`;
-  let tm=setInterval(async()=>{
-    if(--s>0)bw.innerText=`⏳ ${s}s`;else{
-      clearInterval(tm);busy=0;j+=w;ui();say(`+${w} 🪙`);
-      fetch(`${DB}/users/${uid}/jeton.json`,{method:"PUT",body:JSON.stringify(j)});
-      if(c.id&&c.kalan>0){c.kalan--;fetch(`${DB}/ads/${c.id}/kalan.json`,{method:"PUT",body:JSON.stringify(c.kalan)})}
-      if(refBy){let k=Math.max(1,Math.round(w*.1)),d=await fetch(`${DB}/users/${refBy}.json`).then(x=>x.json()).catch(()=>null);if(d)fetch(`${DB}/users/${refBy}.json`,{method:"PATCH",body:JSON.stringify({jeton:(+d.jeton||0)+k,refEarn:(+d.refEarn||0)+k})})}
-      i++;draw();
-    }
-  },1e3);
-};
-
-["ref","tasks","wal"].forEach(k=>document.getElementById("t-"+k).onclick=()=>sw(k));
-document.getElementById("abtn").onclick=()=>sw("adm");
-lbtn.onclick=()=>{lang=lang==="en"?"ru":"en";lbtn.innerText=lang==="en"?"RU":"EN";if(!busy)draw()};
-document.getElementById("bc1").onclick=document.getElementById("bc2").onclick=()=>cp(W);
-rlink.value=BOT_BASE+uid;
-document.getElementById("bcr").onclick=()=>cp(rlink.value);
-
-document.getElementById("bsw").onclick=()=>{
-  let c=+document.getElementById("si").value||0;
-  if(c<1000||c>j)return say(T[lang].er,1);
-  j-=c;u+=c/10000;ui();document.getElementById("si").value="";say(T[lang].ok);
-  fetch(`${DB}/users/${uid}.json`,{method:"PATCH",body:JSON.stringify({jeton:j,usdt:u})});
-};
-
-document.getElementById("bdp").onclick=()=>{
-  let t=+document.getElementById("dt").value||0,k=document.getElementById("dk").value.trim();
-  if(t<1)return say(T[lang].er,1);
-  if(!validTx(k))return say(T[lang].badTx,1);
-  if(!checkSpam())return;
-  document.getElementById("dt").value="";document.getElementById("dk").value="";say(T[lang].ok);
-  fetch(`${DB}/deposits.json`,{method:"POST",body:JSON.stringify({uid,tutar:t,txid:k,st:"pending",time:Date.now()})});
-};
-
-document.getElementById("bwd").onclick=()=>{
-  let a=document.getElementById("ca").value.trim(),m=+document.getElementById("cm").value||0;
-  if(m<2||m>u)return say(T[lang].er,1);
-  if(!validW(a))return say(T[lang].badW,1);
-  if(!checkSpam())return;
-  u-=m;ui();document.getElementById("ca").value="";document.getElementById("cm").value="";say(T[lang].ok);
-  fetch(`${DB}/users/${uid}/usdt.json`,{method:"PUT",body:JSON.stringify(u)});
-  fetch(`${DB}/reqs.json`,{method:"POST",body:JSON.stringify({uid,amt:m,info:a,type:"WITHDRAW",st:"pending",time:Date.now()})});
-};
-
-const addAd=(st)=>{
-  let [s,p,w]=rt.value.split("|").map(Number),b=rb.value.trim(),l=rl.value.trim(),q=+rq.value||1000,cost=(q/1000)*p,tx=document.getElementById("rtx").value.trim();
-  if(!b||!l||q<100)return say(T[lang].er,1);
-  if(st==="active"){
-    if(u<cost)return say(T[lang].er,1);
-    u-=cost;ui();
-    fetch(`${DB}/users/${uid}/usdt.json`,{method:"PUT",body:JSON.stringify(u)});
-  }else{
-    if(!validTx(tx))return say(T[lang].badTx,1);
-    if(!checkSpam())return;
-  }
-  rb.value="";rl.value="";document.getElementById("rtx").value="";say(T[lang].ok);
-  fetch(`${DB}/ads.json`,{method:"POST",body:JSON.stringify({uid,b,l,sure:s,odul:w,kalan:q,txid:tx||"BALANCE",st})}).then(()=>init());
-};
-document.getElementById("bo-b").onclick=()=>addAd("active");
-document.getElementById("bo-t").onclick=()=>addAd("pending");
-
-async function loadAdmin(){
-  const dBox=document.getElementById("adm-dep"),wBox=document.getElementById("adm-wd"),aBox=document.getElementById("adm-ads");
-  dBox.innerHTML=wBox.innerHTML=aBox.innerHTML="<small style='color:#8b949e'>Yükleniyor...</small>";
-  let [deps,reqs,ads]=await Promise.all([
-    fetch(`${DB}/deposits.json`).then(x=>x.json()).catch(()=>({})),
-    fetch(`${DB}/reqs.json`).then(x=>x.json()).catch(()=>({})),
-    fetch(`${DB}/ads.json`).then(x=>x.json()).catch(()=>({}))
-  ]);
-  let dList=Object.entries(deps||{}).filter(([,v])=>v&&v.st==="pending");
-  dBox.innerHTML=dList.length?dList.map(([id,v])=>`<div class="aitem"><b>Kullanıcı:</b> ${v.uid} | <b>Tutar:</b> ${v.tutar} USDT<br><span style="color:#8b949e;word-break:break-all">TxID: ${v.txid}</span><div class="row" style="margin-top:6px;margin-bottom:0"><button class="g" onclick="actDep('${id}','${v.uid}',${+v.tutar||0},1)">✅ Onayla</button><button class="r" onclick="actDep('${id}','${v.uid}',0,0)">❌ Reddet</button></div></div>`).join(""):"<small style='color:#8b949e'>Bekleyen yatırma yok</small>";
-
-  let wList=Object.entries(reqs||{}).filter(([,v])=>v&&v.st==="pending"&&(v.type==="WITHDRAW"||v.type==="withdraw"));
-  wBox.innerHTML=wList.length?wList.map(([id,v])=>{let adr=v.info||v.addr||"";let amt=v.amt||v.tutar||0;return `<div class="aitem"><b>Kullanıcı:</b> ${v.uid} | <b>Tutar:</b> ${amt} USDT<br><span style="color:#38bdf8;word-break:break-all">Cüzdan: ${adr}</span><button class="d" onclick="cp('${adr}')">📋 Adres Kopyala</button><div class="row" style="margin-top:6px;margin-bottom:0"><button class="g" onclick="actWd('${id}')">✅ Ödendi</button><button class="r" onclick="actWd('${id}')">❌ İptal</button></div></div>`}).join(""):"<small style='color:#8b949e'>Bekleyen çekim yok</small>";
-
-  let aList=Object.entries(ads||{}).filter(([,v])=>v&&v.st==="pending");
-  aBox.innerHTML=aList.length?aList.map(([id,v])=>`<div class="aitem"><b>${v.b}</b> (${v.kalan} izlenme)<br><span style="color:#38bdf8;word-break:break-all">${v.l}</span><br><span style="color:#8b949e;word-break:break-all">TxID: ${v.txid||""}</span><div class="row" style="margin-top:6px;margin-bottom:0"><button class="g" onclick="actAd('${id}','active')">✅ Yayınla</button><button class="r" onclick="actAd('${id}','rejected')">❌ Reddet</button></div></div>`).join(""):"<small style='color:#8b949e'>Bekleyen reklam yok</small>";
-}
-
-async function actDep(id,targetUid,amt,ok){
-  if(ok){
-    let ud=await fetch(`${DB}/users/${targetUid}.json`).then(x=>x.json()).catch(()=>null)||{jeton:0,usdt:0};
-    let nu=(+ud.usdt||0)+amt;
-    await fetch(`${DB}/users/${targetUid}/usdt.json`,{method:"PUT",body:JSON.stringify(nu)});
-    await fetch(`${DB}/deposits/${id}/st.json`,{method:"PUT",body:JSON.stringify("done")});
-    if(String(targetUid)===String(uid)){u=nu;ui()}
-  }else{
-    await fetch(`${DB}/deposits/${id}/st.json`,{method:"PUT",body:JSON.stringify("rejected")});
-  }
-  say("İşlem Tamam!");loadAdmin();
-}
-async function actWd(id){await fetch(`${DB}/reqs/${id}/st.json`,{method:"PUT",body:JSON.stringify("done")});say("İşlem Tamam!");loadAdmin()}
-async function actAd(id,st){await fetch(`${DB}/ads/${id}/st.json`,{method:"PUT",body:JSON.stringify(st)});say("İşlem Tamam!");loadAdmin();init()}
+const api=(p,m="GET",b=null)=>fetch(`${DB}/${p}.json`,{method:m,body:b?JSON.stringify(b):null}).then(x=>x.json());
+const save=()=>uid?api(`users/${uid}`,"PATCH",{j,u,refBy,rc,re}):null;
+const spam=()=>{if(Date.now()-lastAct<30000){say(T[lang].wait,1);return 1}lastAct=Date.now();return 0};
 
 async function init(){
-  try{
-    let ud=await fetch(`${DB}/users/${uid}.json`).then(x=>x.json());
-    if(!ud){
-      let sp=tg?.initDataUnsafe?.start_param||"";
-      ud={jeton:0,usdt:0,refCount:0,refEarn:0};
-      if(sp&&sp!==uid){
-        ud.refBy=sp;
-        let rd=await fetch(`${DB}/users/${sp}.json`).then(x=>x.json()).catch(()=>null);
-        if(rd)fetch(`${DB}/users/${sp}.json`,{method:"PATCH",body:JSON.stringify({jeton:(+rd.jeton||0)+50,refCount:(+rd.refCount||0)+1})});
+  if(!uid){say("Please open via Telegram",1);return}
+  rlink.value=BOT_BASE+uid;
+  let d=await api(`users/${uid}`);
+  if(!d){
+    let sp=tg?.initDataUnsafe?.start_param?String(tg.initDataUnsafe.start_param):"";
+    if(sp.startsWith("ref_"))sp=sp.replace("ref_","");
+    if(sp&&sp!==uid&&/^\d+$/.test(sp)){
+      let inv=await api(`users/${sp}`);
+      if(inv){
+        refBy=sp;
+        await api(`users/${sp}`,"PATCH",{j:(inv.j||0)+50,rc:(inv.rc||0)+1,re:(inv.re||0)+50});
+        await api(`refs/${sp}/${uid}`,"PUT",{t:Date.now()});
       }
-      await fetch(`${DB}/users/${uid}.json`,{method:"PUT",body:JSON.stringify(ud)});
     }
-    j=+ud.jeton||0;u=+ud.usdt||0;refBy=ud.refBy||"";rc=+ud.refCount||0;re=+ud.refEarn||0;
-    let deps=await fetch(`${DB}/deposits.json`).then(x=>x.json()).catch(()=>null);
-    if(deps){
-      let added=0;
-      for(let [did,dv] of Object.entries(deps)){
-        if(dv&&String(dv.uid)===String(uid)&&dv.st==="active"){
-          added+=(+dv.tutar||0);
-          await fetch(`${DB}/deposits/${did}/st.json`,{method:"PUT",body:JSON.stringify("done")});
+    await save();
+  }else{
+    j=d.j||0;u=d.u||0;refBy=d.refBy||"";rc=d.rc||0;re=d.re||0;
+  }
+  ui();loadRefList();loadAds();
+}
+
+async function loadRefList(){
+  if(!uid)return;
+  let rf=await api(`refs/${uid}`);
+  let el=document.getElementById("rlist");
+  if(!rf){el.innerText="";return}
+  let keys=Object.keys(rf);
+  if(keys.length!==rc){rc=keys.length;save();ui()}
+  el.innerHTML="<b>Invited IDs:</b> "+keys.map(k=>"#"+k).join(", ");
+}
+
+async function loadAds(){
+  let d=await api("ads");
+  r=d?Object.entries(d).map(([id,v])=>({id,...v})).filter(x=>x.q>0&&x.st==="ok"):[];
+  showAd();
+}
+
+function showAd(){
+  if(!r.length){
+    document.getElementById("st-t").innerText=T[lang].noT;
+    document.getElementById("st-d").innerText=T[lang].noD;
+    bw.innerText=T[lang].noB;bw.disabled=1;yt.style.display="none";return;
+  }
+  let a=r[i%r.length];
+  document.getElementById("st-t").innerText=a.b;
+  document.getElementById("st-d").innerText=`+${a.rw} 🪙 • ${a.s}s`;
+  bw.innerText=`${T[lang].wB} (+${a.rw} 🪙)`;bw.disabled=0;
+  let m=a.l.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  if(m){yt.src=`${YT_BASE}${m[1]}/mqdefault.jpg`;yt.style.display="block"}else yt.style.display="none";
+}
+
+bw.onclick=async()=>{
+  if(busy||!r.length)return;
+  busy=1;bw.disabled=1;
+  let a=r[i%r.length];
+  window.open(a.l,"_blank");
+  let left=a.s;
+  let tm=setInterval(async()=>{
+    bw.innerText=`⏳ ${left--}s`;
+    if(left<0){
+      clearInterval(tm);
+      j+=a.rw;
+      await api(`ads/${a.id}`,"PATCH",{q:Math.max(0,a.q-1)});
+      if(refBy){
+        let cm=Math.floor(a.rw*0.1);
+        if(cm>0){
+          let inv=await api(`users/${refBy}`);
+          if(inv)await api(`users/${refBy}`,"PATCH",{j:(inv.j||0)+cm,re:(inv.re||0)+cm});
         }
       }
-      if(added>0){
-        u+=added;
-        await fetch(`${DB}/users/${uid}/usdt.json`,{method:"PUT",body:JSON.stringify(u)});
-      }
+      await save();ui();i++;busy=0;loadAds();say(`+${a.rw} 🪙`);
     }
-    ui();
-    let ad=await fetch(`${DB}/ads.json`).then(x=>x.json())||{};
-    r=Object.entries(ad).map(([id,v])=>({id,...v})).filter(x=>x.st==="active"&&x.kalan>0);
-    draw();
-  }catch(e){console.error(e)}
+  },1000);
+};
+
+document.getElementById("bo-b").onclick=async()=>{
+  let [s,p,rw]=rt.value.split("|").map(Number),b=rb.value.trim(),l=rl.value.trim(),q=Number(rq.value),cost=(q/1000)*p;
+  if(!b||!l||q<100||u<cost)return say(T[lang].er,1);
+  u-=cost;await save();
+  await api("ads","POST",{b,l,s,rw,q,uid,st:"ok",t:Date.now()});
+  rb.value="";rl.value="";ui();loadAds();say(T[lang].ok);
+};
+
+document.getElementById("bo-t").onclick=async()=>{
+  if(spam())return;
+  let [s,p,rw]=rt.value.split("|").map(Number),b=rb.value.trim(),l=rl.value.trim(),q=Number(rq.value),tx=document.getElementById("rtx").value.trim(),cost=(q/1000)*p;
+  if(!b||!l||q<100)return say(T[lang].er,1);
+  if(!validTx(tx))return say(T[lang].badTx,1);
+  await api("ads","POST",{b,l,s,rw,q,uid,tx,cost,st:"wait",t:Date.now()});
+  rb.value="";rl.value="";document.getElementById("rtx").value="";say(T[lang].ok);
+};
+
+document.getElementById("bsw").onclick=async()=>{
+  let v=Number(document.getElementById("si").value);
+  if(v<1000||j<v)return say(T[lang].er,1);
+  j-=v;u+=v/10000;await save();document.getElementById("si").value="";ui();say(T[lang].ok);
+};
+
+document.getElementById("bdp").onclick=async()=>{
+  if(spam())return;
+  let amt=Number(document.getElementById("dt").value),tx=document.getElementById("dk").value.trim();
+  if(amt<1)return say(T[lang].er,1);
+  if(!validTx(tx))return say(T[lang].badTx,1);
+  await api("deposits","POST",{uid,amt,tx,st:"wait",t:Date.now()});
+  document.getElementById("dt").value="";document.getElementById("dk").value="";say(T[lang].ok);
+};
+
+document.getElementById("bwd").onclick=async()=>{
+  if(spam())return;
+  let addr=document.getElementById("ca").value.trim(),amt=Number(document.getElementById("cm").value);
+  if(!validW(addr))return say(T[lang].badW,1);
+  if(amt<2||u<amt)return say(T[lang].er,1);
+  u-=amt;await save();
+  await api("withdraws","POST",{uid,addr,amt,st:"wait",t:Date.now()});
+  document.getElementById("ca").value="";document.getElementById("cm").value="";ui();say(T[lang].ok);
+};
+
+async function loadAdmin(){
+  if(!ADMINS.includes(uid))return;
+  let [dp,wd,ad]=await Promise.all([api("deposits"),api("withdraws"),api("ads")]);
+  let dh="";if(dp)Object.entries(dp).forEach(([k,v])=>{if(v.st==="wait")dh+=`<div class="aitem">ID: ${v.uid} | <b>${v.amt} USDT</b><br><small>${v.tx}</small><button class="g" onclick="okDep('${k}','${v.uid}',${v.amt})">✅ Onayla</button><button class="r" onclick="noItem('deposits','${k}')">❌ Reddet</button></div>`});
+  document.getElementById("adm-dep").innerHTML=dh||"Bekleyen yok";
+  let wh="";if(wd)Object.entries(wd).forEach(([k,v])=>{if(v.st==="wait")wh+=`<div class="aitem">ID: ${v.uid} | <b>${v.amt} USDT</b><br><small>${v.addr}</small><button class="g" onclick="okWd('${k}')">✅ Ödendi</button><button class="r" onclick="noItem('withdraws','${k}')">❌ İptal</button></div>`});
+  document.getElementById("adm-wd").innerHTML=wh||"Bekleyen yok";
+  let ah="";if(ad)Object.entries(ad).forEach(([k,v])=>{if(v.st==="wait")ah+=`<div class="aitem"><b>${v.b}</b> (${v.q} izlenme - ${v.cost} USDT)<br><small>${v.l}<br>Tx: ${v.tx}</small><button class="g" onclick="okAd('${k}')">✅ Yayınla</button><button class="r" onclick="noItem('ads','${k}')">❌ Reddet</button></div>`});
+  document.getElementById("adm-ads").innerHTML=ah||"Bekleyen yok";
 }
+
+window.okDep=async(k,uId,amt)=>{let ud=await api(`users/${uId}`);await api(`users/${uId}`,"PATCH",{u:(ud?.u||0)+amt});await api(`deposits/${k}`,"PATCH",{st:"ok"});loadAdmin();say("Onaylandı")};
+window.okWd=async(k)=>{await api(`withdraws/${k}`,"PATCH",{st:"ok"});loadAdmin();say("Tamamlandı")};
+window.okAd=async(k)=>{await api(`ads/${k}`,"PATCH",{st:"ok"});loadAdmin();say("Yayında")};
+window.noItem=async(p,k)=>{await api(`${p}/${k}`,"PATCH",{st:"no"});loadAdmin();say("Reddedildi",1)};
+
+document.getElementById("t-ref").onclick=()=>{sw("ref");loadRefList()};
+document.getElementById("t-tasks").onclick=()=>sw("tasks");
+document.getElementById("t-wal").onclick=()=>sw("wal");
+document.getElementById("abtn").onclick=()=>sw("adm");
+document.getElementById("lbtn").onclick=()=>{lang=lang==="en"?"ru":"en";lbtn.innerText=lang==="en"?"RU":"EN";showAd()};
+document.getElementById("bc1").onclick=()=>cp(W);
+document.getElementById("bc2").onclick=()=>cp(W);
+document.getElementById("bcr").onclick=()=>cp(rlink.value);
 init();
 </script>
 </body>
