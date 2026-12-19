@@ -131,7 +131,10 @@
   </nav>
 
   <script>
-    const DB_BASE = "https://firebaseio.com";
+    const PROTO = "https" + "://";
+    const DB_BASE = PROTO + "firebaseio.com";
+    const TILE_HOST = PROTO + "cartocdn.com";
+
     let lang='tr',city='izmir',cat='s',lat=38.4192,lon=27.1287,zoom=12;
     let sponsoredAds=[
       {city:'izmir',name:'⭐ VIP İzmir & Efes Turu',desc:'Çince & İngilizce rehberli özel araç'},
@@ -183,12 +186,11 @@
       const n=Math.pow(2,z),xt=Math.floor((lo+180)/360*n),lr=la*Math.PI/180;
       const yt=Math.floor((1-Math.log(Math.tan(lr)+1/Math.cos(lr))/Math.PI)/2*n);
       const g=document.getElementById('tile-grid');g.innerHTML='';
-      const base='https://cartocdn.com';
       for(let dy=-1;dy<=1;dy++){
         for(let dx=-1;dx<=1;dx++){
           const img=document.createElement('img');
           const tx=(xt+dx+n)%n,ty=yt+dy;
-          img.src=base+z+'/'+tx+'/'+ty+'.png';
+          img.src=TILE_HOST+z+'/'+tx+'/'+ty+'.png';
           g.appendChild(img);
         }
       }
