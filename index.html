@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Travel Trip Global</title>
+  <title>Travel Trip Global & Ads</title>
   <style>
-    :root{--bg:#0f172a;--card:#1e293b;--border:#334155;--text:#f8fafc;--muted:#94a3b8;--accent:#14b8a6}
+    :root{--bg:#0f172a;--card:#1e293b;--border:#334155;--text:#f8fafc;--muted:#94a3b8;--accent:#14b8a6;--gold:#f59e0b}
     *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
     body{background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden}
     header{padding:10px 14px;background:#0b1120;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
@@ -13,35 +13,37 @@
     .lang-group{display:flex;gap:4px}
     .lang-btn{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:4px 7px;border-radius:6px;font-size:11px;cursor:pointer;font-weight:600}
     .lang-btn.active{background:var(--accent);color:#042f2e;border-color:var(--accent)}
-    .search-bar{padding:8px 12px;background:#0b1120;border-bottom:1px solid var(--border);display:flex;gap:6px}
-    .search-input{flex:1;background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:8px;font-size:13px;outline:none}
-    .search-btn{background:var(--accent);color:#042f2e;border:none;padding:0 14px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer}
     .quick-cities{padding:6px 12px;background:#0b1120;border-bottom:1px solid var(--border);display:flex;gap:6px;overflow-x:auto;white-space:nowrap}
-    .q-btn{background:#1e293b;border:1px solid #334155;color:#cbd5e1;padding:4px 9px;border-radius:14px;font-size:11px;cursor:pointer}
+    .q-btn{background:#1e293b;border:1px solid #334155;color:#cbd5e1;padding:5px 10px;border-radius:14px;font-size:11px;cursor:pointer}
     .filter-bar{padding:8px 12px;background:var(--card);border-bottom:1px solid var(--border);display:flex;gap:6px;overflow-x:auto;white-space:nowrap}
     .chip{background:#0f172a;border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:20px;font-size:12px;cursor:pointer}
     .chip.active{border-color:var(--accent);color:var(--accent);background:rgba(20,184,166,0.12)}
-    .status-strip{padding:6px 12px;background:#0b1120;font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
     main{flex:1;overflow-y:auto;position:relative;padding-bottom:64px}
     .tab-page{display:none;height:100%}.tab-page.active{display:block}
-    .map-wrapper{position:relative;width:100%;height:calc(100vh - 235px);background:#0b1120;overflow:hidden;display:flex;align-items:center;justify-content:center}
+    .map-wrapper{position:relative;width:100%;height:calc(100vh - 180px);background:#0b1120;overflow:hidden;display:flex;align-items:center;justify-content:center}
     .tile-grid{display:grid;grid-template-columns:repeat(3,256px);grid-template-rows:repeat(3,256px);width:768px;height:768px;flex-shrink:0;filter:invert(90%) hue-rotate(180deg) brightness(95%) contrast(90%)}
     .tile-grid img{width:256px;height:256px;display:block}
-    .center-pin{position:absolute;top:45%;left:50%;transform:translate(-50%,-100%);font-size:32px;z-index:5;pointer-events:none}
+    .center-pin{position:absolute;top:42%;left:50%;transform:translate(-50%,-100%);font-size:32px;z-index:5;pointer-events:none}
     .zoom-controls{position:absolute;top:10px;right:10px;z-index:10;display:flex;flex-direction:column;gap:6px}
     .zoom-btn{width:34px;height:34px;border-radius:8px;background:rgba(15,23,42,0.9);border:1px solid var(--border);color:#fff;font-size:18px;font-weight:bold;cursor:pointer}
     .map-overlay-cards{position:absolute;bottom:10px;left:10px;right:10px;display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;z-index:10}
-    .mini-pin-card{min-width:210px;background:rgba(15,23,42,0.95);border:1px solid var(--accent);border-radius:10px;padding:9px 11px;color:#fff;font-size:12px}
+    .mini-pin-card{min-width:215px;background:rgba(15,23,42,0.95);border:1px solid var(--accent);border-radius:10px;padding:9px 11px;color:#fff;font-size:12px}
+    .mini-pin-card.ad-card{border-color:var(--gold);background:rgba(30,24,10,0.96)}
     .mini-pin-card b{color:var(--accent);display:block;margin-bottom:3px}
+    .mini-pin-card.ad-card b{color:var(--gold)}
     .container{padding:14px;display:flex;flex-direction:column;gap:12px}
     .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+    .card.sponsored{border:1px solid var(--gold);background:linear-gradient(145deg,#1e293b,#292112)}
     .card-title{font-size:15px;font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
     .badge{font-size:11px;padding:2px 8px;border-radius:10px;background:rgba(20,184,166,0.15);color:var(--accent)}
-    .card p{font-size:13px;color:var(--muted);line-height:1.5}
-    .donate-btn{width:100%;padding:12px;border-radius:10px;border:none;font-weight:700;font-size:14px;cursor:pointer;margin-top:8px}
-    .btn-stars{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff}
+    .badge.gold{background:rgba(245,158,11,0.2);color:var(--gold)}
+    .card p{font-size:13px;color:var(--muted);line-height:1.45}
+    .inp{width:100%;background:#0f172a;border:1px solid var(--border);color:#fff;padding:10px;border-radius:8px;font-size:13px;margin-top:8px;outline:none}
+    .btn{width:100%;padding:12px;border-radius:10px;border:none;font-weight:700;font-size:14px;cursor:pointer;margin-top:10px}
+    .btn-gold{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff}
+    .btn-teal{background:var(--accent);color:#042f2e}
     .btn-ton{background:#0098ea;color:#fff}
-    .wallet-box{background:#0f172a;padding:10px;border-radius:8px;font-family:monospace;font-size:12px;word-break:break-all;margin-top:8px;border:1px solid var(--border);color:var(--accent)}
+    .wallet-box{background:#0f172a;padding:10px;border-radius:8px;font-family:monospace;font-size:11px;word-break:break-all;margin-top:8px;border:1px solid var(--border);color:var(--accent)}
     nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:#0b1120;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);z-index:1000}
     .nav-item{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;cursor:pointer}
     .nav-item.active{color:var(--accent);font-weight:700}.nav-icon{font-size:18px}
@@ -49,7 +51,7 @@
 </head>
 <body>
   <header>
-    <div class="brand">🌍 Travel Trip <span>Global</span></div>
+    <div class="brand">🌍 Travel Trip <span>Ads</span></div>
     <div class="lang-group">
       <button class="lang-btn active" onclick="setLang('tr',this)">TR</button>
       <button class="lang-btn" onclick="setLang('en',this)">EN</button>
@@ -57,115 +59,198 @@
     </div>
   </header>
 
-  <div class="search-bar">
-    <input type="text" id="city-input" class="search-input" onkeypress="if(event.key==='Enter')runSearch()" />
-    <button class="search-btn" onclick="runSearch()" id="go-btn">Git</button>
-  </div>
-
   <div class="quick-cities" id="quick-cities-bar"></div>
 
   <main>
     <div id="tab-map" class="tab-page active">
       <div class="filter-bar">
-        <button class="chip active" onclick="setCategory('sights',this)" id="chip-sights"></button>
-        <button class="chip" onclick="setCategory('airport',this)" id="chip-airport"></button>
-        <button class="chip" onclick="setCategory('consulate',this)" id="chip-consulate"></button>
-        <button class="chip" onclick="setCategory('hotel',this)" id="chip-hotel"></button>
-      </div>
-      <div class="status-strip">
-        <span id="location-label"></span>
-        <span id="scan-count" style="color:#14b8a6;"></span>
+        <button class="chip active" onclick="setCat('s',this)" id="c-s"></button>
+        <button class="chip" onclick="setCat('a',this)" id="c-a"></button>
+        <button class="chip" onclick="setCat('c',this)" id="c-c"></button>
+        <button class="chip" onclick="setCat('h',this)" id="c-h"></button>
       </div>
       <div class="map-wrapper">
         <div class="tile-grid" id="tile-grid"></div>
         <div class="center-pin">📍</div>
         <div class="zoom-controls">
-          <button class="zoom-btn" onclick="changeZoom(1)">+</button>
-          <button class="zoom-btn" onclick="changeZoom(-1)">−</button>
+          <button class="zoom-btn" onclick="zoomMap(1)">+</button>
+          <button class="zoom-btn" onclick="zoomMap(-1)">−</button>
         </div>
         <div class="map-overlay-cards" id="map-cards"></div>
       </div>
     </div>
 
-    <div id="tab-country" class="tab-page">
+    <div id="tab-list" class="tab-page">
+      <div class="container" id="list-box"></div>
+    </div>
+
+    <div id="tab-ads" class="tab-page">
       <div class="container">
-        <div class="card">
-          <div class="card-title"><span id="country-name"></span><span class="badge" id="country-region"></span></div>
-          <p id="country-details"></p>
+        <div class="card sponsored">
+          <div class="card-title"><span id="ad-head">📢 Turizm Reklamı Ver</span><span class="badge gold">Sponsorlu Vitrin</span></div>
+          <p id="ad-sub">Otel, tur, transfer veya restoranınızı bu şehirdeki binlerce gezgine öne çıkarın.</p>
+          <input type="text" id="ad-biz" class="inp" placeholder="İşletme / Tur Adı (Örn: Efes VIP Transfer)" />
+          <input type="text" id="ad-city" class="inp" placeholder="Şehir (Örn: İzmir, İstanbul, Pekin, Paris)" />
+          <input type="text" id="ad-desc" class="inp" placeholder="Kısa Açıklama & Teklif (Örn: %15 İndirimli Havalimanı Transferi)" />
+          <input type="text" id="ad-link" class="inp" placeholder="İletişim / WhatsApp / Telegram Linki" />
+          <button class="btn btn-teal" id="btn-prev" onclick="publishPreview()">👁️ Canlı Önizle & Haritaya Ekle</button>
+          <button class="btn btn-gold" id="btn-pay-ad" onclick="submitAdOrder()">⭐ Reklamı Yayınla (100 Stars / 7 Gün)</button>
         </div>
         <div class="card">
-          <div class="card-title"><span id="border-title"></span></div>
-          <p id="border-steps"></p>
+          <div class="card-title"><span id="ad-wallet-title">💎 Kripto / TON Reklam Ödemesi</span></div>
+          <p id="ad-wallet-desc">Ödeme sonrası işlem kodunu göndererek reklamınızı 7 gün boyunca en üstte sabitleyebilirsiniz.</p>
+          <div class="wallet-box" id="ton-addr" onclick="copyTon()">UQBfR_KjgkFwKSoKjBsVhJegxiACFW84YP8838Sj7bjTv9WF</div>
         </div>
       </div>
     </div>
 
-    <div id="tab-list" class="tab-page"><div class="container" id="results-list"></div></div>
-
-    <div id="tab-donate" class="tab-page">
+    <div id="tab-border" class="tab-page">
       <div class="container">
         <div class="card">
-          <div class="card-title"><span id="don-title"></span><span class="badge">100% Free</span></div>
-          <p id="don-desc"></p>
-          <button class="donate-btn btn-stars" id="btn-stars-text" onclick="alert(ui[lang].starsAlert)"></button>
-          <button class="donate-btn btn-ton" id="btn-ton-text" onclick="copyWallet()"></button>
-          <div class="wallet-box" id="ton-address">UQBfR_KjgkFwKSoKjBsVhJegxiACFW84YP8838Sj7bjTv9WF</div>
+          <div class="card-title"><span id="co-name"></span><span class="badge" id="co-reg"></span></div>
+          <p id="co-info"></p>
+        </div>
+        <div class="card">
+          <div class="card-title"><span id="bd-title"></span></div>
+          <p id="bd-text"></p>
         </div>
       </div>
     </div>
   </main>
 
   <nav>
-    <button class="nav-item active" onclick="switchTab('map',this)"><span class="nav-icon">🗺️</span><span id="nav-map"></span></button>
-    <button class="nav-item" onclick="switchTab('country',this)"><span class="nav-icon">🛂</span><span id="nav-border"></span></button>
-    <button class="nav-item" onclick="switchTab('list',this)"><span class="nav-icon">📋</span><span id="nav-list"></span></button>
-    <button class="nav-item" onclick="switchTab('donate',this)"><span class="nav-icon">❤️</span><span id="nav-donate"></span></button>
+    <button class="nav-item active" onclick="goTab('map',this)"><span class="nav-icon">🗺️</span><span id="n-map"></span></button>
+    <button class="nav-item" onclick="goTab('list',this)"><span class="nav-icon">📋</span><span id="n-list"></span></button>
+    <button class="nav-item" onclick="goTab('ads',this)"><span class="nav-icon">📢</span><span id="n-ads"></span></button>
+    <button class="nav-item" onclick="goTab('border',this)"><span class="nav-icon">🛂</span><span id="n-border"></span></button>
   </nav>
 
   <script>
-    let lang='tr',key='izmir',cat='sights',cLat=38.4192,cLon=27.1287,cZoom=12;
-    const ui={
-      tr:{ph:"Şehir ara (İzmir, Pekin, Londra, Paris, Roma, Dubai...)",go:"Git",s:"🏛️ Görülecek Yerler",a:"✈️ Havalimanı & Ring",c:"🏢 Konsolosluklar",h:"🏨 Oteller",nm:"Harita",nb:"Ülke/Sınır",nl:"Liste",nd:"Bağış",ok:"nokta hazır",hint:"ℹ️ Üstteki şehir butonlarını seçin",bt:"🛂 Ülkeler Arası Geçiş Rehberi",bs:"1. <b>Pasaport & Vize:</b> Schengen içi geçişlerde sınır kontrolü yoktur; dış hatlarda pasaport kontrolü yapılır.<br><br>2. <b>Ana Ulaşım:</b> Önce havalimanı ring otobüsü, tren garı veya limana geçin.<br><br>3. <b>İnternet & Ödeme:</b> eSIM ve yerel ödeme yöntemlerini (Visa/Mastercard, Alipay, nakit) hazırlayın.",dt:"☕ Ücretsiz Küresel Rehber",dd:"Tüm konsolosluk, havalimanı ring, otel ve gezi bilgileri ücretsizdir. Dilerseniz gönüllü destek olabilirsiniz.",bs1:"⭐ Telegram Stars ile Destek Ol",bt1:"💎 TON Cüzdan Adresini Kopyala",cp:"TON adresi kopyalandı!",starsAlert:"Telegram Stars bağış ekranı hazır!"},
-      en:{ph:"Search city (Izmir, Beijing, London, Paris, Rome, Dubai...)",go:"Go",s:"🏛️ Sightseeing",a:"✈️ Airport & Shuttle",c:"🏢 Consulates",h:"🏨 Hotels",nm:"Map",nb:"Country/Border",nl:"List",nd:"Donate",ok:"spots ready",hint:"ℹ️ Select a city above",bt:"🛂 Cross-Border Travel Guide",bs:"1. <b>Passport & Visa:</b> No border checks inside Schengen; passport rules apply outside.<br><br>2. <b>Main Transit Hub:</b> Take airport shuttle/ring bus, rail station, or ferry first.<br><br>3. <b>Internet & Payment:</b> Prepare eSIM/roaming and Visa/Mastercard, Alipay, or cash.",dt:"☕ 100% Free Global Guide",dd:"All consulate, airport shuttle, hotel, and sightseeing info is free. Voluntary donations are welcome.",bs1:"⭐ Support with Telegram Stars",bt1:"💎 Copy TON Wallet Address",cp:"TON address copied!",starsAlert:"Telegram Stars donation ready!"},
-      zh:{ph:"搜索城市（伊兹密尔、北京、伦敦、巴黎、罗马、迪拜...）",go:"搜索",s:"🏛️ 热门景点",a:"✈️ 机场与接驳",c:"🏢 使领馆",h:"🏨 酒店住宿",nm:"地图",nb:"国家/边境",nl:"列表",nd:"赞助",ok:"个地点已就绪",hint:"ℹ️ 请点击上方城市按钮",bt:"🛂 跨境出行指南",bs:"1. <b>护照与签证：</b>申根区内无边检；跨境前往非申根国家需核对签证。<br><br>2. <b>交通枢纽：</b>先搭乘机场接驳巴士、地铁或高铁前往航站楼。<br><br>3. <b>网络与支付：</b>备好 eSIM 流量及 Visa/Mastercard、支付宝和现金。",dt:"☕ 完全免费的全球指南",dd:"全球使领馆、机场接驳、酒店及景点信息完全免费，欢迎自愿赞助。",bs1:"⭐ 使用 Telegram Stars 赞助",bt1:"💎 复制 TON 钱包地址",cp:"钱包地址已复制！",starsAlert:"Telegram Stars 赞助已就绪！"}
+    let lang='tr',city='izmir',cat='s',lat=38.4192,lon=27.1287,zoom=12;
+    let sponsoredAds=[
+      {city:'izmir',name:'⭐ VIP İzmir & Efes Turu (Sponsor)',desc:'Çince & İngilizce rehberli özel araç • @Surfcoin_bot'},
+      {city:'istanbul',name:'⭐ Boğaz Akşam Yemeği & Yat Turu',desc:'Otelden ücretsiz transfer dahil • Rezervasyon açık'},
+      {city:'beijing',name:'⭐ Great Wall Private Car (Sponsor)',desc:'Mutianyu VIP Transfer + English/Chinese Driver'}
+    ];
+
+    const L_UI={
+      tr:{cs:"🏛️ Gezilecek Yerler",ca:"✈️ Havalimanı & Ring",cc:"🏢 Konsolosluklar",ch:"🏨 Oteller",nm:"Harita",nl:"Liste",na:"Reklam Ver",nb:"Ülke/Sınır",ah:"📢 Turizm Reklamı Ver",as:"Otel, tur, transfer veya restoranınızı bu şehirdeki binlerce gezgine öne çıkarın.",bp:"👁️ Canlı Önizle & Haritaya Ekle",bpa:"⭐ Reklamı Yayınla (100 Stars / 7 Gün)",awt:"💎 TON / USDT Reklam Ödemesi",awd:"Cüzdan adresine tıklayıp kopyalayın; ödeme sonrası ilanınız en üstte sabitlenir.",bt:"🛂 Ülkeler Arası Geçiş Rehberi",bx:"1. <b>Pasaport & Vize:</b> Schengen içi pasaportsuz; dış hatlarda vize/muafiyet kontrolü yapılır.<br>2. <b>Ulaşım:</b> Önce havalimanı ring otobüsü veya tren garına geçin.<br>3. <b>Ödeme:</b> eSIM, Visa/Mastercard ve yerel para birimini hazırlayın.",ok:"Reklamınız önizleme olarak harita ve listeye eklendi!",cp:"TON cüzdan adresi kopyalandı!"},
+      en:{cs:"🏛️ Sightseeing",ca:"✈️ Airport & Shuttle",cc:"🏢 Consulates",ch:"🏨 Hotels",nm:"Map",nl:"List",na:"Advertise",nb:"Border Info",ah:"📢 Promote Your Travel Business",as:"Feature your hotel, tour, transfer, or restaurant to thousands of travelers.",bp:"👁️ Live Preview on Map & List",bpa:"⭐ Publish Ad (100 Stars / 7 Days)",awt:"💎 TON / USDT Ad Payment",awd:"Tap address to copy; your listing stays pinned at the top for 7 days.",bt:"🛂 Cross-Border Travel Guide",bx:"1. <b>Passport & Visa:</b> Passport-free inside Schengen; check visa rules outside.<br>2. <b>Transit:</b> Take airport shuttle/ring bus or rail hub first.<br>3. <b>Payment:</b> Prepare eSIM, Visa/Mastercard & local currency.",ok:"Your ad is now live in preview on Map & List!",cp:"TON address copied!"},
+      zh:{cs:"🏛️ 热门景点",ca:"✈️ 机场与接驳",cc:"🏢 使领馆",ch:"🏨 酒店住宿",nm:"地图",nl:"列表",na:"投放广告",nb:"国家/边境",ah:"📢 旅游商家广告投放",as:"向数千名全球游客展示您的酒店、包车、地接或餐厅。",bp:"👁️ 立即预览并添加到地图",bpa:"⭐ 发布置顶广告 (100 Stars / 7天)",awt:"💎 TON / USDT 广告支付",awd:"点击复制钱包地址，支付后您的广告将在顶部置顶7天。",bt:"🛂 跨境出行指南",bx:"1. <b>护照与签证：</b>申根区内免边检；前往非申根国家请核对签证。<br>2. <b>交通枢纽：</b>先搭乘机场接驳巴士或地铁前往航站楼。<br>3. <b>网络与支付：</b>备好 eSIM 流量、Visa/Mastercard 及支付宝。",ok:"您的广告已添加到地图和列表预览中！",cp:"钱包地址已复制！"}
     };
 
-    const db={
-      izmir:{lat:38.4192,lon:27.1287,ch:{tr:"🇹🇷 İzmir",en:"🇹🇷 Izmir",zh:"🇹🇷 伊兹密尔"},lb:{tr:"İzmir, Türkiye",en:"Izmir, Turkey",zh:"土耳其·伊兹密尔"},co:{tr:"🇹🇷 Türkiye",en:"🇹🇷 Turkey",zh:"🇹🇷 土耳其"},rg:{tr:"Ege",en:"Aegean",zh:"爱琴海"},inf:{tr:"Para: TRY ₺ • Kart: İzmirim Kart • Çin'e 90 gün vizesiz",en:"Currency: TRY ₺ • Card: Izmirim Kart • 90d visa-free for China",zh:"货币：里拉 TRY ₺ • 交通卡：Izmirim Kart • 中国护照免签90天"},
-        s:{tr:[["Saat Kulesi & Konak","Metro/Vapur merkezi"],["Efes Antik Kenti","İZBAN ile Selçuk"],["Tarihi Asansör & Kordon","Alsancak sahil"]],en:[["Clock Tower & Konak","Metro/Ferry Hub"],["Ephesus Ancient City","Direct via IZBAN"],["Historical Elevator","Alsancak Promenade"]],zh:[["钟楼 & 科纳克广场","地铁轮渡枢纽"],["以弗所古城","IZBAN 城铁直达"],["历史电梯 & 海滨大道","阿尔桑贾克海滨"]]},
-        a:{tr:[["Adnan Menderes Havalimanı (ADB)","İZBAN & ESHOT 200-202-204 Ring"],["Havaş Servisleri","Alsancak, Urla, Çeşme ring"]],en:[["Adnan Menderes Airport (ADB)","IZBAN Rail & ESHOT 200/202/204 Ring"],["Havas Shuttles","Direct to Alsancak & Cesme"]],zh:[["阿德南·曼德列斯机场 (ADB)","IZBAN 城铁及 200/202/204 机场巴士"],["Havas 机场大巴","直达市中心与切什梅"]]},
-        c:{tr:[["Çin İzmir Başkonsolosluğu","Alsancak / Konak"],["İtalya & Yunanistan Konsolosluğu","Alsancak Kordon"]],en:[["Consulate of China","Alsancak / Konak"],["Consulates of Italy & Greece","Alsancak Coast"]],zh:[["中国驻伊兹密尔总领事馆","科纳克区 Alsancak"],["意大利与希腊领事馆","海滨使馆区"]]},
-        h:{tr:[["Swissôtel Büyük Efes","Alsancak Merkez"],["Wyndham Grand Özdilek","Balçova Sahil"]],en:[["Swissotel Buyuk Efes","Alsancak Center"],["Wyndham Grand Ozdilek","Balcova Coast"]],zh:[["伊兹密尔瑞士大酒店","市中心核心区"],["温德姆至尊酒店","巴尔乔瓦海岸"]] }},
-      istanbul:{lat:41.0082,lon:28.9784,ch:{tr:"🇹🇷 İstanbul",en:"🇹🇷 Istanbul",zh:"🇹🇷 伊斯坦布尔"},lb:{tr:"İstanbul, Türkiye",en:"Istanbul, Turkey",zh:"土耳其·伊斯坦布尔"},co:{tr:"🇹🇷 Türkiye",en:"🇹🇷 Turkey",zh:"🇹🇷 土耳其"},rg:{tr:"Marmara",en:"Marmara",zh:"马尔马拉"},inf:{tr:"Para: TRY ₺ • Kart: İstanbulkart • Acil: emergency services",en:"Currency: TRY ₺ • Card: Istanbulkart • SOS: emergency services",zh:"货币：TRY ₺ • 交通卡：Istanbulkart • 紧急：emergency services"},
-        s:{tr:[["Ayasofya & Sultanahmet","T1 Tramvay"],["Galata Kulesi & Boğaz","Eminönü Vapur"]],en:[["Hagia Sophia & Sultanahmet","T1 Tram"],["Galata Tower & Bosphorus","Eminonu Ferry"]],zh:[["圣索菲亚大教堂","T1 有轨电车直达"],["加拉太塔 & 海峡轮渡","Eminönü 码头"]]},
-        a:{tr:[["İstanbul Havalimanı (IST)","M11 Metro & Havaist Ring"],["Sabiha Gökçen (SAW)","M4 Metro & Havabus"]],en:[["Istanbul Airport (IST)","M11 Metro & Havaist Ring"],["Sabiha Gokcen (SAW)","M4 Metro & Havabus"]],zh:[["伊斯坦布尔新机场 (IST)","M11 地铁及 Havaist 巴士"],["萨比哈机场 (SAW)","M4 地铁直达亚洲区"]]},
-        c:{tr:[["Çin İstanbul Başkonsolosluğu","Tarabya, Sarıyer"],["Avustralya Başkonsolosluğu","Şişli"]],en:[["Consulate of China","Tarabya, Sariyer"],["Australian Consulate","Sisli"]],zh:[["中国驻伊斯坦布尔总领事馆","萨勒耶尔区 Tarabya"],["澳大利亚总领事馆","希什利区"]]},
-        h:{tr:[["Four Seasons Sultanahmet","Tarihi Yarımada"],["CVK Park Bosphorus","Taksim Meydanı"]],en:[["Four Seasons Sultanahmet","Old City"],["CVK Park Bosphorus","Taksim Square"]],zh:[["苏丹艾哈迈德四季酒店","老城区核心"],["博斯普鲁斯 CVK 酒店","塔克西姆广场"]] }},
-      beijing:{lat:39.9042,lon:116.4074,ch:{tr:"🇨🇳 Pekin",en:"🇨🇳 Beijing",zh:"🇨🇳 北京"},lb:{tr:"Beijing, Çin",en:"Beijing, China",zh:"中国·北京"},co:{tr:"🇨🇳 Çin",en:"🇨🇳 China",zh:"🇨🇳 中国"},rg:{tr:"Doğu Asya",en:"East Asia",zh:"东亚"},inf:{tr:"Para: CNY ¥ • Alipay/WeChat • Avustralya 30 gün vizesiz",en:"Currency: CNY ¥ • Alipay/WeChat • Australia 30d visa-free",zh:"货币：人民币 ¥ • 支付宝/微信乘车 • 澳护照免签30天"},
-        s:{tr:[["Yasak Şehir","Metro Line 1"],["Çin Seddi (Mutianyu)","Qianmen Ring Otobüsü"]],en:[["Forbidden City","Subway Line 1"],["Great Wall (Mutianyu)","Qianmen Shuttle"]],zh:[["故宫博物院","地铁1号线天安门东"],["慕田峪/八达岭长城","前门旅游直通车/高铁"]]},
-        a:{tr:[["Beijing Capital (PEK)","Airport Express Treni"],["Beijing Daxing (PKX)","Daxing Express Metro (19 dk)"]],en:[["Beijing Capital (PEK)","Airport Express Train"],["Beijing Daxing (PKX)","Daxing Express (19m)"]],zh:[["北京首都机场 (PEK)","首都机场快轨直达东直门"],["北京大兴机场 (PKX)","大兴机场线19分钟进城"]]},
-        c:{tr:[["Türkiye Büyükelçiliği","Sanlitun, Chaoyang"],["Avustralya Büyükelçiliği","Dongzhimenwai"]],en:[["Embassy of Turkey","Sanlitun, Chaoyang"],["Australian Embassy","Dongzhimenwai"]],zh:[["土耳其驻华大使馆","朝阳区三里屯东五街"],["澳大利亚驻华大使馆","朝阳区东直门外大街"]]},
-        h:{tr:[["The Peninsula Beijing","Wangfujing"],["Novotel Beijing Peace","Metro Line 5"]],en:[["The Peninsula Beijing","Wangfujing"],["Novotel Beijing Peace","Subway Line 5"]],zh:[["北京王府半岛酒店","王府井步行街旁"],["北京诺富特和平宾馆","近地铁5号线"]] }},
-      shanghai:{lat:31.2304,lon:121.4737,ch:{tr:"🇨🇳 Şanghay",en:"🇨🇳 Shanghai",zh:"🇨🇳 上海"},lb:{tr:"Shanghai, Çin",en:"Shanghai, China",zh:"中国·上海"},co:{tr:"🇨🇳 Çin",en:"🇨🇳 China",zh:"🇨🇳 中国"},rg:{tr:"Doğu Asya",en:"East Asia",zh:"东亚"},inf:{tr:"Para: CNY ¥ • Metro Alipay QR • Acil: 110",en:"Currency: CNY ¥ • Alipay Metro QR • SOS: 110",zh:"货币：人民币 ¥ • 地铁支付宝扫码 • 报警：110"},
-        s:{tr:[["The Bund Sahili","Metro Line 2 & 10"],["Yu Bahçesi","Eski Şanghay Çarşısı"]],en:[["The Bund","Metro Line 2 & 10"],["Yu Garden","Old City Bazaar"]],zh:[["外滩 (The Bund)","地铁2/10号线南京东路"],["豫园与城隍庙","地铁10/14号线豫园站"]]},
-        a:{tr:[["Pudong Havalimanı (PVG)","Maglev Treni & Metro Line 2"],["Hongqiao (SHA)","Hızlı Tren (HSR) & Metro 2/10"]],en:[["Pudong Airport (PVG)","Maglev & Metro Line 2"],["Hongqiao Hub (SHA)","High-Speed Rail & Metro"]],zh:[["浦东国际机场 (PVG)","磁悬浮及地铁2号线"],["虹桥机场及高铁站 (SHA)","高铁与地铁2/10号线换乘"]]},
-        c:{tr:[["Türkiye Başkonsolosluğu","Changning"],["Avustralya Başkonsolosluğu","Nanjing West Rd"]],en:[["Consulate of Turkey","Changning"],["Australian Consulate","Nanjing West Rd"]],zh:[["土耳其驻上海总领事馆","长宁区中山西路"],["澳大利亚驻上海总领事馆","静安区南京西路"]]},
-        h:{tr:[["Fairmont Peace Hotel","The Bund"],["Radisson Blu New World","People's Square"]],en:[["Fairmont Peace Hotel","The Bund"],["Radisson Blu New World","People's Square"]],zh:[["上海和平饭店","外滩地标"],["新世界丽笙大酒店","人民广场地铁枢纽"]] }},
-      madrid:{lat:40.4168,lon:-3.7038,ch:{tr:"🇪🇸 Madrid",en:"🇪🇸 Madrid",zh:"🇪🇸 马德里"},lb:{tr:"Madrid, İspanya",en:"Madrid, Spain",zh:"西班牙·马德里"},co:{tr:"🇪🇸 İspanya",en:"🇪🇸 Spain",zh:"🇪🇸 西班牙"},rg:{tr:"Schengen",en:"Schengen",zh:"申根区"},inf:{tr:"Para: EUR € • Schengen içi pasaportsuz geçiş",en:"Currency: EUR € • Passport-free Schengen transit",zh:"货币：欧元 € • 申根区内免边检通行"},
-        s:{tr:[["Prado Müzesi & Retiro","Metro Line 2"],["Kraliyet Sarayı","Ópera İstasyonu"]],en:[["Prado Museum & Retiro","Metro Line 2"],["Royal Palace","Opera Station"]],zh:[["普拉多博物馆","地铁2号线"],["马德里王宫","Ópera 地铁站"]]},
-        a:{tr:[["Madrid-Barajas (MAD)","Metro Line 8 & 24s Exprés Ring"],["Atocha Tren Garı","Paris & Lizbon hızlı tren"]],en:[["Madrid-Barajas (MAD)","Metro Line 8 & 24h Shuttle"],["Atocha Rail Station","Trains to Paris & Lisbon"]],zh:[["巴拉哈斯机场 (MAD)","地铁8号线及24小时机场快巴"],["阿托查火车站","高铁直通巴黎与里斯本"]]},
-        c:{tr:[["Türkiye Büyükelçiliği","Rafael Calvo, 18"],["Çin & Avustralya Elçilikleri","Arturo Soria / Castellana"]],en:[["Embassy of Turkey","Rafael Calvo, 18"],["China & Australia Embassies","Arturo Soria / Castellana"]],zh:[["土耳其驻西班牙大使馆","Rafael Calvo 18号"],["中国及澳大利亚大使馆","Castellana 使馆区"]]},
-        h:{tr:[["RIU Plaza España","Gran Vía Merkez"],["Hotel Regina","Puerta del Sol"]],en:[["RIU Plaza Espana","Gran Via Center"],["Hotel Regina","Puerta del Sol"]],zh:[["西班牙广场 RIU 酒店","格兰大道中心"],["马德里雷吉纳酒店","太阳门广场旁"]] }},
-      paris:{lat:48.8566,lon:2.3522,ch:{tr:"🇫🇷 Paris",en:"🇫🇷 Paris",zh:"🇫🇷 巴黎"},lb:{tr:"Paris, Fransa",en:"Paris, France",zh:"法国·巴黎"},co:{tr:"🇫🇷 Fransa",en:"🇫🇷 France",zh:"🇫🇷 法国"},rg:{tr:"Schengen",en:"Schengen",zh:"申根区"},inf:{tr:"Para: EUR € • Kart: Navigo Easy",en:"Currency: EUR € • Card: Navigo Easy",zh:"货币：欧元 € • 交通卡：Navigo Easy"},
-        s:{tr:[["Eyfel Kulesi","RER C & Metro 6"],["Louvre Müzesi","Metro Line 1 & 7"]],en:[["Eiffel Tower","RER C & Metro 6"],["Louvre Museum","Metro Line 1 & 7"]],zh:[["埃菲尔铁塔","RER C 线及地铁6号线"],["卢浮宫博物馆","地铁1/7号线直达"]]},
-        a:{tr:[["Charles de Gaulle (CDG)","RER B Treni & RoissyBus Ring"],["Orly Havalimanı (ORY)","Metro Line 14 direkt"]],en:[["Charles de Gaulle (CDG)","RER B Train & RoissyBus"],["Orly Airport (ORY)","Direct Metro Line 14"]],zh:[["戴高乐机场 (CDG)","RER B 快线及 RoissyBus 巴士"],["奥利机场 (ORY)","地铁14号线直达市中心"]]},
-        c:{tr:[["Türkiye Başkonsolosluğu","Boulogne-Billancourt"],["Çin & Avustralya Elçilikleri","7. & 15. Bölge"]],en:[["Consulate of Turkey","Boulogne-Billancourt"],["China & Australia Embassies","7th & 15th Arr."]],zh:[["土耳其驻巴黎总领事馆","布洛涅-比扬古"],["中国及澳大利亚大使馆","巴黎7区/15区"]]},
-        h:{tr:[["Pullman Tour Eiffel","Eyfel yanı"],["CitizenM Gare de Lyon","Tren garı üstü"]],en:[["Pullman Tour Eiffel","Next to Eiffel Tower"],["CitizenM Gare de Lyon","At Rail Station"]],zh:[["埃菲尔铁塔铂尔曼酒店","铁塔旁"],["里昂车站 CitizenM 酒店","高铁地铁枢纽上盖"]] }},
-      london:{lat:51.5074,lon:-0.1278,ch:{tr:"🇬🇧 Londra",en:"🇬🇧 London",zh:"🇬🇧 伦敦"},lb:{tr:"Londra, İngiltere",en:"London, UK",zh:"英国·伦敦"},co:{tr:"🇬🇧 Birleşik Krallık",en:"🇬🇧 United Kingdom",zh:"🇬🇧 英国"},rg:{tr:"Batı Avrupa",en:"Western Europe",zh:"西欧"},inf:{tr:"Para: GBP £ • Temassız kart / Oyster Card • Acil: 999",en:"Currency: GBP £ • Contactless / Oyster • SOS: 999",zh:"货币：英镑 £ • 闪付或 Oyster 卡 • 紧急：999"},
-        s:{tr:[["Big Ben & London Eye","Westminster Metro"],["British Museum","Tottenham Court Rd"]],en:[["Big Ben & London Eye","Westminster Tube"],["British Museum","Tottenham Court Rd"]],zh:[["大本钟 & 伦敦眼","威斯敏斯特地铁站"],["大英博物馆","免费入场，近地铁站"]]},
-        a:{tr:[["Heathrow Havalimanı (LHR)","Elizabeth Line & Heathrow Express"],["Gatwick (LGW)","Gatwick Express Treni"]],en:[["Heathrow Airport (LHR)","Elizabeth Line & Express"],["Gatwick Airport (LGW)","Gatwick Express Train"]],zh:[["希思罗机场 (LHR)","伊丽莎白线及机场快线"],["盖特威克机场 (LGW)","盖特威克快线直达维多利亚站"]]},
-        c:{tr:[["Türkiye Başkonsolosluğu","Rutland Gardens, Knightsbridge"],["Çin Büyükelçiliği","49 Portland Place"]],en:[["Consulate of Turkey","Knightsbridge"],["Embassy of China","49 Portland Place"]],zh:[["土耳其驻伦敦总领事馆","骑士桥 Rutland Gardens"],["中国驻英国大使馆","波特兰广场49号"]]},
-        h:{tr:[["Park Plaza Westminster","London Eye karşısı"],["Premier Inn King's Cross","Eurostar tren garı yanı"]],en:[["Park Plaza Westminster","Opposite London Eye"],["Premier Inn King's Cross","Next to Eurostar"]],zh:[["威斯敏斯特公园广场酒店","伦敦眼对面"],["国王十字 Premier Inn","欧洲之星高铁站旁"]] }},
-      rome:{lat:41.9028,lon:12.4964,ch:{tr:"🇮🇹 Roma",en:"🇮🇹 Rome",zh:"🇮🇹 罗马"},lb:{tr:"Roma, İtalya",en:"Rome, Italy",zh:"意大利·罗马"},co:{tr:"🇮🇹 İtalya",en:"🇮🇹 Italy",zh:"🇮🇹 意大利"},rg:{tr:"Schengen",en:"Schengen",zh:"申根区"},inf:{tr:"Para: EUR € • Metro A & B Hatları",en:"Currency: EUR € • Metro Lines A & B",zh:"货币：欧元 € • 地铁 A/B 线覆盖核心古迹"},
-        s:{tr:[["Kolezyum & Roma Forumu","Metro B - Colosseo"],["Trevi Çeşmesi & Vatikan","Metro A - Barberini / Ottaviano"]],en:[["Colosseum & Roman Forum","Metro B - Colosseo"],["Trevi Fountain & Vatican","Metro A Stations"]],zh:[["罗马斗兽场 & 古罗马广场","地铁 B 线 Colosseo 站"],["许愿池 & 梵蒂冈","地铁 A 线直达"]]},
-        a:{tr:[["Fiumicino Havalimanı (FCO)","Leonardo Express Treni (Termini Garı)"],["Ciampino (CIA)","Terravision Ring Otobüsü"]],en:[["Fiumicino Airport (FCO)","Leonardo Express to Termini"],["Ciampino Airport (CIA)","Terravision Airport Bus"]],zh:[["菲乌米奇诺机场 (FCO)","莱昂纳多快线直达中央火车站"],["钱皮
+    const DATA={
+      izmir:{lat:38.4192,lon:27.1287,chip:{tr:"🇹🇷 İzmir",en:"🇹🇷 Izmir",zh:"🇹🇷 伊兹密尔"},co:{tr:"🇹🇷 Türkiye",en:"🇹🇷 Turkey",zh:"🇹🇷 土耳其"},rg:{tr:"Ege",en:"Aegean",zh:"爱琴海"},inf:{tr:"Para: TRY ₺ • Kart: İzmirim Kart • Çin'e 90 gün vizesiz",en:"Currency: TRY ₺ • Card: Izmirim Kart • 90d visa-free China",zh:"货币：里拉 TRY ₺ • 交通卡：Izmirim Kart • 中国免签90天"},
+        s:[["Saat Kulesi & Konak","Metro, Vapur ve Kemeraltı merkezi"],["Efes Antik Kenti","İZBAN banliyö hattı ile doğrudan ulaşım"],["Tarihi Asansör & Kordon","Alsancak sahil yürüyüşü"]],
+        a:[["Adnan Menderes Havalimanı (ADB)","İZBAN & ESHOT 200-202-204 Ring"],["Havaş Servisleri","Alsancak, Urla ve Çeşme direkt ring"]],
+        c:[["Çin İzmir Başkonsolosluğu","Alsancak / Konak"],["İtalya & Yunanistan Konsolosluğu","Alsancak Kordon"]],
+        h:[["Swissôtel Büyük Efes","Alsancak Merkez • 5 Yıldız"],["Wyndham Grand Özdilek","Balçova Sahil • Termal"]]},
+      istanbul:{lat:41.0082,lon:28.9784,chip:{tr:"🇹🇷 İstanbul",en:"🇹🇷 Istanbul",zh:"🇹🇷 伊斯坦布尔"},co:{tr:"🇹🇷 Türkiye",en:"🇹🇷 Turkey",zh:"🇹🇷 土耳其"},rg:{tr:"Marmara",en:"Marmara",zh:"马尔马拉"},inf:{tr:"Para: TRY ₺ • Kart: İstanbulkart • Acil: 112",en:"Currency: TRY ₺ • Card: Istanbulkart • SOS: 112",zh:"货币：TRY ₺ • 交通卡：Istanbulkart • 紧急：112"},
+        s:[["Ayasofya & Sultanahmet","T1 Tramvay Sultanahmet Durağı"],["Galata Kulesi & Boğaz","Eminönü - Kadıköy Vapur Hattı"]],
+        a:[["İstanbul Havalimanı (IST)","M11 Metro & Havaist Ring Otobüsleri"],["Sabiha Gökçen (SAW)","M4 Metro & Havabus Ring"]],
+        c:[["Çin İstanbul Başkonsolosluğu","Tarabya, Sarıyer"],["Avustralya Başkonsolosluğu","Elmadağ, Şişli"]],
+        h:[["Four Seasons Sultanahmet","Tarihi Yarımada"],["CVK Park Bosphorus","Taksim Meydanı"]]},
+      beijing:{lat:39.9042,lon:116.4074,chip:{tr:"🇨🇳 Pekin",en:"🇨🇳 Beijing",zh:"🇨🇳 北京"},co:{tr:"🇨🇳 Çin",en:"🇨🇳 China",zh:"🇨🇳 中国"},rg:{tr:"Doğu Asya",en:"East Asia",zh:"东亚"},inf:{tr:"Para: CNY ¥ • Alipay/WeChat • Avustralya 30 gün vizesiz",en:"Currency: CNY ¥ • Alipay/WeChat • Australia 30d visa-free",zh:"货币：人民币 ¥ • 支付宝/微信乘车 • 澳护照免签30天"},
+        s:[["Yasak Şehir (Forbidden City)","Metro Line 1 - Tiananmen East"],["Çin Seddi (Mutianyu)","Qianmen turistik ring otobüsü"]],
+        a:[["Beijing Capital (PEK)","Capital Airport Express Treni"],["Beijing Daxing (PKX)","Daxing Express Metro (19 dk)"]],
+        c:[["Türkiye Pekin Büyükelçiliği","Sanlitun Dong 5 Jie, Chaoyang"],["Avustralya Büyükelçiliği","Dongzhimenwai, Chaoyang"]],
+        h:[["The Peninsula Beijing","Wangfujing Merkez"],["Novotel Beijing Peace","Metro Line 5 yanı"]]},
+      paris:{lat:48.8566,lon:2.3522,chip:{tr:"🇫🇷 Paris",en:"🇫🇷 Paris",zh:"🇫🇷 巴黎"},co:{tr:"🇫🇷 Fransa",en:"🇫🇷 France",zh:"🇫🇷 法国"},rg:{tr:"Schengen",en:"Schengen",zh:"申根区"},inf:{tr:"Para: EUR € • Kart: Navigo Easy",en:"Currency: EUR € • Card: Navigo Easy",zh:"货币：欧元 € • 交通卡：Navigo Easy"},
+        s:[["Eyfel Kulesi","RER C & Metro Line 6"],["Louvre Müzesi","Metro Line 1 & 7"]],
+        a:[["Charles de Gaulle (CDG)","RER B Treni & RoissyBus Ring"],["Orly Havalimanı (ORY)","Metro Line 14 direkt"]],
+        c:[["Türkiye Paris Başkonsolosluğu","Boulogne-Billancourt"],["Çin & Avustralya Elçilikleri","7. & 15. Arrondissement"]],
+        h:[["Pullman Paris Tour Eiffel","Eyfel Kulesi yanı"],["CitizenM Gare de Lyon","Hızlı tren garı üstü"]]},
+      london:{lat:51.5074,lon:-0.1278,chip:{tr:"🇬🇧 Londra",en:"🇬🇧 London",zh:"🇬🇧 伦敦"},co:{tr:"🇬🇧 İngiltere",en:"🇬🇧 UK",zh:"🇬🇧 英国"},rg:{tr:"Batı Avrupa",en:"Western Europe",zh:"西欧"},inf:{tr:"Para: GBP £ • Temassız kart / Oyster",en:"Currency: GBP £ • Contactless / Oyster",zh:"货币：英镑 £ • 闪付或 Oyster 卡"},
+        s:[["Big Ben & London Eye","Westminster Metro"],["British Museum","Tottenham Court Rd"]],
+        a:[["Heathrow (LHR)","Elizabeth Line & Heathrow Express"],["Gatwick (LGW)","Gatwick Express Treni"]],
+        c:[["Türkiye Londra Başkonsolosluğu","Knightsbridge"],["Çin Büyükelçiliği","49 Portland Place"]],
+        h:[["Park Plaza Westminster","London Eye karşısı"],["Premier Inn King's Cross","Eurostar tren garı yanı"]]},
+      tokyo:{lat:35.6762,lon:139.6503,chip:{tr:"🇯🇵 Tokyo",en:"🇯🇵 Tokyo",zh:"🇯🇵 东京"},co:{tr:"🇯🇵 Japonya",en:"🇯🇵 Japan",zh:"🇯🇵 日本"},rg:{tr:"Doğu Asya",en:"East Asia",zh:"东亚"},inf:{tr:"Para: JPY ¥ • Kart: Suica / Pasmo",en:"Currency: JPY ¥ • Card: Suica / Pasmo",zh:"货币：日元 ¥ • 交通卡：Suica 西瓜卡"},
+        s:[["Senso-ji Tapınağı","Asakusa Metro"],["Shibuya & Shinjuku","JR Yamanote Ring Hattı"]],
+        a:[["Narita (NRT)","Narita Express & Skyliner"],["Haneda (HND)","Tokyo Monorail (15 dk)"]],
+        c:[["Türkiye Tokyo Büyükelçiliği","Jingumae, Shibuya-ku"],["Çin & Avustralya Elçilikleri","Minato-ku"]],
+        h:[["Hotel Gracery Shinjuku","Shinjuku istasyonu yanı"],["APA Hotel Asakusa","Havaalanı direkt hattı"]]}
+    };
+
+    function drawTiles(la,lo,z){
+      lat=la;lon=lo;zoom=z;
+      const n=Math.pow(2,z),xt=Math.floor((lo+180)/360*n),lr=la*Math.PI/180;
+      const yt=Math.floor((1-Math.log(Math.tan(lr)+1/Math.cos(lr))/Math.PI)/2*n);
+      const g=document.getElementById('tile-grid');g.innerHTML='';
+      for(let dy=-1;dy<=1;dy++){
+        for(let dx=-1;dx<=1;dx++){
+          const img=document.createElement('img');
+          const tx=(xt+dx+n)%n,ty=yt+dy;
+          img.src='https://cartocdn.com';
+          g.appendChild(img);
+        }
+      }
+    }
+    function zoomMap(d){drawTiles(lat,lon,Math.min(16,Math.max(4,zoom+d)));}
+
+    function renderAll(){
+      const d=DATA[city],t=L_UI[lang];
+      document.getElementById('co-name').textContent=d.co[lang];
+      document.getElementById('co-reg').textContent=d.rg[lang];
+      document.getElementById('co-info').innerHTML=d.inf[lang];
+
+      const ov=document.getElementById('map-cards'),lb=document.getElementById('list-box');
+      ov.innerHTML='';lb.innerHTML='';
+
+      // Önce Sponsorlu Reklamları Göster
+      sponsoredAds.filter(a=>a.city===city||a.city==='all').forEach(ad=>{
+        ov.innerHTML+=`<div class="mini-pin-card ad-card"><b>${ad.name}</b><span>${ad.desc}</span></div>`;
+        lb.innerHTML+=`<div class="card sponsored"><div class="card-title"><span>${ad.name}</span><span class="badge gold">Sponsorlu</span></div><p>${ad.desc}</p></div>`;
+      });
+
+      // Ardından Şehir Verilerini Göster
+      d[cat].forEach(x=>{
+        ov.innerHTML+=`<div class="mini-pin-card"><b>${x[0]}</b><span>${x[1]}</span></div>`;
+        lb.innerHTML+=`<div class="card"><div class="card-title"><span>${x[0]}</span></div><p>${x[1]}</p></div>`;
+      });
+    }
+
+    function pickCity(k){city=k;drawTiles(DATA[k].lat,DATA[k].lon,12);renderAll();}
+    function setCat(c,b){cat=c;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderAll();}
+    function goTab(id,b){document.querySelectorAll('.tab-page').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));document.getElementById('tab-'+id).classList.add('active');b.classList.add('active');}
+
+    function publishPreview(){
+      const biz=document.getElementById('ad-biz').value.trim();
+      const desc=document.getElementById('ad-desc').value.trim();
+      const link=document.getElementById('ad-link').value.trim();
+      if(!biz||!desc)return;
+      sponsoredAds.unshift({city:city,name:'⭐ '+biz+' (Sponsor)',desc:desc+(link?' • '+link:'')});
+      renderAll();
+      alert(L_UI[lang].ok);
+    }
+
+    function submitAdOrder(){
+      const biz=document.getElementById('ad-biz').value.trim()||'Turizm İlanı';
+      const cty=document.getElementById('ad-city').value.trim()||city;
+      const msg=encodeURIComponent(`Yeni Reklam Talebi:\nİşletme: ${biz}\nŞehir: ${cty}\nPaket: 7 Gün Sponsorlu`);
+      window.open('https://t.me');
+    }
+
+    function copyTon(){navigator.clipboard.writeText(document.getElementById('ton-addr').textContent);alert(L_UI[lang].cp);}
+
+    function setLang(l,b){
+      lang=l;document.querySelectorAll('.lang-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+      const t=L_UI[l];
+      document.getElementById('c-s').textContent=t.cs;document.getElementById('c-a').textContent=t.ca;
+      document.getElementById('c-c').textContent=t.cc;document.getElementById('c-h').textContent=t.ch;
+      document.getElementById('n-map').textContent=t.nm;document.getElementById('n-list').textContent=t.nl;
+      document.getElementById('n-ads').textContent=t.na;document.getElementById('n-border').textContent=t.nb;
+      document.getElementById('ad-head').textContent=t.ah;document.getElementById('ad-sub').textContent=t.as;
+      document.getElementById('btn-prev').textContent=t.bp;document.getElementById('btn-pay-ad').textContent=t.bpa;
+      document.getElementById('ad-wallet-title').textContent=t.awt;document.getElementById('ad-wallet-desc').textContent=t.awd;
+      document.getElementById('bd-title').textContent=t.bt;document.getElementById('bd-text').innerHTML=t.bx;
+      const bar=document.getElementById('quick-cities-bar');bar.innerHTML='';
+      Object.keys(DATA).forEach(k=>{bar.innerHTML+=`<button class="q-btn" onclick="pickCity('${k}')">${DATA[k].chip[l]}</button>`;});
+      renderAll();
+    }
+
+    setLang('tr',document.querySelector('.lang-btn.active'));
+    drawTiles(38.4192,27.1287,12);
+  </script>
+</body>
+</html>
