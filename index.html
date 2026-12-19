@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Travel Trip - Global Explorer</title>
   <script src="https://telegram.org"></script>
-  <link rel="stylesheet" href="https://unpkg.com" />
-  <script src="https://unpkg.com"></script>
+  <link rel="stylesheet" href="https://cloudflare.com" />
+  <script src="https://cloudflare.com"></script>
   <style>
     :root {
       --bg: #0f172a; --card: #1e293b; --border: #334155;
@@ -102,7 +102,7 @@
   </header>
 
   <div class="search-bar">
-    <input type="text" id="city-input" class="search-input" placeholder="Şehir veya ülke ara (Madrid, Tokyo, İzmir, Paris...)" onkeypress="if(event.key==='Enter') searchGlobalPlace()" />
+    <input type="text" id="city-input" class="search-input" placeholder="Şehir veya ülke ara (Çin, Madrid, Tokyo, İzmir...)" onkeypress="if(event.key==='Enter') searchGlobalPlace()" />
     <button class="search-btn" onclick="searchGlobalPlace()" data-i18n="goBtn">Git</button>
   </div>
 
@@ -188,33 +188,60 @@
     if (tg) { tg.ready(); tg.expand(); }
 
     let currentCategory = 'sights';
-    const map = L.map('map').setView([38.4192, 27.1287], 12);
-    L.tileLayer('https://{s}about:sanitized{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap'
-    }).addTo(map);
-    const markersLayer = L.layerGroup().addTo(map);
+    let map, markersLayer;
 
+    function initMap() {
+      if (typeof L === 'undefined') {
+        document.getElementById('scan-count').textContent = "⚠️ Harita kütüphanesi yüklenemedi";
+        return;
+      }
+      map = L.map('map').setView([38.4192, 27.1287], 12);
+      L.tileLayer('https://{s}about:sanitized{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        subdomains: 'abcd',
+        maxZoom: 19
+      }).addTo(map);
+      markersLayer = L.layerGroup().addTo(map);
+
+      loadCountryInfo('TR');
+      fetchCategory('sights');
+    }
+
+    // Çift Yedekli Küresel Arama (Open-Meteo + Nominatim)
     async function searchGlobalPlace() {
       const q = document.getElementById('city-input').value.trim();
       if (!q) return;
-      document.getElementById('scan-count').textContent = "⏳ Aranıyor...";
+      const countEl = document.getElementById('scan-count');
+      countEl.textContent = "⏳ Aranıyor...";
+
       try {
-        const res = await fetch(`https://openstreetmap.org{encodeURIComponent(q)}`);
+        const res = await fetch(`https://open-meteo.com{encodeURIComponent(q)}&count=1&language=tr&format=json`);
         const data = await res.json();
-        if (!data.length) {
-          document.getElementById('scan-count').textContent = "❌ Konum bulunamadı";
+        if (data.results && data.results.length > 0) {
+          const place = data.results[0];
+          const label = [place.name, place.country].filter(Boolean).join(', ');
+          document.getElementById('location-label').textContent = `📍 ${label}`;
+          map.setView([place.latitude, place.longitude], 12);
+          if (place.country_code) loadCountryInfo(place.country_code);
+          fetchCategory(currentCategory);
           return;
         }
-        const place = data[0];
-        const lat = parseFloat(place.lat);
-        const lon = parseFloat(place.lon);
-        const countryCode = place.address?.country_code?.toUpperCase();
-        document.getElementById('location-label').textContent = `📍 ${place.display_name.split(',').slice(0,2).join(',')}`;
-        map.setView([lat, lon], 12);
-        if (countryCode) loadCountryInfo(countryCode);
-        fetchCategory(currentCategory);
-      } catch (e) {
-        document.getElementById('scan-count').textContent = "⚠️ Bağlantı hatası";
+      } catch (e) {}
+
+      try {
+        const res2 = await fetch(`https://openstreetmap.org{encodeURIComponent(q)}`);
+        const data2 = await res2.json();
+        if (data2 && data2.length > 0) {
+          const p = data2[0];
+          document.getElementById('location-label').textContent = `📍 ${p.display_name.split(',').slice(0,2).join(',')}`;
+          map.setView([parseFloat(p.lat), parseFloat(p.lon)], 12);
+          if (p.address?.country_code) loadCountryInfo(p.address.country_code.toUpperCase());
+          fetchCategory(currentCategory);
+        } else {
+          countEl.textContent = "❌ Konum bulunamadı";
+        }
+      } catch (e2) {
+        countEl.textContent = "⚠️ Arama sunucusu yanıt vermedi";
       }
     }
 
@@ -243,6 +270,7 @@
         document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
         btnEl.classList.add('active');
       }
+      if (!map) return;
       const countEl = document.getElementById('scan-count');
       countEl.textContent = "⏳ Yükleniyor...";
       const c = map.getCenter();
@@ -264,42 +292,57 @@
       }
 
       const query = `[out:json][timeout:15];(${filter});out center 35;`;
-      try {
-        const res = await fetch("https://overpass-api.de", { method: "POST", body: query });
-        const data = await res.json();
-        markersLayer.clearLayers();
-        const listContainer = document.getElementById('results-list');
-        listContainer.innerHTML = '';
+      const endpoints = [
+        "https://overpass-api.de",
+        "https://kumi.systems"
+      ];
 
-        data.elements.forEach(el => {
-          const lat = el.lat || el.center?.lat;
-          const lon = el.lon || el.center?.lon;
-          if (!lat || !lon) return;
-          const tags = el.tags || {};
-          const name = tags.name || tags['name:en'] || "İsimsiz Nokta";
-          const phone = tags.phone || tags['contact:phone'] || '';
-          const web = tags.website || tags['contact:website'] || '';
-          const countryTarget = tags.country ? ` (${tags.country})` : '';
+      let data = null;
+      for (const url of endpoints) {
+        try {
+          const res = await fetch(url, { method: "POST", body: query });
+          if (res.ok) {
+            data = await res.json();
+            break;
+          }
+        } catch (e) {}
+      }
 
-          L.circleMarker([lat, lon], { radius: 7, color: "#14b8a6", fillOpacity: 0.9 })
-            .addTo(markersLayer)
-            .bindPopup(`<b>${iconEmoji} ${name}${countryTarget}</b>${phone ? '<br>📞 ' + phone : ''}`);
+      if (!data) {
+        countEl.textContent = "⚠️ Harita verisi yoğun, tekrar deneyin";
+        return;
+      }
 
-          const card = document.createElement('div');
-          card.className = 'card';
-          card.innerHTML = `
-            <div class="card-title"><span>${iconEmoji} ${name}${countryTarget}</span></div>
-            <p>${phone ? '📞 ' + phone + '<br>' : ''}${web ? '🌐 ' + web : 'Konum haritada işaretlendi.'}</p>
-          `;
-          listContainer.appendChild(card);
-        });
+      markersLayer.clearLayers();
+      const listContainer = document.getElementById('results-list');
+      listContainer.innerHTML = '';
 
-        countEl.textContent = `✅ ${data.elements.length} sonuç`;
-        if (!data.elements.length) {
-          listContainer.innerHTML = '<div class="card"><p>Bu alanda kayıt bulunamadı. Haritayı biraz uzaklaştırıp tekrar deneyin.</p></div>';
-        }
-      } catch (e) {
-        countEl.textContent = "⚠️ Sunucu yoğun, tekrar deneyin";
+      data.elements.forEach(el => {
+        const lat = el.lat || el.center?.lat;
+        const lon = el.lon || el.center?.lon;
+        if (!lat || !lon) return;
+        const tags = el.tags || {};
+        const name = tags.name || tags['name:en'] || "İsimsiz Nokta";
+        const phone = tags.phone || tags['contact:phone'] || '';
+        const web = tags.website || tags['contact:website'] || '';
+        const countryTarget = tags.country ? ` (${tags.country})` : '';
+
+        L.circleMarker([lat, lon], { radius: 7, color: "#14b8a6", fillColor: "#14b8a6", fillOpacity: 0.85 })
+          .addTo(markersLayer)
+          .bindPopup(`<b>${iconEmoji} ${name}${countryTarget}</b>${phone ? '<br>📞 ' + phone : ''}`);
+
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="card-title"><span>${iconEmoji} ${name}${countryTarget}</span></div>
+          <p>${phone ? '📞 ' + phone + '<br>' : ''}${web ? '🌐 ' + web : 'Konum haritada işaretlendi.'}</p>
+        `;
+        listContainer.appendChild(card);
+      });
+
+      countEl.textContent = `✅ ${data.elements.length} sonuç`;
+      if (!data.elements.length) {
+        listContainer.innerHTML = '<div class="card"><p>Bu alanda kayıt bulunamadı. Haritayı biraz uzaklaştırıp kategoriye tekrar tıklayın.</p></div>';
       }
     }
 
@@ -308,7 +351,7 @@
       document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
       document.getElementById('tab-' + tabName).classList.add('active');
       btn.classList.add('active');
-      if (tabName === 'map') setTimeout(() => map.invalidateSize(), 150);
+      if (tabName === 'map' && map) setTimeout(() => map.invalidateSize(), 150);
     }
 
     function copyWallet() {
@@ -336,8 +379,7 @@
       });
     }
 
-    loadCountryInfo('TR');
-    fetchCategory('sights');
+    window.addEventListener('DOMContentLoaded', initMap);
   </script>
 </body>
 </html>
