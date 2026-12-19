@@ -1,347 +1,353 @@
 <!DOCTYPE html>
-<html>
+<html lang="tr">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
-<script>
-  document.write('<scr'+'ipt src="'+atob("aHR0cHM6Ly90ZWxlZ3JhbS5vcmcvanMvdGVsZWdyYW0td2ViLWFwcC5qcw==")+'"></scr'+'ipt>');
-</script>
-<style>
-  *{box-sizing:border-box;font-family:sans-serif}
-  body{margin:0;background:#0d1117;color:#f0f6fc;padding:12px}
-  .top,.tabs,.row{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px}
-  .tabs{background:#161b22;padding:5px;border-radius:12px;border:1px solid #30363d}
-  .tab{flex:1;text-align:center;padding:9px;border-radius:8px;font-size:13px;font-weight:700;color:#8b949e;cursor:pointer}
-  .tab.act{background:linear-gradient(90deg,#0ea5e9,#a855f7);color:#fff}
-  .card{background:#161b22;border:1px solid #30363d;border-radius:14px;padding:14px;margin-bottom:12px}
-  .hero{background:linear-gradient(145deg,#131c2e,#1e1b4b);border:2px solid #38bdf8;border-radius:18px;padding:20px 16px;margin-bottom:14px;text-align:center}
-  input,select,button{width:100%;padding:11px;border-radius:10px;margin-top:8px;font-size:14px;border:1px solid #30363d;background:#0d1117;color:#fff}
-  button{border:none;font-weight:800;cursor:pointer;background:#0ea5e9;color:#082f49}
-  .g{background:#10b981;color:#052e16}.y{background:linear-gradient(90deg,#f59e0b,#eab308);color:#1e1b4b}.d{background:#21262d;color:#fff}.r{background:#ef4444;color:#fff}
-  button:disabled{background:#30363d;color:#8b949e}
-  .addr{background:#0d1117;border:1px dashed #30363d;padding:8px;border-radius:8px;font-family:monospace;font-size:11px;word-break:break-all;margin-top:6px}
-  .aitem{background:#0d1117;border:1px solid #30363d;border-radius:10px;padding:10px;margin-top:8px;font-size:12px}
-  .badge{background:#ef4444;color:#fff;padding:2px 6px;border-radius:10px;font-size:11px;margin-left:4px}
-  .cnt-pill{background:#0d1117;border:1px solid #38bdf8;color:#38bdf8;padding:3px 9px;border-radius:12px;font-size:12px;margin-left:6px}
-  .hide{display:none}
-  #msg{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#10b981;color:#052e16;padding:8px 16px;border-radius:10px;font-weight:800;font-size:12px;display:none;z-index:99;text-align:center;max-width:90%}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Travel Trip - Global Explorer</title>
+  <script src="https://telegram.org"></script>
+  <link rel="stylesheet" href="https://unpkg.com" />
+  <script src="https://unpkg.com"></script>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --border: #334155;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #14b8a6; --gold: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    header {
+      padding: 10px 14px; background: #0b1120; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .brand { font-weight: 700; font-size: 15px; white-space: nowrap; }
+    .brand span { color: var(--accent); }
+    .lang-group { display: flex; gap: 4px; }
+    .lang-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 4px 7px; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: 600;
+    }
+    .lang-btn.active { background: var(--accent); color: #042f2e; border-color: var(--accent); }
+
+    /* Global Search Bar */
+    .search-bar {
+      padding: 8px 12px; background: #0b1120; border-bottom: 1px solid var(--border);
+      display: flex; gap: 6px;
+    }
+    .search-input {
+      flex: 1; background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 12px; border-radius: 8px; font-size: 13px; outline: none;
+    }
+    .search-btn {
+      background: var(--accent); color: #042f2e; border: none; padding: 0 14px;
+      border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+
+    /* Category Filters */
+    .filter-bar {
+      padding: 8px 12px; background: var(--card); border-bottom: 1px solid var(--border);
+      display: flex; gap: 6px; overflow-x: auto; white-space: nowrap;
+    }
+    .chip {
+      background: #0f172a; border: 1px solid var(--border); color: var(--text);
+      padding: 6px 10px; border-radius: 20px; font-size: 12px; cursor: pointer;
+    }
+    .chip.active { border-color: var(--accent); color: var(--accent); background: rgba(20,184,166,0.12); }
+
+    .status-strip {
+      padding: 6px 12px; background: #0b1120; font-size: 11px; color: var(--muted);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    main { flex: 1; overflow-y: auto; position: relative; padding-bottom: 64px; }
+    .tab-page { display: none; height: 100%; }
+    .tab-page.active { display: block; }
+    #map { width: 100%; height: calc(100vh - 210px); z-index: 1; }
+
+    .container { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: rgba(20,184,166,0.15); color: var(--accent); }
+    .card p { font-size: 13px; color: var(--muted); line-height: 1.45; }
+
+    .donate-btn {
+      width: 100%; padding: 12px; border-radius: 10px; border: none; font-weight: 700;
+      font-size: 14px; cursor: pointer; margin-top: 8px;
+    }
+    .btn-stars { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
+    .btn-ton { background: #0098ea; color: #fff; }
+    .wallet-box {
+      background: #0f172a; padding: 10px; border-radius: 8px; font-family: monospace; font-size: 12px;
+      word-break: break-all; margin-top: 8px; border: 1px solid var(--border); color: var(--accent);
+    }
+
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
+      background: #0b1120; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); z-index: 1000;
+    }
+    .nav-item {
+      background: none; border: none; color: var(--muted); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 4px; font-size: 11px; cursor: pointer;
+    }
+    .nav-item.active { color: var(--accent); font-weight: 700; }
+    .nav-icon { font-size: 18px; }
+  </style>
 </head>
 <body>
-<div id="msg"></div>
-<div class="top">
-  <div><b>💎 SurfCoin</b><div style="font-size:20px;font-weight:800;color:#fbbf24"><span id="vu">0.000</span> USDT</div><small style="color:#38bdf8">🪙 <span id="vj">0</span> Coins</small></div>
-  <div style="display:flex;gap:6px">
-    <button id="abtn" class="y hide" style="width:auto;padding:6px 12px;margin:0">👑 Admin<span id="abadge" class="badge hide">0</span></button>
-    <button id="lbtn" class="d" style="width:auto;padding:6px 12px;margin:0">RU</button>
+
+  <header>
+    <div class="brand">🌍 Travel Trip <span>Global</span></div>
+    <div class="lang-group">
+      <button class="lang-btn active" onclick="setLang('tr', this)">TR</button>
+      <button class="lang-btn" onclick="setLang('en', this)">EN</button>
+      <button class="lang-btn" onclick="setLang('zh', this)">中文</button>
+    </div>
+  </header>
+
+  <div class="search-bar">
+    <input type="text" id="city-input" class="search-input" placeholder="Şehir veya ülke ara (Madrid, Tokyo, İzmir, Paris...)" onkeypress="if(event.key==='Enter') searchGlobalPlace()" />
+    <button class="search-btn" onclick="searchGlobalPlace()" data-i18n="goBtn">Git</button>
   </div>
-</div>
-<div class="tabs">
-  <div class="tab act" id="t-tasks">🏆 Watch</div><div class="tab" id="t-ref">👥 Referrals</div><div class="tab" id="t-wal">💳 Wallet</div>
-</div>
 
-<div id="p-tasks">
-  <div class="hero">
-    <div id="wb" style="color:#fbbf24;font-size:14px;font-weight:800;letter-spacing:0.5px">🎬 WATCH & EARN <span id="ad-cnt" class="cnt-pill">0 / 0</span></div>
-    <img id="yt" style="width:100%;height:185px;object-fit:cover;border-radius:12px;margin:12px 0;display:none">
-    <iframe id="player" style="width:100%;height:240px;border:none;border-radius:12px;margin:12px 0;display:none;background:#000" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-    <h2 id="st-t" style="margin:10px 0 6px 0;font-size:22px">Loading...</h2>
-    <div id="st-d" style="font-size:16px;font-weight:700;color:#38bdf8;margin-bottom:14px"></div>
-    <button id="bw" class="y" style="padding:14px;font-size:16px" disabled>⏳ WAIT</button>
-  </div>
-  <div class="card">
-    <b>📢 Create YouTube Ad</b>
-    <select id="rt">
-      <option value="30|2.00|14">30s YouTube (1K = 2.00 USDT | +14 🪙)</option>
-      <option value="45|3.00|22">45s YouTube (1K = 3.00 USDT | +22 🪙)</option>
-      <option value="60|4.00|30">60s YouTube (1K = 4.00 USDT | +30 🪙)</option>
-    </select>
-    <input id="rb" placeholder="Video Title"><input id="rl" placeholder="YouTube Video Link (youtube.com / youtu.be)"><input id="rq" type="number" value="1000" min="100">
-    <button id="bo-b" class="g">💎 Pay with Balance</button>
-    <div class="addr">TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp</div>
-    <button id="bc1" class="d">📋 Copy USDT Address</button>
-    <input id="rtx" placeholder="TRC20 TxID (64 chars - Required for TRC20)">
-    <button id="bo-t">✅ Paid TRC20, Send Order</button>
-  </div>
-</div>
+  <main>
+    <!-- 1. KÜRESEL HARİTA & KATEGORİ TARAMA -->
+    <div id="tab-map" class="tab-page active">
+      <div class="filter-bar">
+        <button class="chip active" onclick="fetchCategory('sights', this)" data-i18n="fSights">🏛️ Görülecek Yerler</button>
+        <button class="chip" onclick="fetchCategory('airport', this)" data-i18n="fAirport">✈️ Havalimanı & Ring</button>
+        <button class="chip" onclick="fetchCategory('consulate', this)" data-i18n="fConsulate">🏢 Konsolosluklar</button>
+        <button class="chip" onclick="fetchCategory('hotel', this)" data-i18n="fHotel">🏨 Oteller</button>
+      </div>
+      <div class="status-strip">
+        <span id="location-label">📍 İzmir, Türkiye</span>
+        <span id="scan-count">Hazır</span>
+      </div>
+      <div id="map"></div>
+    </div>
 
-<div id="p-wal" class="hide">
-  <div class="card"><b>🔄 Swap (10,000 🪙 = 1 USDT)</b><input id="si" type="number" placeholder="Coins (Min 1000)"><button id="bsw">💱 Swap to USDT</button></div>
-  <div class="card"><b>➕ Deposit USDT (TRC20)</b><div class="addr">TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp</div><button id="bc2" class="d">📋 Copy Address</button><input id="dt" type="number" placeholder="Amount (Min 1 USDT)"><input id="dk" placeholder="TRC20 TxID (64 chars)"><button id="bdp" class="g">✅ Notify Admin</button></div>
-  <div class="card"><b>💸 Withdraw (Min 2.00 USDT)</b><input id="ca" placeholder="TRC20 Address (Starts with T, 34 chars)"><input id="cm" type="number" placeholder="Amount"><button id="bwd">💸 Withdraw</button></div>
-</div>
+    <!-- 2. ÜLKE BİLGİSİ & SINIR GEÇİŞ REHBERİ -->
+    <div id="tab-country" class="tab-page">
+      <div class="container">
+        <div class="card">
+          <div class="card-title">
+            <span id="country-name">🌍 Seçili Ülke Bilgisi</span>
+            <span class="badge" id="country-region">Avrupa / Asya</span>
+          </div>
+          <p id="country-details">Haritadan herhangi bir şehir veya ülke aradığınızda para birimi, resmi dili, başkent ve komşu ülke sınır bilgileri burada otomatik görünür.</p>
+        </div>
 
-<div id="p-ref" class="hide">
-  <div class="card">
-    <b>👥 Referrals (+50 🪙 + 10% Lifetime)</b>
-    <div class="row" style="margin-top:8px"><div class="card" style="flex:1;text-align:center;margin:0"><b id="rc">0</b><br><small>Invited</small></div><div class="card" style="flex:1;text-align:center;margin:0"><b id="re">0</b> 🪙<br><small>Earned</small></div></div>
-    <input id="rlink" readonly style="font-size:11px;color:#38bdf8"><button id="bcr" class="g">📋 Copy Referral Link</button>
-    <div id="rlist" style="font-size:11px;color:#8b949e;margin-top:8px"></div>
-  </div>
-</div>
+        <div class="card">
+          <div class="card-title"><span data-i18n="borderTitle">🛂 Başka Ülkeye Geçiş Kontrol Listesi</span></div>
+          <p data-i18n="borderSteps">
+            1. <b>Pasaport & Vize:</b> Schengen içi geçişlerde sınır kontrolü yoktur; Schengen dışı (Fas, İngiltere, Balkanlar vb.) geçişlerde pasaport kontrolü yapılır.<br><br>
+            2. <b>Ana Ulaşım Merkezi:</b> Önce bulunduğunuz yerden havalimanı ring otobüsü, tren garı veya feribot limanına geçin.<br><br>
+            3. <b>İnternet & Para Birimi:</b> AB dışı ülkeye geçerken roaming ücretlerine dikkat edin ve yerel para birimini kontrol edin.
+          </p>
+        </div>
+      </div>
+    </div>
 
-<div id="p-adm" class="hide">
-  <div class="card">
-    <div class="row"><b>👑 Yönetim Paneli</b><button onclick="loadAdmin()" class="d" style="width:auto;padding:5px 10px;margin:0">🔄 Yenile</button></div>
-    <div style="color:#fbbf24;font-weight:700;margin-top:10px">💸 Bekleyen Çekimler</div>
-    <div id="adm-wd">Yükleniyor...</div>
-    <div style="color:#10b981;font-weight:700;margin-top:14px">💰 Bekleyen Yatırmalar</div>
-    <div id="adm-dep">Yükleniyor...</div>
-    <div style="color:#38bdf8;font-weight:700;margin-top:14px">📢 Bekleyen Reklamlar</div>
-    <div id="adm-ads">Yükleniyor...</div>
-  </div>
-</div>
+    <!-- 3. ACİL DURUM & KONSOLOSLUK LİSTESİ -->
+    <div id="tab-list" class="tab-page">
+      <div class="container" id="results-list">
+        <div class="card">
+          <div class="card-title"><span>📋 Bulunan Noktalar</span></div>
+          <p>Harita sekmesinde seçtiğiniz kategoriye (Konsolosluk, Havalimanı/Ring, Otel veya Gezi Noktaları) ait adres ve telefon detayları burada listelenir.</p>
+        </div>
+      </div>
+    </div>
 
-<script>
-const DB=atob("aHR0cHM6Ly9nYW1lbGV2ZWwtNWNlMTgtZGVmYXVsdC1ydGRiLmZpcmViYXNlaW8uY29t");
-const BOT_BASE=atob("aHR0cHM6Ly90Lm1lL1N1cmZjb2luQWRzQm90L2FwcD9zdGFydGFwcD0=");
-const YT_BASE=atob("aHR0cHM6Ly9pLnl0aW1nLmNvbS92aS8=");
-const YT_EMB=atob("aHR0cHM6Ly93d3cueW91dHViZS5jb20vZW1iZWQv");
-const W="TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp";
-const ADMINS=["7066459263","5288849394"];
-const T={
-  en:{noT:"No Active Ads",noD:"You watched all ads! Check back later",noB:"🚫 No Ads",wB:"▶️ Watch & Earn",ok:"Done!",er:"Error / Low Balance",badYt:"Please enter a valid YouTube link!",badTx:"Invalid TxID! Must be 64 chars.",badW:"Invalid TRC20 Address! Must start with T (34 chars).",wait:"Please wait 30s before sending again.",wdOk:"Withdraw request sent!"},
-  ru:{noT:"Нет рекламы",noD:"Вы посмотрели всю рекламу! Зайдите позже",noB:"🚫 Нет рекламы",wB:"▶️ Смотреть",ok:"Готово!",er:"Ошибка / Мало средств",badYt:"Введите корректную ссылку YouTube!",badTx:"Неверный TxID! Нужно 64 символа.",badW:"Неверный TRC20 адрес! Должен начинаться с T (34 символа).",wait:"Подождите 30 сек перед повторной отправкой.",wdOk:"Заявка на вывод отправлена!"}
-};
-const tg=window.Telegram?.WebApp;
-if(tg){tg.ready();tg.expand()}
-const uid=tg?.initDataUnsafe?.user?.id?String(tg.initDataUnsafe.user.id):"";
-if(ADMINS.includes(uid)){document.getElementById("abtn").classList.remove("hide");loadAdmin()}
-let lang="en",j=0,u=0,refBy="",rc=0,re=0,busy=0,r=[],watched={},lastAct=0;
-const msg=document.getElementById("msg"),vj=document.getElementById("vj"),vu=document.getElementById("vu"),yt=document.getElementById("yt"),player=document.getElementById("player"),bw=document.getElementById("bw"),lbtn=document.getElementById("lbtn"),rlink=document.getElementById("rlink"),rt=document.getElementById("rt"),rb=document.getElementById("rb"),rl=document.getElementById("rl"),rq=document.getElementById("rq"),adCnt=document.getElementById("ad-cnt");
-const say=(t,e)=>{msg.innerText=t;msg.style.background=e?"#ef4444":"#10b981";msg.style.display="block";setTimeout(()=>msg.style.display="none",2500)};
-window.cp=t=>{navigator.clipboard?.writeText(t);say(T[lang].ok)};
-const ui=()=>{vj.innerText=Math.floor(j);vu.innerText=u.toFixed(3);document.getElementById("rc").innerText=rc;document.getElementById("re").innerText=Math.floor(re)};
-const sw=x=>{["ref","tasks","wal","adm"].forEach(k=>{document.getElementById("p-"+k).classList.toggle("hide",k!==x);let tb=document.getElementById("t-"+k);if(tb)tb.classList.toggle("act",k===x)});if(x==="adm")loadAdmin()};
-const validTx=tx=>/^[a-fA-F0-9]{64}$/.test(tx);
-const validW=w=>/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(w);
-const api=(p,m="GET",b=null)=>fetch(`${DB}/${p}.json?t=${Date.now()}`,{method:m,body:b?JSON.stringify(b):null}).then(x=>x.json());
-const save=()=>uid?api(`users/${uid}`,"PATCH",{j,u,refBy}):null;
-const spam=()=>{if(Date.now()-lastAct<30000){say(T[lang].wait,1);return 1}lastAct=Date.now();return 0};
-const getYtId=url=>{if(!url)return null;let m=url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);return m?m[1]:null};
+    <!-- 4. ÜCRETSİZ & BAĞIŞ -->
+    <div id="tab-donate" class="tab-page">
+      <div class="container">
+        <div class="card">
+          <div class="card-title"><span data-i18n="donTitle">☕ Tamamen Ücretsiz Küresel Rehber</span><span class="badge">100% Free</span></div>
+          <p data-i18n="donDesc">Dünya çapında tüm konsolosluk, havalimanı, ring hattı, otel ve gezi noktası verileri ücretsiz sunulmaktadır. Dilerseniz gönüllü bağış ile destek olabilirsiniz.</p>
+          <button class="donate-btn btn-stars" onclick="donateStars()">⭐ Telegram Stars ile Destek Ol</button>
+          <button class="donate-btn btn-ton" onclick="copyWallet()">💎 TON / USDT Cüzdan Adresini Kopyala</button>
+          <div class="wallet-box" id="ton-address">UQBurayaKendiTONCuzdanAdresiniziYazin00000000</div>
+        </div>
+      </div>
+    </div>
+  </main>
 
-async function init(){
-  if(!uid){say("Please open via Telegram",1);loadAds();return}
-  rlink.value=BOT_BASE+uid;
-  let d=await api(`users/${uid}`);
-  const isNew=!d||typeof d!=="object"||(!d.joined&&d.j===undefined);
+  <nav>
+    <button class="nav-item active" onclick="switchTab('map', this)">
+      <span class="nav-icon">🗺️</span>
+      <span data-i18n="navMap">Harita</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('country', this)">
+      <span class="nav-icon">🛂</span>
+      <span data-i18n="navBorder">Ülke/Sınır</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('list', this)">
+      <span class="nav-icon">📋</span>
+      <span data-i18n="navList">Liste</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('donate', this)">
+      <span class="nav-icon">❤️</span>
+      <span data-i18n="navDonate">Bağış</span>
+    </button>
+  </nav>
 
-  const urlParams=new URLSearchParams(window.location.search);
-  let sp=tg?.initDataUnsafe?.start_param||urlParams.get("tgWebAppStartParam")||urlParams.get("startapp")||"";
-  sp=String(sp).replace("ref_","").trim();
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
 
-  if(isNew){
-    if(sp&&sp!==uid&&/^\d+$/.test(sp)){
-      let inv=await api(`users/${sp}`);
-      if(inv&&typeof inv==="object"){
-        refBy=sp;
-        let currentRefs=(inv.refs&&typeof inv.refs==="object")?inv.refs:{};
-        if(!currentRefs[uid]){
-          currentRefs[uid]=Date.now();
-          let newCount=Math.max(Object.keys(currentRefs).length,(Number(inv.rc)||0)+1);
-          await api(`users/${sp}`,"PATCH",{
-            j:(Number(inv.j)||0)+50,
-            rc:newCount,
-            re:(Number(inv.re)||0)+50,
-            refs:currentRefs
-          });
+    let currentCategory = 'sights';
+    const map = L.map('map').setView([38.4192, 27.1287], 12);
+    L.tileLayer('https://{s}about:sanitized{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
+    const markersLayer = L.layerGroup().addTo(map);
+
+    // Dünyadaki Herhangi Bir Şehri/Ülkeyi Arama (Nominatim + REST Countries)
+    async function searchGlobalPlace() {
+      const q = document.getElementById('city-input').value.trim();
+      if (!q) return;
+      document.getElementById('scan-count').textContent = "⏳ Aranıyor...";
+      try {
+        const res = await fetch(`https://openstreetmap.org{encodeURIComponent(q)}`);
+        const data = await res.json();
+        if (!data.length) {
+          document.getElementById('scan-count').textContent = "❌ Konum bulunamadı";
+          return;
         }
+        const place = data[0];
+        const lat = parseFloat(place.lat);
+        const lon = parseFloat(place.lon);
+        const countryCode = place.address?.country_code?.toUpperCase();
+        document.getElementById('location-label').textContent = `📍 ${place.display_name.split(',').slice(0,2).join(',')}`;
+        map.setView([lat, lon], 12);
+        if (countryCode) loadCountryInfo(countryCode);
+        fetchCategory(currentCategory);
+      } catch (e) {
+        document.getElementById('scan-count').textContent = "⚠️ Arama hatası";
       }
     }
-    await api(`users/${uid}`,"PATCH",{j:0,u:0,refBy,rc:0,re:0,joined:Date.now()});
-  }else{
-    j=Number(d.j)||0;
-    u=Number(d.u)||0;
-    refBy=d.refBy?String(d.refBy):"";
-    rc=Number(d.rc)||0;
-    re=Number(d.re)||0;
-    watched=d.watched||{};
-    if(!d.joined)await api(`users/${uid}`,"PATCH",{joined:Date.now()});
-  }
-  ui();
-  loadAds();
-  loadRefList();
-}
 
-async function loadRefList(){
-  if(!uid)return;
-  let [d,allU]=await Promise.all([api(`users/${uid}`),api("users")]);
-  let idSet=new Set((d?.refs&&typeof d.refs==="object")?Object.keys(d.refs):[]);
+    // Seçilen Ülkenin Para Birimi, Dili ve Sınır Komşularını Getirme (Ücretsiz)
+    async function loadCountryInfo(code) {
+      try {
+        const res = await fetch(`https://restcountries.com{code}`);
+        const [c] = await res.json();
+        const currencies = c.currencies ? Object.values(c.currencies).map(x => `${x.name} (${x.symbol || ''})`).join(', ') : '-';
+        const langs = c.languages ? Object.values(c.languages).join(', ') : '-';
+        const borders = c.borders ? c.borders.join(', ') : 'Ada ülkesi / Kara sınırı yok';
+        document.getElementById('country-name').textContent = `${c.flag || '🌍'} ${c.name.common}`;
+        document.getElementById('country-region').textContent = `${c.region} • ${c.subregion || ''}`;
+        document.getElementById('country-details').innerHTML = `
+          <b>Başkent:</b> ${c.capital?.[0] || '-'}<br>
+          <b>Para Birimi:</b> ${currencies}<br>
+          <b>Resmi Dil:</b> ${langs}<br>
+          <b>Sınır Komşuları:</b> ${borders}<br>
+          <b>Zaman Dilimi:</b> ${c.timezones?.[0] || '-'}
+        `;
+      } catch (e) {}
+    }
 
-  if(allU&&typeof allU==="object"){
-    Object.entries(allU).forEach(([k,v])=>{
-      if(v&&typeof v==="object"&&v.refBy&&String(v.refBy)===String(uid)&&String(k)!==String(uid)){
-        idSet.add(String(k));
+    // Harita Merkezindeki Konsolosluk, Havalimanı/Ring, Otel ve Gezi Noktalarını Çekme
+    async function fetchCategory(cat, btnEl) {
+      currentCategory = cat;
+      if (btnEl) {
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        btnEl.classList.add('active');
       }
-    });
-  }
+      const countEl = document.getElementById('scan-count');
+      countEl.textContent = "⏳ Yükleniyor...";
+      const c = map.getCenter();
+      let filter = '';
+      let iconEmoji = '📍';
 
-  let keys=[...idSet];
-  let dbRc=Number(d?.rc)||0;
-  let dbRe=Number(d?.re)||0;
-  let earnedFromCount=Math.floor(dbRe/50);
-  let realCnt=Math.max(keys.length,dbRc,earnedFromCount);
-  let minEarned=realCnt*50;
-  let realRe=Math.max(dbRe,minEarned);
+      if (cat === 'sights') {
+        filter = `node["tourism"~"attraction|museum"](around:5000,${c.lat},${c.lng});way["historic"](around:5000,${c.lat},${c.lng});`;
+        iconEmoji = '🏛️';
+      } else if (cat === 'airport') {
+        filter = `node["aeroway"~"aerodrome|terminal"](around:25000,${c.lat},${c.lng});way["aeroway"="aerodrome"](around:25000,${c.lat},${c.lng});node["highway"="bus_stop"]["name"~"Airport|Havalimanı|Shuttle|Ring|Terminal",i](around:15000,${c.lat},${c.lng});node["railway"="station"](around:6000,${c.lat},${c.lng});`;
+        iconEmoji = '✈️';
+      } else if (cat === 'consulate') {
+        filter = `node["diplomatic"~"consulate|embassy"](around:15000,${c.lat},${c.lng});way["diplomatic"~"consulate|embassy"](around:15000,${c.lat},${c.lng});node["amenity"="embassy"](around:15000,${c.lat},${c.lng});`;
+        iconEmoji = '🏢';
+      } else if (cat === 'hotel') {
+        filter = `node["tourism"~"hotel|hostel|guest_house"](around:4000,${c.lat},${c.lng});`;
+        iconEmoji = '🏨';
+      }
 
-  rc=realCnt;
-  re=realRe;
-  j=Number(d?.j)||j;
-  u=Number(d?.u)||u;
+      const query = `[out:json][timeout:15];(${filter});out center 35;`;
+      try {
+        const res = await fetch("https://overpass-api.de", { method: "POST", body: query });
+        const data = await res.json();
+        markersLayer.clearLayers();
+        const listContainer = document.getElementById('results-list');
+        listContainer.innerHTML = '';
 
-  if(realCnt!==dbRc||realRe!==dbRe||keys.length>Object.keys(d?.refs||{}).length){
-    let updatedRefs=(d?.refs&&typeof d.refs==="object")?d.refs:{};
-    keys.forEach(k=>{if(!updatedRefs[k])updatedRefs[k]=Date.now()});
-    await api(`users/${uid}`,"PATCH",{rc:realCnt,re:realRe,refs:updatedRefs});
-  }
+        data.elements.forEach(el => {
+          const lat = el.lat || el.center?.lat;
+          const lon = el.lon || el.center?.lon;
+          if (!lat || !lon) return;
+          const tags = el.tags || {};
+          const name = tags.name || tags['name:en'] || "İsimsiz Nokta";
+          const phone = tags.phone || tags['contact:phone'] || '';
+          const web = tags.website || tags['contact:website'] || '';
+          const countryTarget = tags.country ? ` (${tags.country})` : '';
 
-  ui();
-  let el=document.getElementById("rlist");
-  el.innerHTML=keys.length?"<b>Invited IDs:</b> "+keys.map(k=>"#"+k).join(", "):"";
-}
+          L.circleMarker([lat, lon], { radius: 7, color: "#14b8a6", fillOpacity: 0.9 })
+            .addTo(markersLayer)
+            .bindPopup(`<b>${iconEmoji} ${name}${countryTarget}</b>${phone ? '<br>📞 ' + phone : ''}`);
 
-async function loadAds(){
-  try{
-    let d=await api("ads");
-    let all=d?Object.entries(d).map(([id,v])=>({id,...v})).filter(x=>x&&x.q>0&&x.st==="ok"):[];
-    r=all.filter(x=>!watched[x.id]);
-    adCnt.innerText=`${r.length} / ${all.length}`;
-  }catch(e){r=[];adCnt.innerText="0 / 0"}
-  showAd();
-}
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML = `
+            <div class="card-title"><span>${iconEmoji} ${name}${countryTarget}</span></div>
+            <p>${phone ? '📞 ' + phone + '<br>' : ''}${web ? '🌐 ' + web : 'Konum haritada işaretlendi.'}</p>
+          `;
+          listContainer.appendChild(card);
+        });
 
-function showAd(){
-  player.style.display="none";player.src="about:blank";
-  if(!r.length){
-    document.getElementById("st-t").innerText=T[lang].noT;
-    document.getElementById("st-d").innerText=T[lang].noD;
-    bw.innerText=T[lang].noB;bw.disabled=1;yt.style.display="none";return;
-  }
-  let a=r[0];
-  document.getElementById("st-t").innerText=a.b;
-  document.getElementById("st-d").innerText=`+${a.rw} 🪙  •  ⏱️ ${a.s}s`;
-  bw.innerText=`${T[lang].wB} (+${a.rw} 🪙)`;bw.disabled=0;
-  let yid=getYtId(a.l);
-  if(yid){yt.src=`${YT_BASE}${yid}/mqdefault.jpg`;yt.style.display="block"}else yt.style.display="none";
-}
-
-bw.onclick=async()=>{
-  if(busy||!r.length)return;
-  busy=1;bw.disabled=1;
-  let a=r[0];
-  let yid=getYtId(a.l);
-  if(yid){
-    yt.style.display="none";
-    player.src=`${YT_EMB}${yid}?autoplay=1&rel=0&playsinline=1`;
-    player.style.display="block";
-  }else{
-    if(tg?.openLink&&!a.l.includes("t.me/"))tg.openLink(a.l);
-    else if(tg?.openTelegramLink&&a.l.includes("t.me/"))tg.openTelegramLink(a.l);
-    else window.open(a.l,"_blank");
-  }
-  let left=a.s;
-  let tm=setInterval(async()=>{
-    bw.innerText=`⏳ ${left--}s`;
-    if(left<0){
-      clearInterval(tm);
-      player.style.display="none";player.src="about:blank";
-      j+=a.rw;
-      watched[a.id]=true;
-      await api(`ads/${a.id}`,"PATCH",{q:Math.max(0,a.q-1)});
-      if(uid)await api(`users/${uid}/watched`,"PATCH",{[a.id]:true});
-      if(refBy){
-        let cm=Math.floor(a.rw*0.1);
-        if(cm>0){
-          let inv=await api(`users/${refBy}`);
-          if(inv)await api(`users/${refBy}`,"PATCH",{j:(Number(inv.j)||0)+cm,re:(Number(inv.re)||0)+cm});
+        countEl.textContent = `✅ ${data.elements.length} sonuç`;
+        if (!data.elements.length) {
+          listContainer.innerHTML = '<div class="card"><p>Bu alanda kayıt bulunamadı. Haritayı biraz uzaklaştırıp tekrar deneyin.</p></div>';
         }
+      } catch (e) {
+        countEl.textContent = "⚠️ Sunucu yoğun, tekrar deneyin";
       }
-      await save();ui();busy=0;loadAds();say(`+${a.rw} 🪙`);
     }
-  },1000);
-};
 
-document.getElementById("bo-b").onclick=async()=>{
-  let [s,p,rw]=rt.value.split("|").map(Number),b=rb.value.trim(),l=rl.value.trim(),q=Number(rq.value),cost=(q/1000)*p;
-  if(!getYtId(l))return say(T[lang].badYt,1);
-  if(!b||q<100||u<cost)return say(T[lang].er,1);
-  u-=cost;await save();
-  await api("ads","POST",{b,l,s,rw,q,uid,st:"ok",t:Date.now()});
-  rb.value="";rl.value="";ui();loadAds();say(T[lang].ok);
-};
-
-document.getElementById("bo-t").onclick=async()=>{
-  if(spam())return;
-  let [s,p,rw]=rt.value.split("|").map(Number),b=rb.value.trim(),l=rl.value.trim(),q=Number(rq.value),tx=document.getElementById("rtx").value.trim(),cost=(q/1000)*p;
-  if(!getYtId(l))return say(T[lang].badYt,1);
-  if(!b||q<100)return say(T[lang].er,1);
-  if(!validTx(tx))return say(T[lang].badTx,1);
-  await api("ads","POST",{b,l,s,rw,q,uid,tx,cost,st:"wait",t:Date.now()});
-  rb.value="";rl.value="";document.getElementById("rtx").value="";say(T[lang].ok);
-};
-
-document.getElementById("bsw").onclick=async()=>{
-  let v=Number(document.getElementById("si").value);
-  if(v<1000||j<v)return say(T[lang].er,1);
-  j-=v;u+=v/10000;await save();document.getElementById("si").value="";ui();say(T[lang].ok);
-};
-
-document.getElementById("bdp").onclick=async()=>{
-  if(spam())return;
-  let amt=Number(document.getElementById("dt").value),tx=document.getElementById("dk").value.trim();
-  if(amt<1)return say(T[lang].er,1);
-  if(!validTx(tx))return say(T[lang].badTx,1);
-  await api("deposits","POST",{uid,amt,tx,st:"wait",t:Date.now()});
-  document.getElementById("dt").value="";document.getElementById("dk").value="";say(T[lang].ok);
-};
-
-document.getElementById("bwd").onclick=async()=>{
-  if(spam())return;
-  let addr=document.getElementById("ca").value.trim(),amt=Number(document.getElementById("cm").value);
-  if(!validW(addr))return say(T[lang].badW,1);
-  if(amt<2||u<amt)return say(T[lang].er,1);
-  let res=await api("reqs","POST",{uid,addr,amt,st:"wait",bot:"surfcoin",t:Date.now()});
-  if(!res||res.error)return say(T[lang].er,1);
-  u-=amt;await save();
-  document.getElementById("ca").value="";document.getElementById("cm").value="";ui();say(T[lang].wdOk);loadAdmin();
-};
-
-async function loadAdmin(){
-  if(!ADMINS.includes(uid))return;
-  let [dp,wd,ad]=await Promise.all([api("deposits"),api("reqs"),api("ads")]);
-  let cnt=0;
-  let wh="";if(wd)Object.entries(wd).forEach(([k,v])=>{
-    if(v&&v.uid&&v.amt&&v.addr&&v.st==="wait"){
-      cnt++;
-      wh+=`<div class="aitem">ID: <b>${v.uid}</b> | <b style="color:#fbbf24">${v.amt} USDT</b><div class="addr">${v.addr}</div><button class="d" onclick="cp('${v.addr}')">📋 Adresi Kopyala</button><button class="g" onclick="okWd('${k}')">✅ Ödendi</button><button class="r" onclick="noWd('${k}','${v.uid}',${v.amt})">❌ İptal & İade</button></div>`;
+    function switchTab(tabName, btn) {
+      document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      btn.classList.add('active');
+      if (tabName === 'map') setTimeout(() => map.invalidateSize(), 150);
     }
-  });
-  document.getElementById("adm-wd").innerHTML=wh||"Bekleyen yok";
-  let dh="";if(dp)Object.entries(dp).forEach(([k,v])=>{if(v&&v.uid&&v.st==="wait"){cnt++;dh+=`<div class="aitem">ID: <b>${v.uid}</b> | <b>${v.amt} USDT</b><br><small>${v.tx}</small><button class="g" onclick="okDep('${k}','${v.uid}',${v.amt})">✅ Onayla</button><button class="r" onclick="noItem('deposits','${k}')">❌ Reddet</button></div>`}});
-  document.getElementById("adm-dep").innerHTML=dh||"Bekleyen yok";
-  let ah="";if(ad)Object.entries(ad).forEach(([k,v])=>{if(v&&v.b&&v.st==="wait"){cnt++;ah+=`<div class="aitem"><b>${v.b}</b> (${v.q} izlenme - ${v.cost} USDT)<br><small>${v.l}<br>Tx: ${v.tx}</small><button class="g" onclick="okAd('${k}')">✅ Yayınla</button><button class="r" onclick="noItem('ads','${k}')">❌ Reddet</button></div>`}});
-  document.getElementById("adm-ads").innerHTML=ah||"Bekleyen yok";
-  let bg=document.getElementById("abadge");
-  if(cnt>0){bg.innerText=cnt;bg.classList.remove("hide")}else bg.classList.add("hide");
-}
 
-window.okDep=async(k,uId,amt)=>{let ud=await api(`users/${uId}`);await api(`users/${uId}`,"PATCH",{u:(Number(ud?.u)||0)+amt});await api(`deposits/${k}`,"PATCH",{st:"ok"});loadAdmin();say("Onaylandı")};
-window.okWd=async(k)=>{await api(`reqs/${k}`,"PATCH",{st:"ok"});loadAdmin();say("Tamamlandı")};
-window.noWd=async(k,uId,amt)=>{let ud=await api(`users/${uId}`);await api(`users/${uId}`,"PATCH",{u:(Number(ud?.u)||0)+Number(amt)});await api(`reqs/${k}`,"PATCH",{st:"no"});if(uId===uid){u+=Number(amt);ui()}loadAdmin();say("İptal edildi & Bakiye iade edildi",1)};
-window.okAd=async(k)=>{await api(`ads/${k}`,"PATCH",{st:"ok"});loadAdmin();say("Yayında")};
-window.noItem=async(p,k)=>{await api(`${p}/${k}`,"PATCH",{st:"no"});loadAdmin();say("Reddedildi",1)};
+    function copyWallet() {
+      navigator.clipboard.writeText(document.getElementById('ton-address').textContent);
+      alert("TON Cüzdan adresi kopyalandı!");
+    }
 
-document.getElementById("t-ref").onclick=()=>{sw("ref");loadRefList()};
-document.getElementById("t-tasks").onclick=()=>sw("tasks");
-document.getElementById("t-wal").onclick=()=>sw("wal");
-document.getElementById("abtn").onclick=()=>sw("adm");
-document.getElementById("lbtn").onclick=()=>{lang=lang==="en"?"ru":"en";lbtn.innerText=lang==="en"?"RU":"EN";showAd()};
-document.getElementById("bc1").onclick=()=>cp(W);
-document.getElementById("bc2").onclick=()=>cp(W);
-document.getElementById("bcr").onclick=()=>cp(rlink.value);
-init();
-</script>
+    function donateStars() {
+      if (tg && tg.showAlert) tg.showAlert("Telegram Stars bağış ekranı hazır.");
+      else alert("Telegram içinden açıldığında Stars ödeme penceresi açılır.");
+    }
+
+    const i18n = {
+      tr: { goBtn: "Git", fSights: "🏛️ Görülecek Yerler", fAirport: "✈️ Havalimanı & Ring", fConsulate: "🏢 Konsolosluklar", fHotel: "🏨 Oteller", navMap: "Harita", navBorder: "Ülke/Sınır", navList: "Liste", navDonate: "Bağış" },
+      en: { goBtn: "Go", fSights: "🏛️ Sightseeing", fAirport: "✈️ Airport & Shuttle", fConsulate: "🏢 Consulates", fHotel: "🏨 Hotels", navMap: "Map", navBorder: "Country/Border", navList: "List", navDonate: "Donate" },
+      zh: { goBtn: "搜索", fSights: "🏛️ 热门景点", fAirport: "✈️ 机场与接驳", fConsulate: "🏢 使领馆", fHotel: "🏨 酒店住宿", navMap: "地图", navBorder: "国家/边境", navList: "列表", navDonate: "赞助" }
+    };
+
+    function setLang(lang, btn) {
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang][key]) el.textContent = i18n[lang][key];
+      });
+    }
+
+    // Başlangıçta İzmir verilerini yükle
+    loadCountryInfo('TR');
+    fetchCategory('sights');
+  </script>
 </body>
 </html>
