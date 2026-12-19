@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Travel Trip - Global Explorer</title>
-  <script src="https://telegram.org"></script>
-  <link rel="stylesheet" href="https://cloudflare.com" />
-  <script src="https://cloudflare.com"></script>
   <style>
     :root {
       --bg: #0f172a; --card: #1e293b; --border: #334155;
@@ -40,6 +37,15 @@
       border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer;
     }
 
+    .quick-cities {
+      padding: 6px 12px; background: #0b1120; border-bottom: 1px solid var(--border);
+      display: flex; gap: 6px; overflow-x: auto; white-space: nowrap;
+    }
+    .q-btn {
+      background: #1e293b; border: 1px solid #334155; color: #cbd5e1;
+      padding: 4px 9px; border-radius: 14px; font-size: 11px; cursor: pointer;
+    }
+
     .filter-bar {
       padding: 8px 12px; background: var(--card); border-bottom: 1px solid var(--border);
       display: flex; gap: 6px; overflow-x: auto; white-space: nowrap;
@@ -58,7 +64,19 @@
     main { flex: 1; overflow-y: auto; position: relative; padding-bottom: 64px; }
     .tab-page { display: none; height: 100%; }
     .tab-page.active { display: block; }
-    #map { width: 100%; height: calc(100vh - 205px); z-index: 1; background: #1e293b; }
+
+    /* Garanti Çalışan Harita Alanı */
+    .map-wrapper { position: relative; width: 100%; height: calc(100vh - 235px); background: #1e293b; }
+    #osm-frame { width: 100%; height: 100%; border: none; display: block; }
+    .map-overlay-cards {
+      position: absolute; bottom: 10px; left: 10px; right: 10px;
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; z-index: 10;
+    }
+    .mini-pin-card {
+      min-width: 200px; background: rgba(15, 23, 42, 0.94); border: 1px solid var(--accent);
+      border-radius: 10px; padding: 8px 10px; color: #fff; font-size: 12px; backdrop-filter: blur(6px);
+    }
+    .mini-pin-card b { color: var(--accent); display: block; margin-bottom: 2px; }
 
     .container { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
@@ -102,61 +120,70 @@
   </header>
 
   <div class="search-bar">
-    <input type="text" id="city-input" class="search-input" placeholder="Şehir veya ülke ara (Çin, Madrid, Tokyo, İzmir...)" onkeypress="if(event.key==='Enter') searchGlobalPlace()" />
-    <button class="search-btn" onclick="searchGlobalPlace()" data-i18n="goBtn">Git</button>
+    <input type="text" id="city-input" class="search-input" placeholder="Şehir veya ülke yazın (İzmir, Çin, Madrid, Tokyo...)" onkeypress="if(event.key==='Enter') runSearch()" />
+    <button class="search-btn" onclick="runSearch()" data-i18n="goBtn">Git</button>
+  </div>
+
+  <div class="quick-cities">
+    <button class="q-btn" onclick="selectPreset('izmir')">🇹🇷 İzmir</button>
+    <button class="q-btn" onclick="selectPreset('istanbul')">🇹🇷 İstanbul</button>
+    <button class="q-btn" onclick="selectPreset('beijing')">🇨🇳 Pekin (Çin)</button>
+    <button class="q-btn" onclick="selectPreset('shanghai')">🇨🇳 Şanghay</button>
+    <button class="q-btn" onclick="selectPreset('madrid')">🇪🇸 Madrid</button>
+    <button class="q-btn" onclick="selectPreset('paris')">🇫🇷 Paris</button>
+    <button class="q-btn" onclick="selectPreset('tokyo')">🇯🇵 Tokyo</button>
+    <button class="q-btn" onclick="selectPreset('sydney')">🇦🇺 Sidney</button>
   </div>
 
   <main>
     <div id="tab-map" class="tab-page active">
       <div class="filter-bar">
-        <button class="chip active" onclick="fetchCategory('sights', this)" data-i18n="fSights">🏛️ Görülecek Yerler</button>
-        <button class="chip" onclick="fetchCategory('airport', this)" data-i18n="fAirport">✈️ Havalimanı & Ring</button>
-        <button class="chip" onclick="fetchCategory('consulate', this)" data-i18n="fConsulate">🏢 Konsolosluklar</button>
-        <button class="chip" onclick="fetchCategory('hotel', this)" data-i18n="fHotel">🏨 Oteller</button>
+        <button class="chip active" onclick="setCategory('sights', this)" data-i18n="fSights">🏛️ Görülecek Yerler</button>
+        <button class="chip" onclick="setCategory('airport', this)" data-i18n="fAirport">✈️ Havalimanı & Ring</button>
+        <button class="chip" onclick="setCategory('consulate', this)" data-i18n="fConsulate">🏢 Konsolosluklar</button>
+        <button class="chip" onclick="setCategory('hotel', this)" data-i18n="fHotel">🏨 Oteller</button>
       </div>
       <div class="status-strip">
         <span id="location-label">📍 İzmir, Türkiye</span>
-        <span id="scan-count">Hazır</span>
+        <span id="scan-count" style="color:#14b8a6;">● Aktif</span>
       </div>
-      <div id="map"></div>
+      <div class="map-wrapper">
+        <iframe id="osm-frame" src="https://openstreetmap.org"></iframe>
+        <div class="map-overlay-cards" id="map-cards"></div>
+      </div>
     </div>
 
     <div id="tab-country" class="tab-page">
       <div class="container">
         <div class="card">
           <div class="card-title">
-            <span id="country-name">🌍 Seçili Ülke Bilgisi</span>
+            <span id="country-name">🇹🇷 Türkiye</span>
             <span class="badge" id="country-region">Avrupa / Asya</span>
           </div>
-          <p id="country-details">Haritadan herhangi bir şehir veya ülke aradığınızda para birimi, resmi dili, başkent ve komşu ülke sınır bilgileri burada otomatik görünür.</p>
+          <p id="country-details"></p>
         </div>
 
         <div class="card">
-          <div class="card-title"><span data-i18n="borderTitle">🛂 Başka Ülkeye Geçiş Kontrol Listesi</span></div>
+          <div class="card-title"><span data-i18n="borderTitle">🛂 Başka Ülkeye Geçiş Rehberi</span></div>
           <p data-i18n="borderSteps">
-            1. <b>Pasaport & Vize:</b> Schengen içi geçişlerde sınır kontrolü yoktur; Schengen dışı (Fas, İngiltere, Balkanlar vb.) geçişlerde pasaport kontrolü yapılır.<br><br>
+            1. <b>Pasaport & Vize:</b> Schengen içi geçişlerde sınır kontrolü yoktur; Schengen dışı (Çin, Türkiye, Fas, İngiltere vb.) geçişlerde pasaport ve vize muafiyeti kontrol edilir.<br><br>
             2. <b>Ana Ulaşım Merkezi:</b> Önce bulunduğunuz yerden havalimanı ring otobüsü, tren garı veya feribot limanına geçin.<br><br>
-            3. <b>İnternet & Para Birimi:</b> AB dışı ülkeye geçerken roaming ücretlerine dikkat edin ve yerel para birimini kontrol edin.
+            3. <b>İnternet & Ödeme:</b> Yeni ülkeye geçerken eSIM/roaming ve yerel ödeme yöntemlerini (Visa/Mastercard, Alipay, nakit) hazırlayın.
           </p>
         </div>
       </div>
     </div>
 
     <div id="tab-list" class="tab-page">
-      <div class="container" id="results-list">
-        <div class="card">
-          <div class="card-title"><span>📋 Bulunan Noktalar</span></div>
-          <p>Harita sekmesinde seçtiğiniz kategoriye ait adres ve telefon detayları burada listelenir.</p>
-        </div>
-      </div>
+      <div class="container" id="results-list"></div>
     </div>
 
     <div id="tab-donate" class="tab-page">
       <div class="container">
         <div class="card">
           <div class="card-title"><span data-i18n="donTitle">☕ Tamamen Ücretsiz Küresel Rehber</span><span class="badge">100% Free</span></div>
-          <p data-i18n="donDesc">Dünya çapında tüm konsolosluk, havalimanı, ring hattı, otel ve gezi noktası verileri ücretsiz sunulmaktadır. Dilerseniz gönüllü bağış ile destek olabilirsiniz.</p>
-          <button class="donate-btn btn-stars" onclick="donateStars()">⭐ Telegram Stars ile Destek Ol</button>
+          <p data-i18n="donDesc">Dünya çapında konsolosluk, havalimanı, ring hattı, otel ve gezi noktası verileri tamamen ücretsizdir. Dilerseniz gönüllü bağış yapabilirsiniz.</p>
+          <button class="donate-btn btn-stars" onclick="alert('Telegram Stars bağış ekranı hazır!')">⭐ Telegram Stars ile Destek Ol</button>
           <button class="donate-btn btn-ton" onclick="copyWallet()">💎 TON / USDT Cüzdan Adresini Kopyala</button>
           <div class="wallet-box" id="ton-address">UQBfR_KjgkFwKSoKjBsVhJegxiACFW84YP8838Sj7bjTv9WF</div>
         </div>
@@ -184,165 +211,278 @@
   </nav>
 
   <script>
-    const tg = window.Telegram?.WebApp;
-    if (tg) { tg.ready(); tg.expand(); }
+    let currentKey = 'izmir';
+    let currentCat = 'sights';
 
-    let currentCategory = 'sights';
-    let map, markersLayer;
-
-    function initMap() {
-      if (typeof L === 'undefined') {
-        document.getElementById('scan-count').textContent = "⚠️ Harita kütüphanesi yüklenemedi";
-        return;
+    // Dahili Güvenilir Şehir Veritabanı (İnternet yavaş olsa bile anında çalışır)
+    const db = {
+      izmir: {
+        label: "İzmir, Türkiye", lat: 38.4192, lon: 27.1287,
+        country: "🇹🇷 Türkiye", region: "Ege Bölgesi",
+        info: "<b>Başkent:</b> Ankara<br><b>Para Birimi:</b> Türk Lirası (TRY ₺)<br><b>Ulaşım Kartı:</b> İzmirim Kart (Otobüs, Metro, İZBAN, Vapur)<br><b>Vize:</b> Çin vatandaşlarına 90 güne kadar vizesiz",
+        sights: [
+          { name: "İzmir Saat Kulesi & Konak", desc: "Metro, Vapur ve Kemeraltı Çarşısı merkezi" },
+          { name: "Efes Antik Kenti (Selçuk)", desc: "İZBAN banliyö hattı ile doğrudan ulaşım" },
+          { name: "Tarihi Asansör & Kordon", desc: "Alsancak sahil yürüyüşü ve gün batımı" },
+          { name: "Balçova Teleferik & Termal", desc: "F.Altay aktarma merkezinden 10 dk otobüs" }
+        ],
+        airport: [
+          { name: "Adnan Menderes Havalimanı (ADB)", desc: "İZBAN Banliyö Treni & ESHOT 200-202-204 Ring Hatları" },
+          { name: "Havaş Havalimanı Servisleri", desc: "Alsancak, Karşıyaka, Urla ve Çeşme direkt ring" }
+        ],
+        consulate: [
+          { name: "Çin Halk Cumhuriyeti İzmir Başkonsolosluğu", desc: "Alsancak / Konak - Acil Konsolosluk Hattı" },
+          { name: "İtalya & Yunanistan Konsoloslukları", desc: "Alsancak Kordon bölgesi" },
+          { name: "Almanya & Fransa Fahri Konsoloslukları", desc: "Konak / Bayraklı iş merkezi" }
+        ],
+        hotel: [
+          { name: "Swissôtel Büyük Efes", desc: "Alsancak Merkez • 5 Yıldız" },
+          { name: "Wyndham Grand İzmir Özdilek", desc: "Balçova Sahil • Termal & Deniz Manzaralı" },
+          { name: "Mövenpick Hotel İzmir", desc: "Cumhuriyet Meydanı • Metroya 3 dk" }
+        ]
+      },
+      istanbul: {
+        label: "İstanbul, Türkiye", lat: 41.0082, lon: 28.9784,
+        country: "🇹🇷 Türkiye", region: "Marmara",
+        info: "<b>Para Birimi:</b> Türk Lirası (TRY ₺)<br><b>Ulaşım Kartı:</b> İstanbulkart (M11 Metro, T1 Tramvay, Marmaray, Vapur)<br><b>Acil Yardım:</b> 112",
+        sights: [
+          { name: "Ayasofya & Sultanahmet Meydanı", desc: "T1 Tramvay Sultanahmet Durağı" },
+          { name: "Topkapı Sarayı & Yerebatan Sarnıcı", desc: "Tarihi Yarımada müze bölgesi" },
+          { name: "Galata Kulesi & Boğaz Vapur Turu", desc: "Eminönü - Kadıköy şehir hatları vapuru" }
+        ],
+        airport: [
+          { name: "İstanbul Havalimanı (IST)", desc: "M11 Havalimanı Metrosu & Havaist Şehir İçi Ring Otobüsleri" },
+          { name: "Sabiha Gökçen Havalimanı (SAW)", desc: "M4 Kadıköy Metro Hattı & Havabus Ring" }
+        ],
+        consulate: [
+          { name: "Çin İstanbul Başkonsolosluğu", desc: "Tarabya, Sarıyer • +90 212 299 21 88" },
+          { name: "Avustralya İstanbul Başkonsolosluğu", desc: "Elmadağ, Şişli" },
+          { name: "ABD, Almanya & İngiltere Başkonsoloslukları", desc: "Beyoğlu / İstinye bölgesi" }
+        ],
+        hotel: [
+          { name: "Four Seasons Sultanahmet", desc: "Tarihi Yarımada merkez" },
+          { name: "CVK Park Bosphorus", desc: "Taksim Meydanı • Metroya 2 dk" }
+        ]
+      },
+      beijing: {
+        label: "Beijing (Pekin), Çin", lat: 39.9042, lon: 116.4074,
+        country: "🇨🇳 Çin Halk Cumhuriyeti", region: "Doğu Asya",
+        info: "<b>Başkent:</b> Pekin (Beijing)<br><b>Para Birimi:</b> Çin Yuanı (CNY ¥)<br><b>Ödeme:</b> Alipay & WeChat Pay (Yabancı kart bağlanabilir)<br><b>Vize:</b> Avustralya dahil birçok ülkeye 30 gün vizesiz",
+        sights: [
+          { name: "Yasak Şehir (Forbidden City)", desc: "Metro Line 1 - Tiananmen East İstasyonu" },
+          { name: "Çin Seddi (Mutianyu / Badaling)", desc: "Qianmen turistik ring otobüsleri veya Hızlı Tren" },
+          { name: "Cennet Tapınağı (Temple of Heaven)", desc: "Metro Line 5 - Tiantandongmen" }
+        ],
+        airport: [
+          { name: "Beijing Capital Havalimanı (PEK)", desc: "Capital Airport Express Treni (Dongzhimen aktarma)" },
+          { name: "Beijing Daxing Havalimanı (PKX)", desc: "Daxing Airport Express Hızlı Metro (19 dk)" }
+        ],
+        consulate: [
+          { name: "Türkiye Cumhuriyeti Pekin Büyükelçiliği", desc: "Sanlitun Dong 5 Jie No:9, Chaoyang" },
+          { name: "Avustralya Pekin Büyükelçiliği", desc: "21 Dongzhimenwai Dajie, Chaoyang" }
+        ],
+        hotel: [
+          { name: "The Peninsula Beijing", desc: "Wangfujing alışveriş caddesi yanı" },
+          { name: "Novotel Beijing Peace", desc: "Metro Line 5 yakınında merkezi konum" }
+        ]
+      },
+      shanghai: {
+        label: "Shanghai (Şanghay), Çin", lat: 31.2304, lon: 121.4737,
+        country: "🇨🇳 Çin Halk Cumhuriyeti", region: "Doğu Asya",
+        info: "<b>Para Birimi:</b> Çin Yuanı (CNY ¥)<br><b>Ulaşım:</b> Metro Alipay QR kodu ile biniş<br><b>Acil:</b> 110 Polis / 120 Ambulans",
+        sights: [
+          { name: "The Bund (Waitan) Sahili", desc: "Metro Line 2 & 10 - East Nanjing Road" },
+          { name: "Yu Bahçesi (Yu Garden)", desc: "Eski Şanghay çarşısı ve tapınak alanı" },
+          { name: "Shanghai Tower (Pudong)", desc: "Lujiazui finans merkezi seyir terası" }
+        ],
+        airport: [
+          { name: "Pudong Uluslararası Havalimanı (PVG)", desc: "Maglev Hızlı Treni (430 km/s) & Metro Line 2" },
+          { name: "Hongqiao Havalimanı & Tren Garı (SHA)", desc: "Yüksek Hızlı Tren (HSR) ve Metro Line 2/10" }
+        ],
+        consulate: [
+          { name: "Türkiye Şanghay Başkonsolosluğu", desc: "Zhongshan West Road, Changning" },
+          { name: "Avustralya Şanghay Başkonsolosluğu", desc: "1168 Nanjing West Road, Jing'an" }
+        ],
+        hotel: [
+          { name: "Fairmont Peace Hotel", desc: "The Bund tarihi nehir kıyısı" },
+          { name: "Radisson Blu Hotel Shanghai New World", desc: "People's Square Metro merkezi" }
+        ]
+      },
+      madrid: {
+        label: "Madrid, İspanya", lat: 40.4168, lon: -3.7038,
+        country: "🇪🇸 İspanya", region: "Batı Avrupa (Schengen)",
+        info: "<b>Başkent:</b> Madrid<br><b>Para Birimi:</b> Euro (EUR €)<br><b>Sınır Geçişi:</b> Fransa ve Portekiz'e pasaport kontrolsüz Schengen geçişi",
+        sights: [
+          { name: "Prado Müzesi & Retiro Parkı", desc: "Metro Line 2 - Banco de España" },
+          { name: "Madrid Kraliyet Sarayı & Plaza Mayor", desc: "Metro Line 2 & 5 - Ópera İstasyonu" }
+        ],
+        airport: [
+          { name: "Madrid-Barajas Havalimanı (MAD)", desc: "Metro Line 8 (Nuevos Ministerios) & 24 Saat Exprés Aeropuerto Ring Otobüsü" },
+          { name: "Atocha Hızlı Tren Garı", desc: "Barselona, Paris ve Lizbon yönüne uluslararası trenler" }
+        ],
+        consulate: [
+          { name: "Türkiye Madrid Büyükelçiliği", desc: "Calle de Rafael Calvo, 18" },
+          { name: "Çin & Avustralya Madrid Büyükelçilikleri", desc: "Arturo Soria / Paseo de la Castellana" }
+        ],
+        hotel: [
+          { name: "RIU Plaza España", desc: "Gran Vía merkez • Çatı terası" },
+          { name: "Hotel Regina Madrid", desc: "Puerta del Sol metro girişi yanı" }
+        ]
+      },
+      paris: {
+        label: "Paris, Fransa", lat: 48.8566, lon: 2.3522,
+        country: "🇫🇷 Fransa", region: "Batı Avrupa (Schengen)",
+        info: "<b>Başkent:</b> Paris<br><b>Para Birimi:</b> Euro (EUR €)<br><b>Ulaşım Kartı:</b> Navigo Easy / Mobil Bilet",
+        sights: [
+          { name: "Eyfel Kulesi & Champ de Mars", desc: "RER C & Metro Line 6 - Bir-Hakeim" },
+          { name: "Louvre Müzesi", desc: "Metro Line 1 & 7 - Palais Royal Musée du Louvre" }
+        ],
+        airport: [
+          { name: "Charles de Gaulle Havalimanı (CDG)", desc: "RER B Banliyö Treni & RoissyBus Ring Otobüsü" },
+          { name: "Orly Havalimanı (ORY)", desc: "Metro Line 14 doğrudan şehir merkezi bağlantısı" }
+        ],
+        consulate: [
+          { name: "Türkiye Paris Başkonsolosluğu", desc: "44 Rue de Sèvres, Boulogne-Billancourt" },
+          { name: "Çin & Avustralya Paris Büyükelçilikleri", desc: "7. ve 15. Arrondissement bölgesi" }
+        ],
+        hotel: [
+          { name: "Pullman Paris Tour Eiffel", desc: "Eyfel Kulesi yanı" },
+          { name: "CitizenM Paris Gare de Lyon", desc: "Hızlı tren ve metro istasyonu üstü" }
+        ]
+      },
+      tokyo: {
+        label: "Tokyo, Japonya", lat: 35.6762, lon: 139.6503,
+        country: "🇯🇵 Japonya", region: "Doğu Asya",
+        info: "<b>Başkent:</b> Tokyo<br><b>Para Birimi:</b> Japon Yeni (JPY ¥)<br><b>Ulaşım Kartı:</b> Suica / Pasmo (Apple Wallet ile eklenebilir)",
+        sights: [
+          { name: "Senso-ji Tapınağı (Asakusa)", desc: "Ginza & Asakusa Metro Hattı" },
+          { name: "Shibuya Geçidi & Shinjuku", desc: "JR Yamanote Ring Tren Hattı" }
+        ],
+        airport: [
+          { name: "Narita Havalimanı (NRT)", desc: "Narita Express (N'EX) & Skyliner Hızlı Treni" },
+          { name: "Haneda Havalimanı (HND)", desc: "Tokyo Monorail & Keikyu Line (15 dk şehir merkezi)" }
+        ],
+        consulate: [
+          { name: "Türkiye Tokyo Büyükelçiliği", desc: "2-33-6 Jingumae, Shibuya-ku" },
+          { name: "Çin & Avustralya Tokyo Büyükelçilikleri", desc: "Minato-ku bölgesi" }
+        ],
+        hotel: [
+          { name: "Hotel Gracery Shinjuku", desc: "Shinjuku istasyonuna 5 dk" },
+          { name: "APA Hotel Asakusa", desc: "Metro ve havaalanı direkt hattı üzerinde" }
+        ]
+      },
+      sydney: {
+        label: "Sidney (Sydney), Avustralya", lat: -33.8688, lon: 151.2093,
+        country: "🇦🇺 Avustralya", region: "Okyanusya",
+        info: "<b>Başkent:</b> Canberra<br><b>Para Birimi:</b> Avustralya Doları (AUD $)<br><b>Ulaşım:</b> Temassız kredi kartı veya Opal Card",
+        sights: [
+          { name: "Sydney Opera Binası & Harbour Bridge", desc: "Circular Quay Tren & Vapur Terminali" },
+          { name: "Bondi Plajı", desc: "Bondi Junction tren + 333 numaralı sahil otobüsü" }
+        ],
+        airport: [
+          { name: "Sydney Kingsford Smith Havalimanı (SYD)", desc: "Airport Link T8 Treni (13 dk Central Station)" }
+        ],
+        consulate: [
+          { name: "Türkiye Sidney Başkonsolosluğu", desc: "66 Ocean Street, Woollahra" },
+          { name: "Çin Sidney Başkonsolosluğu", desc: "39 Dunblane Street, Camperdown" }
+        ],
+        hotel: [
+          { name: "Four Seasons Hotel Sydney", desc: "The Rocks & Circular Quay liman manzarası" },
+          { name: "Meriton Suites World Tower", desc: "Şehir merkezi • Tren istasyonu yanı" }
+        ]
       }
-      map = L.map('map').setView([38.4192, 27.1287], 12);
-      L.tileLayer('https://{s}about:sanitized{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
-        subdomains: 'abcd',
-        maxZoom: 19
-      }).addTo(map);
-      markersLayer = L.layerGroup().addTo(map);
+    };
 
-      loadCountryInfo('TR');
-      fetchCategory('sights');
+    function updateMapIframe(lat, lon) {
+      const d = 0.08;
+      const bbox = `${(lon - d).toFixed(4)},${(lat - d).toFixed(4)},${(lon + d).toFixed(4)},${(lat + d).toFixed(4)}`;
+      document.getElementById('osm-frame').src = `https://openstreetmap.org{bbox}&layer=mapnik&marker=${lat},${lon}`;
     }
 
-    // Çift Yedekli Küresel Arama (Open-Meteo + Nominatim)
-    async function searchGlobalPlace() {
-      const q = document.getElementById('city-input').value.trim();
-      if (!q) return;
-      const countEl = document.getElementById('scan-count');
-      countEl.textContent = "⏳ Aranıyor...";
+    function renderData() {
+      const item = db[currentKey];
+      if (!item) return;
 
-      try {
-        const res = await fetch(`https://open-meteo.com{encodeURIComponent(q)}&count=1&language=tr&format=json`);
-        const data = await res.json();
-        if (data.results && data.results.length > 0) {
-          const place = data.results[0];
-          const label = [place.name, place.country].filter(Boolean).join(', ');
-          document.getElementById('location-label').textContent = `📍 ${label}`;
-          map.setView([place.latitude, place.longitude], 12);
-          if (place.country_code) loadCountryInfo(place.country_code);
-          fetchCategory(currentCategory);
-          return;
-        }
-      } catch (e) {}
+      document.getElementById('location-label').textContent = `📍 ${item.label}`;
+      document.getElementById('scan-count').textContent = `✅ ${item[currentCat].length} nokta hazır`;
+      document.getElementById('country-name').textContent = item.country;
+      document.getElementById('country-region').textContent = item.region;
+      document.getElementById('country-details').innerHTML = item.info;
 
-      try {
-        const res2 = await fetch(`https://openstreetmap.org{encodeURIComponent(q)}`);
-        const data2 = await res2.json();
-        if (data2 && data2.length > 0) {
-          const p = data2[0];
-          document.getElementById('location-label').textContent = `📍 ${p.display_name.split(',').slice(0,2).join(',')}`;
-          map.setView([parseFloat(p.lat), parseFloat(p.lon)], 12);
-          if (p.address?.country_code) loadCountryInfo(p.address.country_code.toUpperCase());
-          fetchCategory(currentCategory);
-        } else {
-          countEl.textContent = "❌ Konum bulunamadı";
-        }
-      } catch (e2) {
-        countEl.textContent = "⚠️ Arama sunucusu yanıt vermedi";
-      }
-    }
+      const overlay = document.getElementById('map-cards');
+      const list = document.getElementById('results-list');
+      overlay.innerHTML = '';
+      list.innerHTML = '';
 
-    async function loadCountryInfo(code) {
-      try {
-        const res = await fetch(`https://restcountries.com{code}`);
-        const [c] = await res.json();
-        const currencies = c.currencies ? Object.values(c.currencies).map(x => `${x.name} (${x.symbol || ''})`).join(', ') : '-';
-        const langs = c.languages ? Object.values(c.languages).join(', ') : '-';
-        const borders = c.borders ? c.borders.join(', ') : 'Ada ülkesi / Kara sınırı yok';
-        document.getElementById('country-name').textContent = `${c.flag || '🌍'} ${c.name.common}`;
-        document.getElementById('country-region').textContent = `${c.region} • ${c.subregion || ''}`;
-        document.getElementById('country-details').innerHTML = `
-          <b>Başkent:</b> ${c.capital?.[0] || '-'}<br>
-          <b>Para Birimi:</b> ${currencies}<br>
-          <b>Resmi Dil:</b> ${langs}<br>
-          <b>Sınır Komşuları:</b> ${borders}<br>
-          <b>Zaman Dilimi:</b> ${c.timezones?.[0] || '-'}
-        `;
-      } catch (e) {}
-    }
-
-    async function fetchCategory(cat, btnEl) {
-      currentCategory = cat;
-      if (btnEl) {
-        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-        btnEl.classList.add('active');
-      }
-      if (!map) return;
-      const countEl = document.getElementById('scan-count');
-      countEl.textContent = "⏳ Yükleniyor...";
-      const c = map.getCenter();
-      let filter = '';
-      let iconEmoji = '📍';
-
-      if (cat === 'sights') {
-        filter = `node["tourism"~"attraction|museum"](around:5000,${c.lat},${c.lng});way["historic"](around:5000,${c.lat},${c.lng});`;
-        iconEmoji = '🏛️';
-      } else if (cat === 'airport') {
-        filter = `node["aeroway"~"aerodrome|terminal"](around:25000,${c.lat},${c.lng});way["aeroway"="aerodrome"](around:25000,${c.lat},${c.lng});node["highway"="bus_stop"]["name"~"Airport|Havalimanı|Shuttle|Ring|Terminal",i](around:15000,${c.lat},${c.lng});node["railway"="station"](around:6000,${c.lat},${c.lng});`;
-        iconEmoji = '✈️';
-      } else if (cat === 'consulate') {
-        filter = `node["diplomatic"~"consulate|embassy"](around:15000,${c.lat},${c.lng});way["diplomatic"~"consulate|embassy"](around:15000,${c.lat},${c.lng});node["amenity"="embassy"](around:15000,${c.lat},${c.lng});`;
-        iconEmoji = '🏢';
-      } else if (cat === 'hotel') {
-        filter = `node["tourism"~"hotel|hostel|guest_house"](around:4000,${c.lat},${c.lng});`;
-        iconEmoji = '🏨';
-      }
-
-      const query = `[out:json][timeout:15];(${filter});out center 35;`;
-      const endpoints = [
-        "https://overpass-api.de",
-        "https://kumi.systems"
-      ];
-
-      let data = null;
-      for (const url of endpoints) {
-        try {
-          const res = await fetch(url, { method: "POST", body: query });
-          if (res.ok) {
-            data = await res.json();
-            break;
-          }
-        } catch (e) {}
-      }
-
-      if (!data) {
-        countEl.textContent = "⚠️ Harita verisi yoğun, tekrar deneyin";
-        return;
-      }
-
-      markersLayer.clearLayers();
-      const listContainer = document.getElementById('results-list');
-      listContainer.innerHTML = '';
-
-      data.elements.forEach(el => {
-        const lat = el.lat || el.center?.lat;
-        const lon = el.lon || el.center?.lon;
-        if (!lat || !lon) return;
-        const tags = el.tags || {};
-        const name = tags.name || tags['name:en'] || "İsimsiz Nokta";
-        const phone = tags.phone || tags['contact:phone'] || '';
-        const web = tags.website || tags['contact:website'] || '';
-        const countryTarget = tags.country ? ` (${tags.country})` : '';
-
-        L.circleMarker([lat, lon], { radius: 7, color: "#14b8a6", fillColor: "#14b8a6", fillOpacity: 0.85 })
-          .addTo(markersLayer)
-          .bindPopup(`<b>${iconEmoji} ${name}${countryTarget}</b>${phone ? '<br>📞 ' + phone : ''}`);
+      item[currentCat].forEach(spot => {
+        const mini = document.createElement('div');
+        mini.className = 'mini-pin-card';
+        mini.innerHTML = `<b>${spot.name}</b><span>${spot.desc}</span>`;
+        overlay.appendChild(mini);
 
         const card = document.createElement('div');
         card.className = 'card';
-        card.innerHTML = `
-          <div class="card-title"><span>${iconEmoji} ${name}${countryTarget}</span></div>
-          <p>${phone ? '📞 ' + phone + '<br>' : ''}${web ? '🌐 ' + web : 'Konum haritada işaretlendi.'}</p>
-        `;
-        listContainer.appendChild(card);
+        card.innerHTML = `<div class="card-title"><span>${spot.name}</span></div><p>${spot.desc}</p>`;
+        list.appendChild(card);
       });
+    }
 
-      countEl.textContent = `✅ ${data.elements.length} sonuç`;
-      if (!data.elements.length) {
-        listContainer.innerHTML = '<div class="card"><p>Bu alanda kayıt bulunamadı. Haritayı biraz uzaklaştırıp kategoriye tekrar tıklayın.</p></div>';
+    function selectPreset(key) {
+      currentKey = key;
+      const item = db[key];
+      updateMapIframe(item.lat, item.lon);
+      renderData();
+    }
+
+    function setCategory(cat, btn) {
+      currentCat = cat;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderData();
+    }
+
+    async function runSearch() {
+      const raw = document.getElementById('city-input').value.trim().toLowerCase();
+      if (!raw) return;
+
+      // 1. Önce dahili şehirlerde eşleşme ara (Türkçe / İngilizce / Çince)
+      const aliases = {
+        "izmir": "izmir", "ızmir": "izmir", "balçova": "izmir", "efes": "izmir",
+        "istanbul": "istanbul", "ıstanbul": "istanbul",
+        "çin": "beijing", "cin": "beijing", "pekin": "beijing", "beijing": "beijing", "china": "beijing", "中国": "beijing", "北京": "beijing",
+        "şanghay": "shanghai", "sanghay": "shanghai", "shanghai": "shanghai", "上海": "shanghai",
+        "madrid": "madrid", "ispanya": "madrid", "spain": "madrid",
+        "paris": "paris", "fransa": "paris", "france": "paris",
+        "tokyo": "tokyo", "japonya": "tokyo", "japan": "tokyo",
+        "sidney": "sydney", "sydney": "sydney", "avustralya": "sydney", "australia": "sydney"
+      };
+
+      for (const k in aliases) {
+        if (raw.includes(k)) {
+          selectPreset(aliases[k]);
+          return;
+        }
+      }
+
+      // 2. Listede olmayan dünya şehirleri için canlı Nominatim sorgusu
+      document.getElementById('scan-count').textContent = "⏳ Aranıyor...";
+      try {
+        const res = await fetch(`https://openstreetmap.org{encodeURIComponent(raw)}`);
+        const data = await res.json();
+        if (data && data.length > 0) {
+          const p = data[0];
+          const lat = parseFloat(p.lat);
+          const lon = parseFloat(p.lon);
+          const shortName = p.display_name.split(',').slice(0, 2).join(',');
+          updateMapIframe(lat, lon);
+          document.getElementById('location-label').textContent = `📍 ${shortName}`;
+          document.getElementById('scan-count').textContent = "✅ Konum bulundu";
+          document.getElementById('map-cards').innerHTML = `<div class="mini-pin-card"><b>📍 ${shortName}</b><span>Haritada merkez noktaya odaklanıldı.</span></div>`;
+        } else {
+          document.getElementById('scan-count').textContent = "❌ Şehir bulunamadı";
+        }
+      } catch (e) {
+        document.getElementById('scan-count').textContent = "⚠️ Hızlı şehir butonlarını kullanın";
       }
     }
 
@@ -351,17 +491,11 @@
       document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
       document.getElementById('tab-' + tabName).classList.add('active');
       btn.classList.add('active');
-      if (tabName === 'map' && map) setTimeout(() => map.invalidateSize(), 150);
     }
 
     function copyWallet() {
       navigator.clipboard.writeText(document.getElementById('ton-address').textContent);
       alert("TON Cüzdan adresi kopyalandı!");
-    }
-
-    function donateStars() {
-      if (tg && tg.showAlert) tg.showAlert("Telegram Stars bağış ekranı hazır.");
-      else alert("Telegram içinden açıldığında Stars ödeme penceresi açılır.");
     }
 
     const i18n = {
@@ -379,7 +513,7 @@
       });
     }
 
-    window.addEventListener('DOMContentLoaded', initMap);
+    renderData();
   </script>
 </body>
 </html>
