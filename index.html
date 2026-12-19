@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Surfcoin_bot • World Travel Map & $1 Lifetime Ads</title>
+  <title>Surfcoin_bot • World Travel Map & Free / $1 VIP Listings</title>
   <script>
     (function() {
       var s = document.createElement("script");
@@ -20,6 +20,7 @@
       --muted: #94a3b8;
       --green: #10b981;
       --amber: #f59e0b;
+      --gold: #fbbf24;
       --red: #ef4444;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -56,14 +57,25 @@
     }
     .map-pin {
       position: absolute; transform: translate(-50%, -100%);
-      font-size: 26px; cursor: pointer; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
+      font-size: 24px; cursor: pointer; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
       z-index: 20;
+    }
+    .map-pin.vip-pin {
+      font-size: 32px; z-index: 40;
+      filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.95));
+      animation: pulseGold 1.8s infinite;
+    }
+    @keyframes pulseGold {
+      0%, 100% { transform: translate(-50%, -100%) scale(1); }
+      50% { transform: translate(-50%, -106%) scale(1.12); }
     }
     .map-popup {
       position: absolute; bottom: 54px; left: 12px; right: 12px; z-index: 600;
-      background: rgba(15, 23, 42, 0.96); border: 1px solid var(--green);
+      background: rgba(15, 23, 42, 0.97); border: 1px solid var(--green);
       border-radius: 12px; padding: 12px; display: none;
     }
+    .map-popup.vip-popup { border: 2px solid var(--gold); box-shadow: 0 0 18px rgba(251, 191, 36, 0.3); }
+
     .zoom-controls {
       position: absolute; top: 12px; left: 12px; z-index: 500;
       display: flex; flex-direction: column; gap: 4px;
@@ -92,16 +104,24 @@
       padding: 6px 14px; border-radius: 20px; font-size: 12px; white-space: nowrap;
     }
 
+    /* Cards & VIP Gold Styling */
     .card {
       background: var(--card); border: 1px solid var(--card-border);
       border-radius: 14px; padding: 14px; margin-bottom: 12px;
     }
     .card.amber-border { border-color: var(--amber); }
-    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .card.vip-card {
+      background: linear-gradient(145deg, #272112 0%, #1e293b 65%);
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.22);
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
     .card-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
-    .card-desc { font-size: 12px; color: var(--muted); line-height: 1.4; margin-bottom: 10px; }
-    .badge { font-size: 11px; padding: 3px 8px; border-radius: 12px; font-weight: 700; background: rgba(16, 185, 129, 0.15); color: var(--green); }
+    .card-desc { font-size: 12px; color: var(--muted); line-height: 1.45; margin-bottom: 10px; }
+    
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 12px; font-weight: 700; background: rgba(16, 185, 129, 0.15); color: var(--green); white-space: nowrap; }
     .badge.amber { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
+    .badge.gold { background: linear-gradient(90deg, #f59e0b, #fbbf24); color: #271502; font-weight: 800; }
 
     .input, select, textarea {
       width: 100%; background: #0f172a; border: 1px solid var(--card-border);
@@ -116,17 +136,28 @@
       align-items: center; justify-content: center; gap: 6px;
     }
     .btn-green { background: var(--green); color: #052e16; }
+    .btn-gold { background: linear-gradient(90deg, #f59e0b, #fbbf24); color: #271502; }
     .btn-amber { background: var(--amber); color: #451a03; }
     .btn-red { background: var(--red); color: #fff; padding: 6px 10px; font-size: 12px; width: auto; }
-    .btn-sm { padding: 6px 10px; font-size: 12px; width: auto; }
+    .btn-sm { padding: 7px 10px; font-size: 12px; width: auto; }
     .btn-outline {
       background: transparent; border: 1px dashed var(--card-border);
       color: var(--text); margin-bottom: 10px; font-weight: 600; font-size: 13px;
     }
 
+    .plan-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;
+    }
+    .plan-option {
+      background: #0f172a; border: 1px solid var(--card-border); border-radius: 10px;
+      padding: 10px; text-align: center; cursor: pointer; font-size: 12px;
+    }
+    .plan-option.selected-free { border: 2px solid var(--green); background: rgba(16, 185, 129, 0.1); }
+    .plan-option.selected-vip { border: 2px solid var(--gold); background: rgba(251, 191, 36, 0.12); }
+
     .wallet-box {
-      background: #0f172a; border: 1px solid var(--green); border-radius: 10px;
-      padding: 10px; font-family: monospace; font-size: 12px; color: #34d399;
+      background: #0f172a; border: 1px solid var(--gold); border-radius: 10px;
+      padding: 10px; font-family: monospace; font-size: 12px; color: #fde68a;
       word-break: break-all; text-align: center; cursor: pointer; margin: 8px 0;
     }
 
@@ -175,8 +206,8 @@
   <!-- 2. LISTINGS VIEW -->
   <div id="listingsView" class="view">
     <div class="card">
-      <div class="card-title">📋 Approved Lifetime Listings</div>
-      <div class="card-desc">Verified businesses & services pinned permanently on the World Map.</div>
+      <div class="card-title">📋 World Directory</div>
+      <div class="card-desc">👑 VIP Gold listings appear first at the top, followed by verified free listings.</div>
     </div>
     <div id="listingsContainer"></div>
   </div>
@@ -190,11 +221,22 @@
     <div id="infoContainer"></div>
   </div>
 
-  <!-- 4. POST AD VIEW -->
+  <!-- 4. POST AD / UPGRADE VIEW -->
   <div id="postAdView" class="view">
     <div class="card">
-      <div class="card-title">📢 Post Lifetime Ad $1 One-Time • Forever</div>
-      <div class="card-desc">Single global price: Pay only 1 USDT once and your business stays pinned on the World Map forever.</div>
+      <div class="card-title">📢 Add Your Business to the World Map</div>
+      <div class="card-desc">Start <b>100% FREE</b> forever, or choose <b>VIP Gold ($1 one-time)</b> to appear at the very top with a glowing gold frame!</div>
+
+      <div class="plan-switch">
+        <div id="planFreeBtn" class="plan-option selected-free" onclick="selectPlan('free')">
+          <div style="font-weight:700; color:var(--green); font-size:13px;">🆓 FREE Listing</div>
+          <div style="color:var(--muted); font-size:11px; margin-top:2px;">$0 • Standard Map Pin</div>
+        </div>
+        <div id="planVipBtn" class="plan-option" onclick="selectPlan('vip')">
+          <div style="font-weight:700; color:var(--gold); font-size:13px;">👑 VIP Gold ($1)</div>
+          <div style="color:var(--muted); font-size:11px; margin-top:2px;">Top Rank • Gold Border</div>
+        </div>
+      </div>
 
       <label style="font-size:12px; color:var(--muted);">Category</label>
       <select id="adCategory" class="input">
@@ -222,14 +264,27 @@
       </label>
       <img id="adPhotoPreview" class="item-img" style="display:none; margin-bottom:10px;" />
 
-      <div style="background:#0f172a; padding:12px; border-radius:10px; border:1px solid var(--card-border); margin-bottom:10px;">
-        <div style="font-size:13px; font-weight:700;">💵 Payment Method: 1 USDT (TRC20 Network)</div>
-        <div style="font-size:11px; color:var(--muted); margin-top:4px;">Global flat fee: 1 USDT one-time payment for lifetime listing. Tap address below to copy:</div>
+      <!-- VIP Payment Section (Shown only when VIP is selected) -->
+      <div id="vipPaymentBox" style="display:none; background:#0f172a; padding:12px; border-radius:10px; border:1px solid var(--gold); margin-bottom:10px;">
+        <div style="font-size:13px; font-weight:700; color:var(--gold);">👑 VIP Gold Placement: 1 USDT (TRC20 One-Time)</div>
+        <div style="font-size:11px; color:var(--muted); margin-top:4px;">Your ad stays pinned at the #1 top spot with a gold frame forever. Tap wallet to copy:</div>
         <div id="displayUsdtAddress" class="wallet-box" onclick="copyWallet()">Set your USDT (TRC20) address in Admin Panel</div>
-        <input type="text" id="adTxHash" class="input" style="margin-bottom:0;" placeholder="Paste TXID / Payment Proof (Optional)" />
+        <input type="text" id="adTxHash" class="input" style="margin-bottom:0;" placeholder="Paste TXID / Payment Proof" />
       </div>
 
-      <button class="btn btn-green" onclick="submitAd()">Submit Lifetime Ad (1 USDT Forever)</button>
+      <button id="submitAdBtn" class="btn btn-green" onclick="submitAd()">🆓 Submit Free Listing</button>
+    </div>
+
+    <!-- Upgrade Existing Free Listing to VIP -->
+    <div class="card vip-card">
+      <div class="card-title" style="color:var(--gold);">👑 Already Listed Free? Upgrade to VIP ($1)</div>
+      <div class="card-desc">Boost your existing listing to the top of search results with a glowing gold border and crown pin!</div>
+      <select id="upgradeAdSelect" class="input">
+        <option value="">-- Select an Approved Free Listing --</option>
+      </select>
+      <div id="displayUsdtAddressUpgrade" class="wallet-box" onclick="copyWallet()">Set your USDT (TRC20) address in Admin Panel</div>
+      <input type="text" id="upgradeTxHash" class="input" placeholder="Paste 1 USDT (TRC20) TXID / Payment Proof" />
+      <button class="btn btn-gold" onclick="requestVipUpgrade()">👑 Request VIP Upgrade ($1 USDT)</button>
     </div>
   </div>
 
@@ -240,19 +295,19 @@
         <div class="card-title">🛡️ Owner Admin (@Tuncay3615)</div>
         <span class="badge">Full Control</span>
       </div>
-      <div class="card-desc">Update USDT wallet, post/delete live Info with photos, and approve $1 Lifetime ads.</div>
+      <div class="card-desc">Manage VIP wallet, post/delete live Info with photos, and review/approve Free or VIP listings (listings are permanently archived).</div>
     </div>
 
     <div class="card amber-border">
-      <div class="card-title">💳 USDT (TRC20) Wallet Settings</div>
-      <div class="card-desc">Change the USDT address shown to advertisers:</div>
+      <div class="card-title">💳 USDT (TRC20) Wallet for $1 VIP Upgrades</div>
+      <div class="card-desc">Change the USDT address shown for VIP upgrades:</div>
       <input type="text" id="adminWalletInput" class="input" placeholder="Set your USDT (TRC20) address in Admin Panel" />
       <button class="btn btn-green" onclick="saveUsdtAddress()">💾 Save USDT Address</button>
     </div>
 
     <div class="card">
-      <div class="card-title">ℹ️ Post Live Info + Photo (Weather / Accident / Quake / Metro)</div>
-      <div class="card-desc">Publish instant photo alerts to the Info tab anytime:</div>
+      <div class="card-title">ℹ️ Post Live Info + Photo (Add & Delete Anytime)</div>
+      <div class="card-desc">Publish instant photo alerts to the Info tab:</div>
       <input type="text" id="infoTitle" class="input" placeholder="Title (e.g. 🌧️ Heavy Rain / 🚨 Traffic / 🚇 Metro)" />
       <textarea id="infoDetails" class="input" placeholder="Details & location..."></textarea>
       <label class="btn btn-outline">
@@ -265,9 +320,10 @@
 
     <div class="card">
       <div class="card-header">
-        <div class="card-title">📋 Submitted $1 Lifetime Ads</div>
+        <div class="card-title">📋 Submitted Listings (Permanent Archive)</div>
         <span id="adminAdsCount" class="badge">0 Total</span>
       </div>
+      <div class="card-desc">Inspect customer coordinates & payment proofs before publishing or granting VIP Gold status.</div>
       <div id="adminAdsList"></div>
     </div>
   </div>
@@ -289,20 +345,57 @@
 
   <script>
     const ADMIN_USERNAME = "Tuncay3615";
-    const DB_URL = "https://" + "firebaseio.com" + "/surfcoin_travel_map.json";
+    const DB_BASE = "https://" + "firebaseio.com" + "/surfcoin_travel_map";
     const TILE_SERVER = "https://" + "tile.openstreetmap.org" + "/";
     const GEO_SERVER = "https://" + "nominatim.openstreetmap.org" + "/search?format=json&q=";
 
+    let selectedPlan = "free";
     let state = {
       usdtAddress: "Set your USDT (TRC20) address in Admin Panel",
-      ads: [],
-      infos: [],
+      adsMap: {},
+      infosMap: {},
       pinnedCoords: null
     };
 
     let mapState = { lat: 30, lng: 20, zoom: 2 };
     let isDragging = false, dragMoved = false, startX = 0, startY = 0, startWorldX = 0, startWorldY = 0;
     let isPinching = false, initialPinchDist = 0, initialPinchZoom = 2;
+
+    function selectPlan(plan) {
+      selectedPlan = plan;
+      const freeBtn = document.getElementById("planFreeBtn");
+      const vipBtn = document.getElementById("planVipBtn");
+      const payBox = document.getElementById("vipPaymentBox");
+      const submitBtn = document.getElementById("submitAdBtn");
+
+      if (plan === "vip") {
+        freeBtn.className = "plan-option";
+        vipBtn.className = "plan-option selected-vip";
+        payBox.style.display = "block";
+        submitBtn.className = "btn btn-gold";
+        submitBtn.innerHTML = "👑 Submit VIP Gold Listing ($1 USDT)";
+      } else {
+        freeBtn.className = "plan-option selected-free";
+        vipBtn.className = "plan-option";
+        payBox.style.display = "none";
+        submitBtn.className = "btn btn-green";
+        submitBtn.innerHTML = "🆓 Submit Free Listing";
+      }
+    }
+
+    function getAdsArray() {
+      // VIP olanlar her zaman en üstte, sonra en yeni eklenenler
+      return Object.values(state.adsMap || {}).filter(Boolean).sort((a, b) => {
+        const vipA = a.isVip ? 1 : 0;
+        const vipB = b.isVip ? 1 : 0;
+        if (vipB !== vipA) return vipB - vipA;
+        return (Number(b.id) || 0) - (Number(a.id) || 0);
+      });
+    }
+
+    function getInfosArray() {
+      return Object.values(state.infosMap || {}).filter(Boolean).sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
+    }
 
     function latLngToWorld(lat, lng, zoom) {
       const scale = 256 * Math.pow(2, zoom);
@@ -360,28 +453,35 @@
         const p = latLngToWorld(parseFloat(state.pinnedCoords.lat), parseFloat(state.pinnedCoords.lng), mapState.zoom);
         const px = p.x - topLeftX;
         const py = p.y - topLeftY;
-        markersHtml += `<div class="map-pin" style="left:${px}px;top:${py}px;" onclick="showPopup('📍 Selected Spot', 'Coordinates: ${state.pinnedCoords.lat}, ${state.pinnedCoords.lng}')">📍</div>`;
+        markersHtml += `<div class="map-pin" style="left:${px}px;top:${py}px;" onclick="showPopup('📍 Selected Spot', 'Coordinates: ${state.pinnedCoords.lat}, ${state.pinnedCoords.lng}', false)">📍</div>`;
       }
 
-      state.ads.filter(a => a.status === "approved").forEach((ad, idx) => {
+      const approvedAds = getAdsArray().filter(a => a.status === "approved");
+      approvedAds.forEach((ad) => {
+        if (!ad.coords) return;
         const p = latLngToWorld(parseFloat(ad.coords.lat), parseFloat(ad.coords.lng), mapState.zoom);
         const px = p.x - topLeftX;
         const py = p.y - topLeftY;
-        markersHtml += `<div class="map-pin" style="left:${px}px;top:${py}px;" onclick="openAdPopup(${idx})">📌</div>`;
+        if (ad.isVip) {
+          markersHtml += `<div class="map-pin vip-pin" style="left:${px}px;top:${py}px;" onclick="openAdPopup('${ad.id}')">👑</div>`;
+        } else {
+          markersHtml += `<div class="map-pin" style="left:${px}px;top:${py}px;" onclick="openAdPopup('${ad.id}')">📌</div>`;
+        }
       });
       markerLayer.innerHTML = markersHtml;
     }
 
-    function openAdPopup(idx) {
-      const approved = state.ads.filter(a => a.status === "approved");
-      const ad = approved[idx];
+    function openAdPopup(id) {
+      const ad = state.adsMap[id];
       if (!ad) return;
-      showPopup(`${ad.category} • ${ad.title}`, `📍 ${ad.locationText}<br>${ad.desc}`);
+      const prefix = ad.isVip ? "👑 VIP • " : "";
+      showPopup(`${prefix}${ad.category} • ${ad.title}`, `📍 ${ad.locationText}<br>${ad.desc}`, !!ad.isVip);
     }
 
-    function showPopup(title, body) {
+    function showPopup(title, body, isVip) {
       const pop = document.getElementById("mapPopup");
-      pop.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><b>${title}</b><span style="cursor:pointer;color:#94a3b8;" onclick="document.getElementById('mapPopup').style.display='none'">✕</span></div><div style="font-size:12px;color:#cbd5e1;">${body}</div>`;
+      pop.className = isVip ? "map-popup vip-popup" : "map-popup";
+      pop.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><b style="color:${isVip ? '#fbbf24' : '#f8fafc'};">${title}</b><span style="cursor:pointer;color:#94a3b8;" onclick="document.getElementById('mapPopup').style.display='none'">✕</span></div><div style="font-size:12px;color:#cbd5e1;">${body}</div>`;
       pop.style.display = "block";
     }
 
@@ -495,7 +595,7 @@
       state.pinnedCoords = { lat: coords.lat.toFixed(5), lng: coords.lng.toFixed(5) };
       document.getElementById("pinStatus").innerHTML = `✅ Pinned Coordinates: <b>${state.pinnedCoords.lat}, ${state.pinnedCoords.lng}</b>`;
       renderMap();
-      showPopup("📍 Spot Pinned!", `Lat: ${state.pinnedCoords.lat}, Lng: ${state.pinnedCoords.lng}<br>Go to <b>Post Ad</b> tab to submit your listing.`);
+      showPopup("📍 Spot Pinned!", `Lat: ${state.pinnedCoords.lat}, Lng: ${state.pinnedCoords.lng}<br>Go to <b>Post Ad</b> tab to submit your free or VIP listing.`, false);
     }
 
     function checkAdmin() {
@@ -571,47 +671,66 @@
       reader.readAsDataURL(file);
     }
 
+    function saveLocalBackup() {
+      try {
+        localStorage.setItem("surfcoin_travel_vip_v3", JSON.stringify({
+          usdtAddress: state.usdtAddress,
+          adsMap: state.adsMap,
+          infosMap: state.infosMap
+        }));
+      } catch (e) {}
+    }
+
     async function loadData() {
       try {
-        const saved = JSON.parse(localStorage.getItem("surfcoin_travel_state") || "null");
-        if (saved) state = Object.assign(state, saved);
+        const saved = JSON.parse(localStorage.getItem("surfcoin_travel_vip_v3") || "null");
+        if (saved) {
+          state.usdtAddress = saved.usdtAddress || state.usdtAddress;
+          state.adsMap = saved.adsMap || {};
+          state.infosMap = saved.infosMap || {};
+        }
       } catch (e) {}
       renderAll();
 
       try {
-        const res = await fetch(DB_URL);
+        const res = await fetch(DB_BASE + ".json");
         const data = await res.json();
         if (data) {
-          state.usdtAddress = data.usdtAddress || state.usdtAddress;
-          state.ads = data.ads ? (Array.isArray(data.ads) ? data.ads.filter(Boolean) : Object.values(data.ads)) : [];
-          state.infos = data.infos ? (Array.isArray(data.infos) ? data.infos.filter(Boolean) : Object.values(data.infos)) : [];
-          localStorage.setItem("surfcoin_travel_state", JSON.stringify(state));
+          if (data.usdtAddress) state.usdtAddress = data.usdtAddress;
+          if (data.ads) {
+            if (Array.isArray(data.ads)) {
+              data.ads.filter(Boolean).forEach(item => { state.adsMap[item.id] = item; });
+            } else {
+              state.adsMap = Object.assign({}, state.adsMap, data.ads);
+            }
+          }
+          if (data.infos) {
+            state.infosMap = {};
+            if (Array.isArray(data.infos)) {
+              data.infos.filter(Boolean).forEach(item => { state.infosMap[item.id] = item; });
+            } else {
+              state.infosMap = Object.assign({}, data.infos);
+            }
+          }
+          saveLocalBackup();
           renderAll();
         }
       } catch (e) {}
     }
 
-    async function saveData() {
-      try { localStorage.setItem("surfcoin_travel_state", JSON.stringify(state)); } catch (e) {}
-      renderAll();
-      try {
-        await fetch(DB_URL, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            usdtAddress: state.usdtAddress,
-            ads: state.ads,
-            infos: state.infos
-          })
-        });
-      } catch (e) {}
-    }
-
-    function saveUsdtAddress() {
+    async function saveUsdtAddress() {
       const val = document.getElementById("adminWalletInput").value.trim();
       if (!val) return alert("Please enter a valid TRC20 address.");
       state.usdtAddress = val;
-      saveData();
+      saveLocalBackup();
+      renderAll();
+      try {
+        await fetch(DB_BASE + "/usdtAddress.json", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(val)
+        });
+      } catch (e) {}
       alert("✅ USDT Address Saved!");
     }
 
@@ -620,7 +739,8 @@
       alert("📋 USDT Address copied: " + state.usdtAddress);
     }
 
-    function publishLiveInfo() {
+    // Canlı Info Ekleme ve Silme
+    async function publishLiveInfo() {
       const title = document.getElementById("infoTitle").value.trim();
       const details = document.getElementById("infoDetails").value.trim();
       const photoEl = document.getElementById("infoPhotoPreview");
@@ -628,19 +748,42 @@
 
       if (!title || !details) return alert("Please fill in title and details.");
 
-      state.infos.unshift({ id: Date.now(), title, details, photo, date: new Date().toLocaleString() });
+      const id = String(Date.now());
+      const newInfo = {
+        id: id,
+        title: title,
+        details: details,
+        photo: photo,
+        date: new Date().toLocaleString()
+      };
+
+      state.infosMap[id] = newInfo;
       document.getElementById("infoTitle").value = "";
       document.getElementById("infoDetails").value = "";
       photoEl.style.display = "none";
-      saveData();
+      saveLocalBackup();
+      renderAll();
+
+      try {
+        await fetch(DB_BASE + "/infos/" + id + ".json", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(newInfo)
+        });
+      } catch (e) {}
       alert("✅ Published to Info tab!");
     }
 
-    function deleteInfo(id) {
-      state.infos = state.infos.filter(i => i.id !== id);
-      saveData();
+    async function deleteInfo(id) {
+      delete state.infosMap[id];
+      saveLocalBackup();
+      renderAll();
+      try {
+        await fetch(DB_BASE + "/infos/" + id + ".json", { method: "DELETE" });
+      } catch (e) {}
     }
 
+    // Ücretsiz veya VIP İlan Gönderimi (Asla Silinmez)
     async function submitAd() {
       const category = document.getElementById("adCategory").value;
       const title = document.getElementById("adTitle").value.trim();
@@ -653,71 +796,145 @@
       if (!title || !locationText) return alert("Please enter Business Name and City/Country.");
 
       let coords = state.pinnedCoords;
+      let coordSource = coords ? "Exact Map Pin" : "Auto-detected City";
       if (!coords) {
         try {
           const res = await fetch(GEO_SERVER + encodeURIComponent(locationText));
           const data = await res.json();
-          if (data && data.length > 0) coords = { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
+          if (data && data.length > 0) {
+            coords = { lat: parseFloat(data[0].lat).toFixed(5), lng: parseFloat(data[0].lon).toFixed(5) };
+          }
         } catch (e) {}
       }
 
-      state.ads.unshift({
-        id: Date.now(), category, title, locationText, desc, txHash, photo,
-        coords: coords || { lat: 20, lng: 0 },
-        status: "pending",
-        date: new Date().toLocaleDateString()
-      });
+      const id = String(Date.now());
+      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      const senderUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.username)
+        ? "@" + tg.initDataUnsafe.user.username
+        : "Guest";
 
+      const newAd = {
+        id: id,
+        category: category,
+        title: title,
+        locationText: locationText,
+        desc: desc,
+        txHash: selectedPlan === "vip" ? txHash : "",
+        vipRequested: selectedPlan === "vip",
+        isVip: false,
+        photo: photo,
+        coords: coords || { lat: "20.00000", lng: "0.00000" },
+        coordSource: coordSource,
+        submittedBy: senderUser,
+        status: "pending",
+        date: new Date().toLocaleString()
+      };
+
+      state.adsMap[id] = newAd;
       document.getElementById("adTitle").value = "";
       document.getElementById("adLocationText").value = "";
       document.getElementById("adDesc").value = "";
       document.getElementById("adTxHash").value = "";
       photoEl.style.display = "none";
-      saveData();
-      alert("✅ Ad submitted! Waiting for Admin approval.");
+      saveLocalBackup();
+      renderAll();
+
+      try {
+        await fetch(DB_BASE + "/ads/" + id + ".json", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(newAd)
+        });
+      } catch (e) {}
+
+      alert("✅ Listing saved! It will appear on the World Map after Admin review.");
       switchView("listingsView");
     }
 
-    function approveAd(id) {
-      const ad = state.ads.find(a => a.id === id);
-      if (ad) ad.status = "approved";
-      saveData();
+    // Mevcut Ücretsiz İlanı VIP'ye Yükseltme Talebi
+    async function requestVipUpgrade() {
+      const adId = document.getElementById("upgradeAdSelect").value;
+      const txHash = document.getElementById("upgradeTxHash").value.trim();
+      if (!adId || !state.adsMap[adId]) return alert("Please select your listing first.");
+      if (!txHash) return alert("Please paste your 1 USDT (TRC20) TXID proof.");
+
+      state.adsMap[adId].vipRequested = true;
+      state.adsMap[adId].txHash = txHash;
+      document.getElementById("upgradeTxHash").value = "";
+      saveLocalBackup();
+      renderAll();
+
+      try {
+        await fetch(DB_BASE + "/ads/" + adId + ".json", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ vipRequested: true, txHash: txHash })
+        });
+      } catch (e) {}
+
+      alert("👑 VIP Upgrade request sent! Admin will activate your gold border after checking payment.");
     }
 
-    function deleteAd(id) {
-      state.ads = state.ads.filter(a => a.id !== id);
-      saveData();
+    // Admin Onay & VIP Yetkilendirme (Asla Silinmez)
+    async function updateAdAdmin(id, updates) {
+      if (!state.adsMap[id]) return;
+      Object.assign(state.adsMap[id], updates);
+      saveLocalBackup();
+      renderAll();
+      try {
+        await fetch(DB_BASE + "/ads/" + id + ".json", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(updates)
+        });
+      } catch (e) {}
     }
 
     function renderAll() {
       document.getElementById("displayUsdtAddress").textContent = state.usdtAddress;
+      document.getElementById("displayUsdtAddressUpgrade").textContent = state.usdtAddress;
       document.getElementById("adminWalletInput").value =
         state.usdtAddress.indexOf("Set your") === 0 ? "" : state.usdtAddress;
 
       renderMap();
 
-      const approvedAds = state.ads.filter(a => a.status === "approved");
+      const allAds = getAdsArray();
+      const approvedAds = allAds.filter(a => a.status === "approved");
+
+      // Yükseltme Dropdown'ını Güncelle (Ücretsiz onaylı ilanlar)
+      const upgradeSelect = document.getElementById("upgradeAdSelect");
+      const currentSelected = upgradeSelect.value;
+      const freeApproved = approvedAds.filter(a => !a.isVip);
+      upgradeSelect.innerHTML = `<option value="">-- Select an Approved Free Listing --</option>` +
+        freeApproved.map(ad => `<option value="${ad.id}">${ad.title} (${ad.locationText})</option>`).join("");
+      if (currentSelected) upgradeSelect.value = currentSelected;
+
+      // Listings Sekmesi (VIP'ler Altın Kenarlı & En Üstte)
       document.getElementById("listingsContainer").innerHTML = approvedAds.length
         ? approvedAds.map(ad => `
-          <div class="card">
+          <div class="card ${ad.isVip ? 'vip-card' : ''}">
             <div class="card-header">
-              <div class="card-title">${ad.title}</div>
-              <span class="badge">${ad.category}</span>
+              <div class="card-title">${ad.isVip ? '👑 ' : ''}${ad.title}</div>
+              ${ad.isVip ? `<span class="badge gold">⭐ VIP FEATURED</span>` : `<span class="badge">${ad.category}</span>`}
             </div>
-            <div style="font-size:12px; color:#38bdf8; margin-bottom:6px;">📍 ${ad.locationText}</div>
-            <div class="card-desc">${ad.desc}</div>
+            <div style="font-size:12px; color:${ad.isVip ? '#fde68a' : '#38bdf8'}; margin-bottom:6px;">
+              ${ad.isVip ? ad.category + ' • ' : ''}📍 ${ad.locationText}
+            </div>
+            <div class="card-desc" style="color:${ad.isVip ? '#f8fafc' : 'var(--muted)'};">${ad.desc}</div>
             ${ad.photo ? `<img src="${ad.photo}" class="item-img" />` : ""}
           </div>
         `).join("")
-        : `<div class="card"><div class="card-desc" style="margin:0;">No approved listings yet. Be the first to pin your spot!</div></div>`;
+        : `<div class="card"><div class="card-desc" style="margin:0;">No approved listings yet. Be the first to add your spot for free!</div></div>`;
 
+      // Canlı Info Sekmesi (Admin Silebilir)
       const isAdmin = document.getElementById("adminNavBtn").style.display !== "none";
-      document.getElementById("infoContainer").innerHTML = state.infos.length
-        ? state.infos.map(info => `
+      const allInfos = getInfosArray();
+      document.getElementById("infoContainer").innerHTML = allInfos.length
+        ? allInfos.map(info => `
           <div class="card">
             <div class="card-header">
               <div class="card-title">${info.title}</div>
-              ${isAdmin ? `<button class="btn btn-red" onclick="deleteInfo(${info.id})">Delete</button>` : ""}
+              ${isAdmin ? `<button class="btn btn-red" onclick="deleteInfo('${info.id}')">Delete</button>` : ""}
             </div>
             <div class="card-desc">${info.details}</div>
             ${info.photo ? `<img src="${info.photo}" class="item-img" />` : ""}
@@ -726,23 +943,40 @@
         `).join("")
         : `<div class="card"><div class="card-desc" style="margin:0;">No live alerts at the moment.</div></div>`;
 
-      document.getElementById("adminAdsCount").textContent = state.ads.length + " Total";
-      document.getElementById("adminAdsList").innerHTML = state.ads.length
-        ? state.ads.map(ad => `
-          <div class="card" style="background:#0f172a;">
+      // Admin İlan Yönetim Listesi (Asla Silinmez)
+      document.getElementById("adminAdsCount").textContent = allAds.length + " Saved";
+      document.getElementById("adminAdsList").innerHTML = allAds.length
+        ? allAds.map(ad => `
+          <div class="card ${ad.isVip ? 'vip-card' : ''}" style="background:#0f172a;">
             <div class="card-header">
-              <div class="card-title">${ad.title}</div>
-              <span class="badge ${ad.status === 'approved' ? '' : 'amber'}">${ad.status.toUpperCase()}</span>
+              <div class="card-title">${ad.isVip ? '👑 ' : ''}${ad.title}</div>
+              <div style="display:flex; gap:4px;">
+                ${ad.isVip ? `<span class="badge gold">VIP GOLD</span>` : (ad.vipRequested ? `<span class="badge amber">VIP REQUESTED</span>` : `<span class="badge">FREE</span>`)}
+                <span class="badge ${ad.status === 'approved' ? '' : 'amber'}">${ad.status.toUpperCase()}</span>
+              </div>
             </div>
-            <div class="card-desc">${ad.category} • ${ad.locationText}<br>${ad.desc}<br><b>TX:</b> ${ad.txHash || "None"}</div>
+            <div class="card-desc">
+              <b>Category:</b> ${ad.category}<br>
+              <b>Location:</b> ${ad.locationText}<br>
+              <b>Coordinates:</b> <span style="color:#38bdf8;">${ad.coords ? ad.coords.lat + ", " + ad.coords.lng : "N/A"}</span> (${ad.coordSource || "Pin"})<br>
+              <b>Details:</b> ${ad.desc || "-"}<br>
+              <b>TXID:</b> <span style="color:#fbbf24;">${ad.txHash || "None"}</span> • <b>User:</b> ${ad.submittedBy || "Guest"}<br>
+              <b>Date:</b> ${ad.date}
+            </div>
             ${ad.photo ? `<img src="${ad.photo}" class="item-img" style="margin-bottom:8px;" />` : ""}
-            <div style="display:flex; gap:8px;">
-              ${ad.status !== "approved" ? `<button class="btn btn-green btn-sm" onclick="approveAd(${ad.id})">✅ Approve</button>` : ""}
-              <button class="btn btn-red" onclick="deleteAd(${ad.id})">🗑️ Delete</button>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${ad.status !== "approved"
+                ? `<button class="btn btn-green btn-sm" onclick="updateAdAdmin('${ad.id}', { status: 'approved' })">✅ Approve Free</button>`
+                : `<button class="btn btn-amber btn-sm" onclick="updateAdAdmin('${ad.id}', { status: 'pending' })">⏸️ Unpublish</button>`
+              }
+              ${!ad.isVip
+                ? `<button class="btn btn-gold btn-sm" onclick="updateAdAdmin('${ad.id}', { status: 'approved', isVip: true, vipRequested: false })">👑 Approve & Make VIP</button>`
+                : `<button class="btn btn-outline btn-sm" style="margin:0;" onclick="updateAdAdmin('${ad.id}', { isVip: false })">Remove VIP</button>`
+              }
             </div>
           </div>
         `).join("")
-        : `<div class="card-desc" style="margin:0;">No submitted ads yet.</div>`;
+        : `<div class="card-desc" style="margin:0;">No submitted listings yet.</div>`;
     }
 
     document.addEventListener("DOMContentLoaded", function() {
