@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Surfcoin_bot • World Travel Map & $1 Lifetime Ads</title>
+  <link rel="stylesheet" href="https://cloudflare.com" />
+  <script src="https://cloudflare.com"></script>
   <script src="https://telegram.org"></script>
-  <link rel="stylesheet" href="https://unpkg.com" />
-  <script src="https://unpkg.com"></script>
   <style>
     :root {
       --bg: #0f172a;
@@ -15,18 +15,15 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --green: #10b981;
-      --green-dark: #059669;
       --amber: #f59e0b;
       --red: #ef4444;
-      --blue: #3b82f6;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); padding-bottom: 76px; overflow-x: hidden; }
     
-    /* Top Search Bar */
     .top-bar {
       position: sticky; top: 0; z-index: 1000;
-      background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(8px);
+      background: rgba(15, 23, 42, 0.95);
       padding: 10px 12px; display: flex; gap: 8px; border-bottom: 1px solid var(--card-border);
     }
     .top-bar input {
@@ -38,34 +35,30 @@
       padding: 0 16px; border-radius: 10px; cursor: pointer; font-size: 14px;
     }
 
-    /* Views */
-    .view { display: none; padding: 12px; animation: fadeIn 0.2s ease; }
+    .view { display: none; padding: 12px; }
     .view.active { display: block; }
     #mapView { padding: 0; position: relative; }
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-    /* Map */
-    #map { width: 100%; height: calc(100vh - 125px); z-index: 1; }
+    #map { width: 100%; height: calc(100vh - 125px); z-index: 1; background: #1e293b; }
     .map-overlay-top {
-      position: absolute; top: 12px; left: 12px; right: 12px; z-index: 500;
+      position: absolute; top: 12px; left: 50px; right: 12px; z-index: 500;
       display: flex; justify-content: space-between; align-items: center; pointer-events: none;
     }
     .pill {
-      background: rgba(15, 23, 42, 0.9); border: 1px solid var(--card-border);
+      background: rgba(15, 23, 42, 0.92); border: 1px solid var(--card-border);
       padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
       pointer-events: auto; display: inline-flex; align-items: center; gap: 6px;
     }
     .admin-btn {
-      background: rgba(245, 158, 11, 0.2); border: 1px solid var(--amber);
+      background: rgba(245, 158, 11, 0.25); border: 1px solid var(--amber);
       color: #fcd34d; cursor: pointer;
     }
     .map-hint {
       position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 500;
-      background: rgba(15, 23, 42, 0.9); border: 1px solid var(--card-border);
+      background: rgba(15, 23, 42, 0.92); border: 1px solid var(--card-border);
       padding: 6px 14px; border-radius: 20px; font-size: 12px; white-space: nowrap;
     }
 
-    /* Cards & Forms */
     .card {
       background: var(--card); border: 1px solid var(--card-border);
       border-radius: 14px; padding: 14px; margin-bottom: 12px;
@@ -76,7 +69,6 @@
     .card-desc { font-size: 12px; color: var(--muted); line-height: 1.4; margin-bottom: 10px; }
     .badge { font-size: 11px; padding: 3px 8px; border-radius: 12px; font-weight: 700; background: rgba(16, 185, 129, 0.15); color: var(--green); }
     .badge.amber { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
-    .badge.red { background: rgba(239, 68, 68, 0.15); color: var(--red); }
 
     .input, select, textarea {
       width: 100%; background: #0f172a; border: 1px solid var(--card-border);
@@ -99,18 +91,15 @@
       color: var(--text); margin-bottom: 10px; font-weight: 600; font-size: 13px;
     }
 
-    /* Wallet Box */
     .wallet-box {
       background: #0f172a; border: 1px solid var(--green); border-radius: 10px;
       padding: 10px; font-family: monospace; font-size: 12px; color: #34d399;
       word-break: break-all; text-align: center; cursor: pointer; margin: 8px 0;
     }
 
-    /* Feed & Listings */
     .item-img { width: 100%; max-height: 190px; object-fit: cover; border-radius: 10px; margin-top: 8px; }
     .meta { font-size: 11px; color: var(--muted); margin-top: 6px; display: flex; justify-content: space-between; }
 
-    /* Bottom Navigation */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000;
       background: #0b1120; border-top: 1px solid var(--card-border);
@@ -127,7 +116,6 @@
 </head>
 <body>
 
-  <!-- Top Search -->
   <div class="top-bar">
     <input type="text" id="searchInput" placeholder="Search any city, village, or country..." />
     <button onclick="searchLocation()">Go</button>
@@ -196,7 +184,7 @@
       <div style="background:#0f172a; padding:12px; border-radius:10px; border:1px solid var(--card-border); margin-bottom:10px;">
         <div style="font-size:13px; font-weight:700;">💵 Payment Method: 1 USDT (TRC20 Network)</div>
         <div style="font-size:11px; color:var(--muted); margin-top:4px;">Global flat fee: 1 USDT one-time payment for lifetime listing. Tap address below to copy:</div>
-        <div id="displayUsdtAddress" class="wallet-box" onclick="copyWallet()">Loading USDT address...</div>
+        <div id="displayUsdtAddress" class="wallet-box" onclick="copyWallet()">Set your USDT (TRC20) address in Admin Panel</div>
         <input type="text" id="adTxHash" class="input" style="margin-bottom:0;" placeholder="Paste TXID / Payment Proof (Optional)" />
       </div>
 
@@ -214,7 +202,6 @@
       <div class="card-desc">Update USDT wallet, post/delete live Info with photos, and approve $1 Lifetime ads.</div>
     </div>
 
-    <!-- USDT Settings -->
     <div class="card amber-border">
       <div class="card-title">💳 USDT (TRC20) Wallet Settings</div>
       <div class="card-desc">Change the USDT address shown to advertisers:</div>
@@ -222,7 +209,6 @@
       <button class="btn btn-green" onclick="saveUsdtAddress()">💾 Save USDT Address</button>
     </div>
 
-    <!-- Post Live Info -->
     <div class="card">
       <div class="card-title">ℹ️ Post Live Info + Photo (Weather / Accident / Quake / Metro)</div>
       <div class="card-desc">Publish instant photo alerts to the Info tab anytime:</div>
@@ -236,7 +222,6 @@
       <button class="btn btn-amber" onclick="publishLiveInfo()">📢 Publish to Info Tab</button>
     </div>
 
-    <!-- Submitted Ads Moderation -->
     <div class="card">
       <div class="card-header">
         <div class="card-title">📋 Submitted $1 Lifetime Ads</div>
@@ -246,7 +231,6 @@
     </div>
   </div>
 
-  <!-- Bottom Navigation -->
   <nav class="bottom-nav">
     <button class="nav-item active" data-target="mapView" onclick="switchView('mapView')">
       <span class="nav-icon">🗺️</span><span>Map</span>
@@ -263,15 +247,14 @@
   </nav>
 
   <script>
-    // ==========================================
-    // CONFIG & FIREBASE SETUP (Optional Cloud Sync)
-    // ==========================================
     const ADMIN_USERNAME = "Tuncay3615";
-    // Tüm kullanıcılarda ortak veri için kendi Firebase Realtime Database URL'nizi yazın (Örn: https://firebaseio.com)
-    const FIREBASE_DB_URL = ""; 
+    const FIREBASE_DB_URL = "";
 
-    const tg = window.Telegram ? window.Telegram.WebApp : null;
-    if (tg) { tg.expand(); tg.ready(); }
+    let tg = null;
+    try {
+      tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      if (tg) { tg.expand(); tg.ready(); }
+    } catch (e) {}
 
     let state = {
       usdtAddress: "Set your USDT (TRC20) address in Admin Panel",
@@ -280,42 +263,54 @@
       pinnedCoords: null
     };
 
-    let map, tempMarker, markersLayer;
+    let map = null, tempMarker = null, markersLayer = null;
 
-    // Check Admin Access
     function checkAdmin() {
-      const urlParams = new URLSearchParams(window.location.search);
-      const tgUser = tg?.initDataUnsafe?.user?.username || "";
-      if (tgUser.toLowerCase() === ADMIN_USERNAME.toLowerCase() || urlParams.get("admin") === ADMIN_USERNAME) {
-        document.getElementById("adminNavBtn").style.display = "inline-flex";
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.username) ? tg.initDataUnsafe.user.username : "";
+        if (tgUser.toLowerCase() === ADMIN_USERNAME.toLowerCase() || (urlParams.get("admin") || "").toLowerCase() === ADMIN_USERNAME.toLowerCase()) {
+          document.getElementById("adminNavBtn").style.display = "inline-flex";
+        }
+      } catch (e) {}
+    }
+
+    function initMap() {
+      try {
+        if (typeof L === "undefined") return;
+        map = L.map("map", { zoomControl: true }).setView([25, 15], 2);
+        
+        const streets = L.tileLayer("https://arcgisonline.com{z}/{y}/{x}", {
+          attribution: "Esri"
+        });
+        const satellite = L.tileLayer("https://arcgisonline.com{z}/{y}/{x}", {
+          attribution: "Esri"
+        });
+        
+        streets.addTo(map);
+        L.control.layers({ "Map": streets, "Satellite": satellite }).addTo(map);
+        
+        markersLayer = L.layerGroup().addTo(map);
+
+        map.on("click", function(e) {
+          state.pinnedCoords = { lat: e.latlng.lat.toFixed(5), lng: e.latlng.lng.toFixed(5) };
+          if (tempMarker) map.removeLayer(tempMarker);
+          tempMarker = L.marker([e.latlng.lat, e.latlng.lng]).addTo(map)
+            .bindPopup("📍 Selected Spot for Ad").openPopup();
+          document.getElementById("pinStatus").innerHTML = "✅ Pinned Coordinates: <b>" + state.pinnedCoords.lat + ", " + state.pinnedCoords.lng + "</b>";
+        });
+      } catch (e) {
+        console.error(e);
       }
     }
 
-    // Initialize Leaflet Map
-    function initMap() {
-      map = L.map("map", { zoomControl: true }).setView([25, 15], 2);
-      L.tileLayer("https://{s}about:sanitized{z}/{x}/{y}{r}.png", {
-        attribution: "&copy; OpenStreetMap"
-      }).addTo(map);
-      markersLayer = L.layerGroup().addTo(map);
-
-      map.on("click", function(e) {
-        state.pinnedCoords = { lat: e.latlng.lat.toFixed(5), lng: e.latlng.lng.toFixed(5) };
-        if (tempMarker) map.removeLayer(tempMarker);
-        tempMarker = L.marker([e.latlng.lat, e.latlng.lng]).addTo(map)
-          .bindPopup("📍 Selected Spot for Ad").openPopup();
-        document.getElementById("pinStatus").innerHTML = `✅ Pinned Coordinates: <b>${state.pinnedCoords.lat}, ${state.pinnedCoords.lng}</b>`;
-      });
-    }
-
-    // Search City / Country via Nominatim
     async function searchLocation() {
       const q = document.getElementById("searchInput").value.trim();
       if (!q) return;
       try {
-        const res = await fetch(`https://openstreetmap.org{encodeURIComponent(q)}`);
+        const res = await fetch("https://openstreetmap.org" + encodeURIComponent(q));
         const data = await res.json();
-        if (data && data.length > 0) {
+        if (data && data.length > 0 && map) {
           switchView("mapView");
           map.setView([parseFloat(data[0].lat), parseFloat(data[0].lon)], 11);
         } else {
@@ -326,17 +321,17 @@
       }
     }
 
-    // Navigation
     function switchView(viewId) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.getElementById(viewId).classList.add("active");
       document.querySelectorAll(".nav-item").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.target === viewId);
       });
-      if (viewId === "mapView" && map) setTimeout(() => map.invalidateSize(), 150);
+      if (viewId === "mapView" && map) {
+        setTimeout(() => map.invalidateSize(), 150);
+      }
     }
 
-    // Image Compression to Base64
     function handleImageUpload(input, previewId) {
       const file = input.files[0];
       if (!file) return;
@@ -360,40 +355,42 @@
       reader.readAsDataURL(file);
     }
 
-    // Data Sync (Firebase if configured, otherwise LocalStorage)
     async function loadData() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("surfcoin_state") || "null");
+        if (saved) state = Object.assign(state, saved);
+      } catch (e) {}
+
       if (FIREBASE_DB_URL) {
         try {
-          const res = await fetch(`${FIREBASE_DB_URL}/surfcoin.json`);
+          const cleanUrl = FIREBASE_DB_URL.replace(/\/$/, "");
+          const res = await fetch(cleanUrl + "/surfcoin.json");
           const data = await res.json();
           if (data) {
             state.usdtAddress = data.usdtAddress || state.usdtAddress;
             state.ads = data.ads ? Object.values(data.ads) : [];
             state.infos = data.infos ? Object.values(data.infos) : [];
           }
-        } catch (e) { console.error(e); }
-      } else {
-        const saved = JSON.parse(localStorage.getItem("surfcoin_state") || "null");
-        if (saved) state = { ...state, ...saved };
+        } catch (e) {}
       }
       renderAll();
     }
 
     async function saveData() {
-      localStorage.setItem("surfcoin_state", JSON.stringify(state));
+      try { localStorage.setItem("surfcoin_state", JSON.stringify(state)); } catch (e) {}
       if (FIREBASE_DB_URL) {
         try {
-          await fetch(`${FIREBASE_DB_URL}/surfcoin.json`, {
+          const cleanUrl = FIREBASE_DB_URL.replace(/\/$/, "");
+          await fetch(cleanUrl + "/surfcoin.json", {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(state)
           });
-        } catch (e) { console.error(e); }
+        } catch (e) {}
       }
       renderAll();
     }
 
-    // Admin Actions
     function saveUsdtAddress() {
       const val = document.getElementById("adminWalletInput").value.trim();
       if (!val) return alert("Please enter a valid TRC20 address.");
@@ -403,29 +400,22 @@
     }
 
     function copyWallet() {
-      navigator.clipboard.writeText(state.usdtAddress);
+      if (navigator.clipboard) navigator.clipboard.writeText(state.usdtAddress);
       alert("📋 USDT Address copied: " + state.usdtAddress);
     }
 
     function publishLiveInfo() {
       const title = document.getElementById("infoTitle").value.trim();
       const details = document.getElementById("infoDetails").value.trim();
-      const photo = document.getElementById("infoPhotoPreview").style.display === "block"
-        ? document.getElementById("infoPhotoPreview").src : "";
+      const photoEl = document.getElementById("infoPhotoPreview");
+      const photo = photoEl.style.display === "block" ? photoEl.src : "";
 
       if (!title || !details) return alert("Please fill in title and details.");
 
-      state.infos.unshift({
-        id: Date.now(),
-        title,
-        details,
-        photo,
-        date: new Date().toLocaleString()
-      });
-
+      state.infos.unshift({ id: Date.now(), title, details, photo, date: new Date().toLocaleString() });
       document.getElementById("infoTitle").value = "";
       document.getElementById("infoDetails").value = "";
-      document.getElementById("infoPhotoPreview").style.display = "none";
+      photoEl.style.display = "none";
       saveData();
       alert("✅ Published to Info tab!");
     }
@@ -435,30 +425,28 @@
       saveData();
     }
 
-    // User Ad Submission
     async function submitAd() {
       const category = document.getElementById("adCategory").value;
       const title = document.getElementById("adTitle").value.trim();
       const locationText = document.getElementById("adLocationText").value.trim();
       const desc = document.getElementById("adDesc").value.trim();
       const txHash = document.getElementById("adTxHash").value.trim();
-      const photo = document.getElementById("adPhotoPreview").style.display === "block"
-        ? document.getElementById("adPhotoPreview").src : "";
+      const photoEl = document.getElementById("adPhotoPreview");
+      const photo = photoEl.style.display === "block" ? photoEl.src : "";
 
       if (!title || !locationText) return alert("Please enter Business Name and City/Country.");
 
       let coords = state.pinnedCoords;
       if (!coords) {
         try {
-          const res = await fetch(`https://openstreetmap.org{encodeURIComponent(locationText)}`);
+          const res = await fetch("https://openstreetmap.org" + encodeURIComponent(locationText));
           const data = await res.json();
           if (data && data.length > 0) coords = { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
         } catch (e) {}
       }
 
       state.ads.unshift({
-        id: Date.now(),
-        category, title, locationText, desc, txHash, photo,
+        id: Date.now(), category, title, locationText, desc, txHash, photo,
         coords: coords || { lat: 20, lng: 0 },
         status: "pending",
         date: new Date().toLocaleDateString()
@@ -468,7 +456,7 @@
       document.getElementById("adLocationText").value = "";
       document.getElementById("adDesc").value = "";
       document.getElementById("adTxHash").value = "";
-      document.getElementById("adPhotoPreview").style.display = "none";
+      photoEl.style.display = "none";
       saveData();
       alert("✅ Ad submitted! Waiting for Admin approval.");
       switchView("listingsView");
@@ -485,22 +473,19 @@
       saveData();
     }
 
-    // Render UI
     function renderAll() {
       document.getElementById("displayUsdtAddress").textContent = state.usdtAddress;
       document.getElementById("adminWalletInput").value =
-        state.usdtAddress.startsWith("Set your") ? "" : state.usdtAddress;
+        state.usdtAddress.indexOf("Set your") === 0 ? "" : state.usdtAddress;
 
-      // Render Map Pins
-      if (markersLayer) {
+      if (markersLayer && typeof L !== "undefined") {
         markersLayer.clearLayers();
         state.ads.filter(a => a.status === "approved").forEach(ad => {
           L.marker([ad.coords.lat, ad.coords.lng]).addTo(markersLayer)
-            .bindPopup(`<b>${ad.category} - ${ad.title}</b><br><small>${ad.locationText}</small><br>${ad.desc}`);
+            .bindPopup("<b>" + ad.category + " - " + ad.title + "</b><br><small>" + ad.locationText + "</small><br>" + ad.desc);
         });
       }
 
-      // Render Listings
       const approvedAds = state.ads.filter(a => a.status === "approved");
       document.getElementById("listingsContainer").innerHTML = approvedAds.length
         ? approvedAds.map(ad => `
@@ -516,7 +501,6 @@
         `).join("")
         : `<div class="card"><div class="card-desc" style="margin:0;">No approved listings yet. Be the first to pin your spot!</div></div>`;
 
-      // Render Info Tab
       const isAdmin = document.getElementById("adminNavBtn").style.display !== "none";
       document.getElementById("infoContainer").innerHTML = state.infos.length
         ? state.infos.map(info => `
@@ -532,8 +516,7 @@
         `).join("")
         : `<div class="card"><div class="card-desc" style="margin:0;">No live alerts at the moment.</div></div>`;
 
-      // Render Admin Ads Queue
-      document.getElementById("adminAdsCount").textContent = `${state.ads.length} Total`;
+      document.getElementById("adminAdsCount").textContent = state.ads.length + " Total";
       document.getElementById("adminAdsList").innerHTML = state.ads.length
         ? state.ads.map(ad => `
           <div class="card" style="background:#0f172a;">
@@ -552,11 +535,11 @@
         : `<div class="card-desc" style="margin:0;">No submitted ads yet.</div>`;
     }
 
-    window.onload = () => {
+    document.addEventListener("DOMContentLoaded", function() {
       checkAdmin();
-      initMap();
       loadData();
-    };
+      initMap();
+    });
   </script>
 </body>
 </html>
