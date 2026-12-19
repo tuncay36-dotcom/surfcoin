@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>World Travel Map & Lifetime Ads</title>
+  <title>World Travel Map & $1 Lifetime Ads</title>
   <script src="https://telegram.org"></script>
   <style>
     :root{--bg:#0b1120;--card:#1e293b;--border:#334155;--text:#f8fafc;--muted:#94a3b8;--accent:#14b8a6;--gold:#f59e0b;--red:#ef4444}
@@ -58,8 +58,9 @@
     .wrap{padding:14px;display:flex;flex-direction:column;gap:12px}
     .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
     .card.gold{border-color:var(--gold);background:linear-gradient(145deg,#1e293b,#261f10)}
+    .card.info-item{border-left:4px solid var(--accent)}
     .card h3{font-size:15px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
-    .ad-photo{width:100%;max-height:170px;object-fit:cover;border-radius:8px;margin-bottom:10px;border:1px solid var(--border)}
+    .ad-photo{width:100%;max-height:190px;object-fit:cover;border-radius:8px;margin-bottom:10px;border:1px solid var(--border)}
     .tag{font-size:11px;padding:2px 8px;border-radius:10px;background:rgba(245,158,11,0.2);color:var(--gold)}
     .tag.green{background:rgba(20,184,166,0.2);color:var(--accent)}
     .card p{font-size:13px;color:var(--muted);line-height:1.45}
@@ -72,9 +73,9 @@
     .btn-red{background:var(--red);color:#fff}
     .btn-row{display:flex;gap:8px;margin-top:10px}
     .btn-row .btn{margin-top:0;padding:9px;font-size:12px}
-    .wallet{background:#0f172a;padding:10px;border-radius:8px;font-family:monospace;font-size:11px;word-break:break-all;margin-top:8px;border:1px solid var(--border);color:var(--accent);cursor:pointer}
-    nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:#0b1120;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(3,1fr);z-index:1000}
-    .nav-btn{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;cursor:pointer}
+    .wallet{background:#0f172a;padding:11px;border-radius:8px;font-family:monospace;font-size:12px;word-break:break-all;margin-top:8px;border:1px solid var(--accent);color:var(--accent);cursor:pointer;font-weight:600}
+    nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:#0b1120;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);z-index:1000}
+    .nav-btn{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;cursor:pointer}
     .nav-btn.active{color:var(--accent);font-weight:700}.nav-icon{font-size:18px}
   </style>
 </head>
@@ -106,11 +107,15 @@
       <div class="wrap" id="all-ads-list"></div>
     </div>
 
+    <div id="tab-info" class="tab">
+      <div class="wrap" id="info-feed-box"></div>
+    </div>
+
     <div id="tab-post" class="tab">
       <div class="wrap">
         <div class="card gold">
-          <h3><span>📢 Post Lifetime Ad</span><span class="tag">$10 One-Time • Forever</span></h3>
-          <p>Single global price: Pay once ($10) and your business stays pinned on the World Map forever.</p>
+          <h3><span>📢 Post Lifetime Ad</span><span class="tag">$1 One-Time • Forever</span></h3>
+          <p>Single global price: Pay only 1 USDT once and your business stays pinned on the World Map forever.</p>
 
           <select id="f-cat" class="inp">
             <option value="🏨 Hotel">Category: 🏨 Hotel</option>
@@ -133,25 +138,17 @@
           <small id="coords-status" style="color:#14b8a6;font-size:11px;display:block;margin-top:4px;">Or location will be auto-detected from City & Country.</small>
 
           <label class="file-label" for="f-img" id="img-label">📷 Upload Photo (Optional)</label>
-          <input type="file" id="f-img" accept="image/*" style="display:none" onchange="handleImageUpload(this)" />
+          <input type="file" id="f-img" accept="image/*" style="display:none" onchange="compressImageFile(this, 'ad')" />
           <img id="img-preview" class="ad-photo" style="display:none;margin-top:8px;" />
 
-          <div class="card" style="margin-top:10px;padding:10px;background:#0f172a;">
-            <b style="color:#f59e0b;font-size:13px;">💎 Global Flat Price: $10 One-Time (Lifetime / Forever)</b>
-            <p style="font-size:12px;margin-top:3px;">No monthly or yearly fees. Pay once, stay listed forever.</p>
+          <div class="card" style="margin-top:10px;padding:11px;background:#0f172a;border-color:#14b8a6;">
+            <b style="color:#f59e0b;font-size:13px;">💵 Payment Method: 1 USDT (TRC20 Network)</b>
+            <p style="font-size:12px;margin-top:3px;">Global flat fee: 1 USDT one-time payment for lifetime listing. Tap address below to copy:</p>
+            <div class="wallet" id="pay-wallet-box" onclick="copyPayAddress()">Loading USDT address...</div>
           </div>
 
-          <select id="f-method" class="inp" onchange="updatePayInfo()">
-            <option value="TON">Pay 10 USDT / TON via TON Wallet</option>
-            <option value="USDT">Pay 10 USDT (TRC20 Network)</option>
-            <option value="STARS">Pay 500 Telegram Stars (@Tuncay3615)</option>
-          </select>
-
-          <div class="wallet" id="pay-wallet-box" onclick="copyPayAddress()"></div>
-          <small style="color:#94a3b8;font-size:11px;display:block;margin-top:4px;">Tap address above to copy, complete $10 payment, then paste TXID below:</small>
-
-          <input type="text" id="f-txid" class="inp" placeholder="Payment TXID / Hash or Telegram @username" />
-          <button class="btn btn-gold" id="submit-btn" onclick="submitAdForApproval()">Submit Lifetime Ad ($10 Forever)</button>
+          <input type="text" id="f-txid" class="inp" placeholder="Paste USDT Transaction Hash (TXID)" />
+          <button class="btn btn-gold" id="submit-btn" onclick="submitAdForApproval()">Submit Lifetime Ad (1 USDT Forever)</button>
         </div>
       </div>
     </div>
@@ -164,6 +161,7 @@
   <nav>
     <button class="nav-btn active" id="nav-map-btn" onclick="openTab('map',this)"><span class="nav-icon">🗺️</span><span>Map</span></button>
     <button class="nav-btn" onclick="openTab('list',this)"><span class="nav-icon">📋</span><span>Listings</span></button>
+    <button class="nav-btn" onclick="openTab('info',this)"><span class="nav-icon">ℹ️</span><span>Info</span></button>
     <button class="nav-btn" id="nav-post-btn" onclick="openTab('post',this)"><span class="nav-icon">📢</span><span>Post Ad</span></button>
   </nav>
 
@@ -210,19 +208,19 @@
       }
     }
 
-    const WALLETS = {
-      TON: "UQBfR_KjgkFwKSoKjBsVhJegxiACFW84YP8838Sj7bjTv9WF",
-      USDT: "TYourTRC20WalletAddressHereReplaceThis0000000",
-      STARS: "Send 500 Telegram Stars ($10 Lifetime) to @Tuncay3615"
-    };
-
-    const DB_ROOT = atob("aHR0cHM6Ly9nYW1lbGV2ZWwtNWNlMTgtZGVmYXVsdC1ydGRiLmZpcmViYXNlaW8uY29tL3RyYXZlbF9hZHM=");
+    const FB_BASE = atob("aHR0cHM6Ly9nYW1lbGV2ZWwtNWNlMTgtZGVmYXVsdC1ydGRiLmZpcmViYXNlaW8uY29t");
+    const DB_ADS = FB_BASE + "/travel_ads";
+    const DB_INFO = FB_BASE + "/travel_info";
+    const DB_CONFIG = FB_BASE + "/travel_config.json";
     const TILE_BASE = atob("aHR0cHM6Ly9zZXJ2ZXIuYXJjZ2lzb25saW5lLmNvbS9BcmNHSVMvcmVzdC9zZXJ2aWNlcy9Xb3JsZF9TdHJlZXRfTWFwL01hcFNlcnZlci90aWxlLw==");
     const GEO_BASE = atob("aHR0cHM6Ly9nZW9jb2RpbmctYXBpLm9wZW4tbWV0ZW8uY29tL3YxL3NlYXJjaD9uYW1lPQ==");
 
-    let curLat = 28.0, curLon = 25.0, curZoom = 3, uploadedImgBase64 = "";
+    let usdtWallet = "Set your USDT (TRC20) address in Admin Panel";
+    let curLat = 28.0, curLon = 25.0, curZoom = 3;
+    let uploadedAdImg = "", uploadedInfoImg = "";
     let pickingPinMode = false, customLat = null, customLon = null;
     let allRecords = {};
+    let infoRecords = {};
 
     function startMapPinPick() {
       pickingPinMode = true;
@@ -358,41 +356,42 @@
       }, { passive: false });
     })();
 
-    function handleImageUpload(input) {
+    function compressImageFile(input, targetType) {
       const file = input.files[0];
       if (!file) return;
-      document.getElementById('img-label').textContent = "⏳ Compressing photo...";
+      const lblId = targetType === 'ad' ? 'img-label' : 'info-img-label';
+      const prevId = targetType === 'ad' ? 'img-preview' : 'info-img-preview';
+      document.getElementById(lblId).textContent = "⏳ Compressing photo...";
+
       const reader = new FileReader();
       reader.onload = function(e) {
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement('canvas');
-          const maxW = 500;
+          const maxW = 550;
           const scale = Math.min(1, maxW / img.width);
           canvas.width = img.width * scale;
           canvas.height = img.height * scale;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          uploadedImgBase64 = canvas.toDataURL('image/jpeg', 0.65);
-          const prev = document.getElementById('img-preview');
-          prev.src = uploadedImgBase64;
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
+
+          if (targetType === 'ad') uploadedAdImg = dataUrl;
+          else uploadedInfoImg = dataUrl;
+
+          const prev = document.getElementById(prevId);
+          prev.src = dataUrl;
           prev.style.display = 'block';
-          document.getElementById('img-label').textContent = "✅ Photo Ready (" + file.name + ")";
+          document.getElementById(lblId).textContent = "✅ Photo Ready (" + file.name + ")";
         };
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
     }
 
-    function updatePayInfo() {
-      const m = document.getElementById('f-method').value;
-      document.getElementById('pay-wallet-box').textContent = WALLETS[m];
-    }
-
     function copyPayAddress() {
-      const txt = document.getElementById('pay-wallet-box').textContent;
-      navigator.clipboard.writeText(txt);
-      alert("Copied: " + txt);
+      navigator.clipboard.writeText(usdtWallet);
+      alert("USDT (TRC20) Address Copied:\n" + usdtWallet);
     }
 
     function latLonToWorldPx(la, lo, z) {
@@ -527,15 +526,26 @@
       }
     }
 
-    async function fetchFirebase() {
+    async function fetchAllData() {
       try {
-        const res = await fetch(DB_ROOT + ".json");
-        const data = await res.json();
-        allRecords = data || {};
+        const [adsRes, infoRes, cfgRes] = await Promise.all([
+          fetch(DB_ADS + ".json"),
+          fetch(DB_INFO + ".json"),
+          fetch(DB_CONFIG)
+        ]);
+        allRecords = (await adsRes.json()) || {};
+        infoRecords = (await infoRes.json()) || {};
+        const cfg = await cfgRes.json();
+        if (cfg && cfg.usdt_wallet) {
+          usdtWallet = cfg.usdt_wallet;
+        }
       } catch (e) {}
+
+      document.getElementById('pay-wallet-box').textContent = usdtWallet;
       renderPublicAds();
       renderMapPins();
-      if (isAdmin) renderAdminList();
+      renderInfoFeed();
+      if (isAdmin) renderAdminPanel();
     }
 
     async function submitAdForApproval() {
@@ -545,11 +555,10 @@
       const title = document.getElementById('f-title').value.trim();
       const desc = document.getElementById('f-desc').value.trim();
       const contact = document.getElementById('f-contact').value.trim();
-      const method = document.getElementById('f-method').value;
       const txid = document.getElementById('f-txid').value.trim();
 
       if (!country || !city || !title || !desc || !txid) {
-        alert("Please fill in Country, City, Business Name, Description, and Payment TXID.");
+        alert("Please fill in Country, City, Business Name, Description, and USDT TXID.");
         return;
       }
 
@@ -567,17 +576,18 @@
 
       const payload = {
         category, country, city, title, desc, contact,
-        plan: "Lifetime ($10 One-Time / Forever)",
-        method, txid,
+        plan: "Lifetime ($1 USDT One-Time / Forever)",
+        method: "USDT (TRC20)",
+        txid,
         lat: adLat,
         lon: adLon,
-        image: uploadedImgBase64 || "",
+        image: uploadedAdImg || "",
         status: isAdmin ? "approved" : "pending",
         ts: Date.now()
       };
 
       try {
-        const res = await fetch(DB_ROOT + ".json", {
+        const res = await fetch(DB_ADS + ".json", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
@@ -586,22 +596,22 @@
         const saved = await res.json();
         allRecords[saved.name] = payload;
 
-        alert(isAdmin ? "✅ Lifetime Ad pinned on Map & published forever!" : "✅ Lifetime Ad submitted! Goes live on Map & Listings after $10 verification.");
+        alert(isAdmin ? "✅ $1 Lifetime Ad pinned on Map & published forever!" : "✅ Ad submitted! Goes live on Map & Listings after 1 USDT verification.");
         document.getElementById('f-title').value = '';
         document.getElementById('f-desc').value = '';
         document.getElementById('f-txid').value = '';
         customLat = null; customLon = null;
-        uploadedImgBase64 = '';
+        uploadedAdImg = '';
         document.getElementById('img-preview').style.display = 'none';
         document.getElementById('img-label').textContent = "📷 Upload Photo (Optional)";
         document.getElementById('pick-pin-btn').textContent = "📍 Drag & Tap Map to Pin Exact Spot (Recommended)";
         renderPublicAds();
         renderMapPins();
-        if (isAdmin) renderAdminList();
+        if (isAdmin) renderAdminPanel();
       } catch (e) {
         alert("⚠️ Database connection error.");
       } finally {
-        btn.textContent = "Submit Lifetime Ad ($10 Forever)";
+        btn.textContent = "Submit Lifetime Ad (1 USDT Forever)";
         btn.disabled = false;
       }
     }
@@ -616,10 +626,10 @@
     function renderPublicAds() {
       const approved = getApprovedAds();
       const list = document.getElementById('all-ads-list');
-      list.innerHTML = `<div class="card"><h3><span>🌍 Global Lifetime Listings</span><span class="tag green">${approved.length} Active Forever</span></h3><p>Hotels, Motels, Guesthouses, Guides & Tours worldwide.</p></div>`;
+      list.innerHTML = `<div class="card"><h3><span>🌍 Global Lifetime Listings</span><span class="tag green">${approved.length} Active Forever</span></h3><p>Hotels, Motels, Guesthouses, Guides & Tours ($1 Lifetime).</p></div>`;
 
       if (!approved.length) {
-        list.innerHTML += `<div class="card"><p>No active listings yet. Be the first to pin your business on the World Map!</p></div>`;
+        list.innerHTML += `<div class="card"><p>No active listings yet. Be the first to pin your business on the World Map for $1!</p></div>`;
         return;
       }
 
@@ -639,27 +649,83 @@
       });
     }
 
+    function renderInfoFeed() {
+      const box = document.getElementById('info-feed-box');
+      const items = Object.entries(infoRecords)
+        .filter(([id, val]) => val && val.text)
+        .reverse();
+
+      box.innerHTML = `<div class="card"><h3><span>ℹ️ Live Travel & Alert Info</span><span class="tag green">${items.length} Updates</span></h3><p>Real-time weather, rain, earthquake, traffic & metro line updates.</p></div>`;
+
+      if (!items.length) {
+        box.innerHTML += `<div class="card"><p>No live info updates posted at the moment.</p></div>`;
+        return;
+      }
+
+      items.forEach(([id, item]) => {
+        const timeStr = item.ts ? new Date(item.ts).toLocaleString([], { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' }) : '';
+        const imgTag = item.image ? `<img src="${item.image}" class="ad-photo" />` : '';
+        const delBtn = isAdmin ? `<button class="btn btn-red" style="padding:7px;font-size:12px;margin-top:8px;" onclick="deleteInfo('${id}')">🗑️ Delete Update</button>` : '';
+        box.innerHTML += `
+          <div class="card info-item">
+            ${imgTag}
+            <h3><span>${item.title || '📢 Live Update'}</span><span class="tag">${timeStr}</span></h3>
+            <p style="color:#f8fafc;">${item.text}</p>
+            ${delBtn}
+          </div>`;
+      });
+    }
+
     function openSecretAdmin() {
       if (!isAdmin) return;
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       document.getElementById('tab-admin').classList.add('active');
-      fetchFirebase();
+      fetchAllData();
     }
 
-    function renderAdminList() {
+    function renderAdminPanel() {
       if (!isAdmin) return;
       const box = document.getElementById('admin-panel-box');
-      const entries = Object.entries(allRecords)
-        .filter(([id, ad]) => ad && ad.title)
-        .reverse();
+      const entries = Object.entries(allRecords).filter(([id, ad]) => ad && ad.title).reverse();
+      const infoEntries = Object.entries(infoRecords).filter(([id, val]) => val && val.text).reverse();
 
-      box.innerHTML = `<div class="card"><h3><span>🛡️ Admin (@Tuncay3615)</span><span class="tag green">${entries.length} Total</span></h3><p>Approve $10 Lifetime ads to publish them permanently on the map.</p></div>`;
+      box.innerHTML = `
+        <div class="card">
+          <h3><span>🛡️ Owner Admin (@Tuncay3615)</span><span class="tag green">Full Control</span></h3>
+          <p>Update USDT wallet, post/delete live Info with photos, and approve $1 Lifetime ads.</p>
+        </div>
 
-      if (!entries.length) {
-        box.innerHTML += `<div class="card"><p>No submitted ads yet.</p></div>`;
-        return;
-      }
+        <div class="card gold">
+          <h3><span>💳 USDT (TRC20) Wallet Settings</span></h3>
+          <p>Change the USDT address shown to advertisers:</p>
+          <input type="text" id="adm-usdt-inp" class="inp" value="${usdtWallet}" placeholder="Enter TRC20 USDT Wallet Address" />
+          <button class="btn btn-accent" onclick="saveUsdtWallet()">💾 Save USDT Address</button>
+        </div>
+
+        <div class="card">
+          <h3><span>ℹ️ Post Live Info + Photo (Weather / Accident / Quake / Metro)</span></h3>
+          <p>Publish instant photo alerts to the Info tab anytime:</p>
+          <input type="text" id="adm-info-title" class="inp" placeholder="Title (e.g. 🌧️ Heavy Rain / 🚨 Traffic / 🚇 Metro)" />
+          <input type="text" id="adm-info-text" class="inp" placeholder="Details & location..." />
+          <label class="file-label" for="adm-info-img" id="info-img-label">📷 Attach Photo / Camera (Optional)</label>
+          <input type="file" id="adm-info-img" accept="image/*" style="display:none" onchange="compressImageFile(this, 'info')" />
+          <img id="info-img-preview" class="ad-photo" style="display:none;margin-top:8px;" />
+          <button class="btn btn-gold" id="post-info-btn" onclick="postNewInfo()">📢 Publish to Info Tab</button>
+          <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;">
+            ${infoEntries.map(([id, inf]) => `
+              <div style="background:#0f172a;padding:9px;border-radius:8px;border:1px solid #334155;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <div style="font-size:12px;"><b style="color:#14b8a6;">${inf.title} ${inf.image ? '📷' : ''}</b><br><span style="color:#cbd5e1;">${inf.text}</span></div>
+                <button onclick="deleteInfo('${id}')" style="background:#ef4444;color:#fff;border:none;padding:6px 10px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">Delete</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="card">
+          <h3><span>📋 Submitted $1 Lifetime Ads</span><span class="tag green">${entries.length} Total</span></h3>
+        </div>
+      `;
 
       entries.forEach(([id, ad]) => {
         const isApproved = ad.status === "approved";
@@ -672,7 +738,7 @@
                <b>Location:</b> ${ad.city}, ${ad.country} (${ad.lat}, ${ad.lon})<br>
                <b>Offer:</b> ${ad.desc}<br>
                <b>Contact:</b> ${ad.contact || '-'}<br>
-               <b>Payment ($10):</b> ${ad.method || '-'} • <span style="color:#14b8a6;">${ad.txid || '-'}</span></p>
+               <b>USDT TXID:</b> <span style="color:#14b8a6;">${ad.txid || '-'}</span></p>
             <div class="btn-row">
               ${!isApproved ? `<button class="btn btn-accent" onclick="approveAd('${id}')">✅ Approve Forever</button>` : ''}
               <button class="btn btn-red" onclick="deleteAd('${id}')">🗑️ Delete</button>
@@ -681,9 +747,55 @@
       });
     }
 
+    async function saveUsdtWallet() {
+      if (!isAdmin) return;
+      const val = document.getElementById('adm-usdt-inp').value.trim();
+      if (!val) return;
+      await fetch(DB_CONFIG, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ usdt_wallet: val })
+      });
+      usdtWallet = val;
+      document.getElementById('pay-wallet-box').textContent = usdtWallet;
+      alert("✅ USDT Wallet address updated live!");
+    }
+
+    async function postNewInfo() {
+      if (!isAdmin) return;
+      const title = document.getElementById('adm-info-title').value.trim() || "📢 Live Update";
+      const text = document.getElementById('adm-info-text').value.trim();
+      if (!text && !uploadedInfoImg) { alert("Please enter text or attach a photo."); return; }
+
+      const btn = document.getElementById('post-info-btn');
+      btn.textContent = "⏳ Publishing...";
+      btn.disabled = true;
+
+      const item = { title, text, image: uploadedInfoImg || "", ts: Date.now() };
+      const res = await fetch(DB_INFO + ".json", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(item)
+      });
+      const saved = await res.json();
+      infoRecords[saved.name] = item;
+      uploadedInfoImg = "";
+      renderInfoFeed();
+      renderAdminPanel();
+      alert("✅ Live Info published!");
+    }
+
+    async function deleteInfo(id) {
+      if (!isAdmin) return;
+      await fetch(`${DB_INFO}/${id}.json`, { method: "DELETE" });
+      delete infoRecords[id];
+      renderInfoFeed();
+      renderAdminPanel();
+    }
+
     async function approveAd(id) {
       if (!isAdmin) return;
-      await fetch(`${DB_ROOT}/${id}.json`, {
+      await fetch(`${DB_ADS}/${id}.json`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: "approved" })
@@ -691,17 +803,17 @@
       if (allRecords[id]) allRecords[id].status = "approved";
       renderPublicAds();
       renderMapPins();
-      renderAdminList();
+      renderAdminPanel();
     }
 
     async function deleteAd(id) {
       if (!isAdmin) return;
       if (!confirm("Delete this ad permanently?")) return;
-      await fetch(`${DB_ROOT}/${id}.json`, { method: "DELETE" });
+      await fetch(`${DB_ADS}/${id}.json`, { method: "DELETE" });
       delete allRecords[id];
       renderPublicAds();
       renderMapPins();
-      renderAdminList();
+      renderAdminPanel();
     }
 
     function openTab(id, btn) {
@@ -712,10 +824,10 @@
       if (id === 'map') setTimeout(renderMapPins, 50);
     }
 
-    updatePayInfo();
     renderTiles(curLat, curLon, curZoom);
     renderPublicAds();
-    fetchFirebase();
+    renderInfoFeed();
+    fetchAllData();
   </script>
 </body>
 </html>
