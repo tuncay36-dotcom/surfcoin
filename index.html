@@ -1,285 +1,234 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Travel Trip Global</title>
+  <title>World Travel Map & Ads</title>
   <style>
-    :root{--bg:#0f172a;--card:#1e293b;--border:#334155;--text:#f8fafc;--muted:#94a3b8;--accent:#14b8a6;--gold:#f59e0b}
+    :root{--bg:#0b1120;--card:#1e293b;--border:#334155;--text:#f8fafc;--muted:#94a3b8;--accent:#14b8a6;--gold:#f59e0b}
     *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
     body{background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden}
-    header{padding:10px 14px;background:#0b1120;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
-    .brand{font-weight:700;font-size:15px}.brand span{color:var(--accent)}
-    .lang-group{display:flex;gap:4px}
-    .lang-btn{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:4px 7px;border-radius:6px;font-size:11px;cursor:pointer;font-weight:600}
-    .lang-btn.active{background:var(--accent);color:#042f2e;border-color:var(--accent)}
-    .quick-cities{padding:6px 12px;background:#0b1120;border-bottom:1px solid var(--border);display:flex;gap:6px;overflow-x:auto;white-space:nowrap}
-    .q-btn{background:#1e293b;border:1px solid #334155;color:#cbd5e1;padding:5px 10px;border-radius:14px;font-size:11px;cursor:pointer}
-    .filter-bar{padding:8px 12px;background:var(--card);border-bottom:1px solid var(--border);display:flex;gap:6px;overflow-x:auto;white-space:nowrap}
-    .chip{background:#0f172a;border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:20px;font-size:12px;cursor:pointer}
-    .chip.active{border-color:var(--accent);color:var(--accent);background:rgba(20,184,166,0.12)}
+    .search-header{padding:10px 12px;background:#0b1120;border-bottom:1px solid var(--border);display:flex;gap:8px;z-index:20}
+    .search-inp{flex:1;background:var(--card);border:1px solid var(--border);color:#fff;padding:10px 12px;border-radius:10px;font-size:14px;outline:none}
+    .search-btn{background:var(--accent);color:#042f2e;border:none;padding:0 16px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer}
     main{flex:1;overflow-y:auto;position:relative;padding-bottom:64px}
-    .tab-page{display:none;height:100%}.tab-page.active{display:block}
-    .map-wrapper{position:relative;width:100%;height:calc(100vh - 180px);background:#0b1120;overflow:hidden;display:flex;align-items:center;justify-content:center}
-    .tile-grid{display:grid;grid-template-columns:repeat(3,256px);grid-template-rows:repeat(3,256px);width:768px;height:768px;flex-shrink:0;filter:invert(90%) hue-rotate(180deg) brightness(95%) contrast(90%)}
+    .tab{display:none;height:100%}.tab.active{display:block}
+    .map-box{position:relative;width:100%;height:calc(100vh - 122px);background:#0f172a;overflow:hidden;display:flex;align-items:center;justify-content:center}
+    .tile-grid{display:grid;grid-template-columns:repeat(3,256px);grid-template-rows:repeat(3,256px);width:768px;height:768px;flex-shrink:0;filter:invert(90%) hue-rotate(180deg) brightness(95%) contrast(92%)}
     .tile-grid img{width:256px;height:256px;display:block}
-    .center-pin{position:absolute;top:42%;left:50%;transform:translate(-50%,-100%);font-size:32px;z-index:5;pointer-events:none}
-    .zoom-controls{position:absolute;top:10px;right:10px;z-index:10;display:flex;flex-direction:column;gap:6px}
-    .zoom-btn{width:34px;height:34px;border-radius:8px;background:rgba(15,23,42,0.9);border:1px solid var(--border);color:#fff;font-size:18px;font-weight:bold;cursor:pointer}
-    .map-overlay-cards{position:absolute;bottom:10px;left:10px;right:10px;display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;z-index:10}
-    .mini-pin-card{min-width:215px;background:rgba(15,23,42,0.95);border:1px solid var(--accent);border-radius:10px;padding:9px 11px;color:#fff;font-size:12px}
-    .mini-pin-card.ad-card{border-color:var(--gold);background:rgba(30,24,10,0.96)}
-    .mini-pin-card b{color:var(--accent);display:block;margin-bottom:3px}
-    .mini-pin-card.ad-card b{color:var(--gold)}
-    .container{padding:14px;display:flex;flex-direction:column;gap:12px}
+    .pin{position:absolute;top:45%;left:50%;transform:translate(-50%,-100%);font-size:34px;z-index:5;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.8))}
+    .loc-badge{position:absolute;top:12px;left:12px;background:rgba(15,23,42,0.92);border:1px solid var(--border);padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600;z-index:10}
+    .zoom-box{position:absolute;top:12px;right:12px;z-index:10;display:flex;flex-direction:column;gap:6px}
+    .z-btn{width:36px;height:36px;border-radius:10px;background:rgba(15,23,42,0.92);border:1px solid var(--border);color:#fff;font-size:18px;font-weight:700;cursor:pointer}
+    .ads-strip{position:absolute;bottom:12px;left:12px;right:12px;display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;z-index:10}
+    .ad-mini{min-width:230px;background:rgba(20,17,10,0.95);border:1px solid var(--gold);border-radius:12px;padding:10px 12px;font-size:12px}
+    .ad-mini b{color:var(--gold);display:block;font-size:13px;margin-bottom:3px}
+    .ad-mini span{color:#e2e8f0;display:block}
+    .ad-mini small{color:var(--accent);display:block;margin-top:4px;font-weight:600}
+    .wrap{padding:14px;display:flex;flex-direction:column;gap:12px}
     .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
-    .card.sponsored{border:1px solid var(--gold);background:linear-gradient(145deg,#1e293b,#292112)}
-    .card-title{font-size:15px;font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
-    .badge{font-size:11px;padding:2px 8px;border-radius:10px;background:rgba(20,184,166,0.15);color:var(--accent)}
-    .badge.gold{background:rgba(245,158,11,0.2);color:var(--gold)}
+    .card.gold{border-color:var(--gold);background:linear-gradient(145deg,#1e293b,#261f10)}
+    .card h3{font-size:15px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+    .tag{font-size:11px;padding:2px 8px;border-radius:10px;background:rgba(245,158,11,0.2);color:var(--gold)}
     .card p{font-size:13px;color:var(--muted);line-height:1.45}
-    .inp{width:100%;background:#0f172a;border:1px solid var(--border);color:#fff;padding:10px;border-radius:8px;font-size:13px;margin-top:8px;outline:none}
-    .btn{width:100%;padding:12px;border-radius:10px;border:none;font-weight:700;font-size:14px;cursor:pointer;margin-top:10px}
+    .inp{width:100%;background:#0f172a;border:1px solid var(--border);color:#fff;padding:11px;border-radius:8px;font-size:13px;margin-top:10px;outline:none}
+    .btn{width:100%;padding:13px;border-radius:10px;border:none;font-weight:700;font-size:14px;cursor:pointer;margin-top:12px}
+    .btn-accent{background:var(--accent);color:#042f2e}
     .btn-gold{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff}
-    .btn-teal{background:var(--accent);color:#042f2e}
-    .wallet-box{background:#0f172a;padding:10px;border-radius:8px;font-family:monospace;font-size:11px;word-break:break-all;margin-top:8px;border:1px solid var(--border);color:var(--accent);cursor:pointer}
-    nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:#0b1120;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);z-index:1000}
-    .nav-item{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;cursor:pointer}
-    .nav-item.active{color:var(--accent);font-weight:700}.nav-icon{font-size:18px}
+    .wallet{background:#0f172a;padding:10px;border-radius:8px;font-family:monospace;font-size:11px;word-break:break-all;margin-top:8px;border:1px solid var(--border);color:var(--accent);cursor:pointer}
+    nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:#0b1120;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(3,1fr);z-index:1000}
+    .nav-btn{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;cursor:pointer}
+    .nav-btn.active{color:var(--accent);font-weight:700}.nav-icon{font-size:18px}
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">🌍 Travel Trip <span>Ads</span></div>
-    <div class="lang-group">
-      <button class="lang-btn active" onclick="setLang('tr',this)">TR</button>
-      <button class="lang-btn" onclick="setLang('en',this)">EN</button>
-      <button class="lang-btn" onclick="setLang('zh',this)">中文</button>
-    </div>
-  </header>
 
-  <div class="quick-cities" id="quick-cities-bar"></div>
+  <div class="search-header">
+    <input type="text" id="q" class="search-inp" placeholder="Search any city or country worldwide..." onkeypress="if(event.key==='Enter')findPlace()" />
+    <button class="search-btn" onclick="findPlace()">Go</button>
+  </div>
 
   <main>
-    <div id="tab-map" class="tab-page active">
-      <div class="filter-bar">
-        <button class="chip active" onclick="setCat('s',this)" id="c-s"></button>
-        <button class="chip" onclick="setCat('a',this)" id="c-a"></button>
-        <button class="chip" onclick="setCat('c',this)" id="c-c"></button>
-        <button class="chip" onclick="setCat('h',this)" id="c-h"></button>
-      </div>
-      <div class="map-wrapper">
-        <div class="tile-grid" id="tile-grid"></div>
-        <div class="center-pin">📍</div>
-        <div class="zoom-controls">
-          <button class="zoom-btn" onclick="zoomMap(1)">+</button>
-          <button class="zoom-btn" onclick="zoomMap(-1)">−</button>
+    <div id="tab-map" class="tab active">
+      <div class="map-box">
+        <div class="tile-grid" id="grid"></div>
+        <div class="pin">📍</div>
+        <div class="loc-badge" id="loc-name">🌍 World Map</div>
+        <div class="zoom-box">
+          <button class="z-btn" onclick="zoomBy(1)">+</button>
+          <button class="z-btn" onclick="zoomBy(-1)">−</button>
         </div>
-        <div class="map-overlay-cards" id="map-cards"></div>
+        <div class="ads-strip" id="map-ads"></div>
       </div>
     </div>
 
-    <div id="tab-list" class="tab-page"><div class="container" id="list-box"></div></div>
-
-    <div id="tab-ads" class="tab-page">
-      <div class="container">
-        <div class="card sponsored">
-          <div class="card-title"><span id="ad-head"></span><span class="badge gold" id="ad-badge"></span></div>
-          <p id="ad-sub"></p>
-          <select id="ad-city" class="inp">
-            <option value="izmir">🇹🇷 İzmir / Izmir / 伊兹密尔</option>
-            <option value="istanbul">🇹🇷 İstanbul / Istanbul / 伊斯坦布尔</option>
-            <option value="beijing">🇨🇳 Beijing / Pekin / 北京</option>
-            <option value="paris">🇫🇷 Paris / 巴黎</option>
-            <option value="london">🇬🇧 London / Londra / 伦敦</option>
-            <option value="tokyo">🇯🇵 Tokyo / 东京</option>
-            <option value="all">🌍 All Cities / Tüm Dünya / 全球</option>
-          </select>
-          <input type="text" id="ad-biz" class="inp" />
-          <input type="text" id="ad-desc" class="inp" />
-          <input type="text" id="ad-link" class="inp" />
-          <button class="btn btn-teal" id="btn-save-db" onclick="saveAdToFirebase()"></button>
-          <button class="btn btn-gold" id="btn-pay-ad" onclick="notifyAdmin()"></button>
-        </div>
-        <div class="card">
-          <div class="card-title"><span id="ad-wallet-title"></span></div>
-          <p id="ad-wallet-desc"></p>
-          <div class="wallet-box" id="ton-addr" onclick="copyTon()">UQBfR_KjgkFwKSoKjBsVhJegxiACFW84YP8838Sj7bjTv9WF</div>
-        </div>
-      </div>
+    <div id="tab-list" class="tab">
+      <div class="wrap" id="all-ads-list"></div>
     </div>
 
-    <div id="tab-border" class="tab-page">
-      <div class="container">
-        <div class="card">
-          <div class="card-title"><span id="co-name"></span><span class="badge" id="co-reg"></span></div>
-          <p id="co-info"></p>
+    <div id="tab-post" class="tab">
+      <div class="wrap">
+        <div class="card gold">
+          <h3><span>📢 Post Tourism Ad</span><span class="tag">Global</span></h3>
+          <p>Promote your hotel, tour, transfer, or restaurant in any country or city worldwide.</p>
+          <input type="text" id="f-country" class="inp" placeholder="Country (e.g. Spain, Turkey, China, Australia)" />
+          <input type="text" id="f-city" class="inp" placeholder="City (e.g. Madrid, Izmir, Beijing, Sydney)" />
+          <input type="text" id="f-title" class="inp" placeholder="Business or Tour Name" />
+          <input type="text" id="f-desc" class="inp" placeholder="Description & Offer" />
+          <input type="text" id="f-contact" class="inp" placeholder="Contact Link / WhatsApp / Telegram" />
+          <button class="btn btn-accent" onclick="publishAd()">Publish Ad Now</button>
         </div>
         <div class="card">
-          <div class="card-title"><span id="bd-title"></span></div>
-          <p id="bd-text"></p>
+          <h3><span>💎 Featured Placement (TON)</span></h3>
+          <p>Tap address to copy for priority placement support:</p>
+          <div class="wallet" id="ton-box" onclick="copyTon()">UQBfR_KjgkFwKSoKjBsVhJegxiACFW84YP8838Sj7bjTv9WF</div>
         </div>
       </div>
     </div>
   </main>
 
   <nav>
-    <button class="nav-item active" onclick="goTab('map',this)"><span class="nav-icon">🗺️</span><span id="n-map"></span></button>
-    <button class="nav-item" onclick="goTab('list',this)"><span class="nav-icon">📋</span><span id="n-list"></span></button>
-    <button class="nav-item" onclick="goTab('ads',this)"><span class="nav-icon">📢</span><span id="n-ads"></span></button>
-    <button class="nav-item" onclick="goTab('border',this)"><span class="nav-icon">🛂</span><span id="n-border"></span></button>
+    <button class="nav-btn active" onclick="openTab('map',this)"><span class="nav-icon">🗺️</span><span>Map</span></button>
+    <button class="nav-btn" onclick="openTab('list',this)"><span class="nav-icon">📋</span><span>Listings</span></button>
+    <button class="nav-btn" onclick="openTab('post',this)"><span class="nav-icon">📢</span><span>Post Ad</span></button>
   </nav>
 
   <script>
-    const PROTO = "https" + "://";
-    const DB_BASE = PROTO + "firebaseio.com";
-    const TILE_HOST = PROTO + "cartocdn.com";
+    const P = "https" + "://";
+    const FIREBASE_DB = P + "firebaseio.com";
+    const TILE_SRV = P + "cartocdn.com";
+    const GEO_SRV = P + "open-meteo.com";
 
-    let lang='tr',city='izmir',cat='s',lat=38.4192,lon=27.1287,zoom=12;
-    let sponsoredAds=[
-      {city:'izmir',name:'⭐ VIP İzmir & Efes Turu',desc:'Çince & İngilizce rehberli özel araç'},
-      {city:'istanbul',name:'⭐ Boğaz Akşam Yemeği & Yat Turu',desc:'Otelden ücretsiz transfer dahil'},
-      {city:'beijing',name:'⭐ Great Wall Private Car',desc:'Mutianyu VIP Transfer + English/Chinese Driver'}
+    let curLat = 25.0, curLon = 15.0, curZoom = 3, activeFilter = "";
+    let ads = [
+      {country:"Turkey",city:"Izmir",title:"VIP Ephesus & Izmir Tour",desc:"Private car with English & Chinese guide",contact:"@Surfcoin_bot"},
+      {country:"China",city:"Beijing",title:"Great Wall Private Transfer",desc:"Direct hotel pickup & English speaking driver",contact:"@Surfcoin_bot"},
+      {country:"Spain",city:"Madrid",title:"Madrid City & Airport Shuttle",desc:"24/7 private transfer across Spain",contact:"@Surfcoin_bot"}
     ];
 
-    const L_UI={
-      tr:{cs:"🏛️ Gezilecek Yerler",ca:"✈️ Havalimanı & Ring",cc:"🏢 Konsolosluklar",ch:"🏨 Oteller",nm:"Harita",nl:"Liste",na:"Reklam Ver",nb:"Ülke/Sınır",ah:"📢 Turizm Reklamı Ver",ab:"Sponsorlu Vitrin",as:"Otel, tur, transfer veya restoranınızı bu şehirdeki gezginlere öne çıkarın.",p1:"İşletme / Tur Adı (Örn: Efes VIP Transfer)",p2:"Kısa Açıklama & Teklif (Örn: %15 İndirimli Transfer)",p3:"İletişim / WhatsApp / Telegram Linki",bp:"💾 Reklamı Kaydet & Yayına Al",bpa:"⭐ Ödeme & Onay Bildirimi Gönder",awt:"💎 TON / USDT Reklam Ödemesi",awd:"Cüzdan adresine dokunup kopyalayın; ödeme sonrası ilanınız en üstte sabitlenir.",bt:"🛂 Ülkeler Arası Geçiş Rehberi",bx:"1. <b>Pasaport & Vize:</b> Schengen içi pasaportsuz; dış hatlarda vize/muafiyet kontrolü yapılır.<br>2. <b>Ulaşım:</b> Önce havalimanı ring otobüsü veya tren garına geçin.<br>3. <b>Ödeme:</b> eSIM, Visa/Mastercard ve yerel para birimini hazırlayın.",ok:"✅ Reklamınız Firebase veritabanına kaydedildi!",err:"⚠️ Lütfen işletme adı ve açıklama girin.",cp:"TON cüzdan adresi kopyalandı!",nt:"Reklam başvurunuz kaydedildi! Onay için yöneticiye bilgi verildi."},
-      en:{cs:"🏛️ Sightseeing",ca:"✈️ Airport & Shuttle",cc:"🏢 Consulates",ch:"🏨 Hotels",nm:"Map",nl:"List",na:"Advertise",nb:"Border Info",ah:"📢 Promote Your Travel Business",ab:"Sponsored",as:"Feature your hotel, tour, transfer, or restaurant to travelers in this city.",p1:"Business / Tour Name (e.g. Ephesus VIP Transfer)",p2:"Short Offer & Details (e.g. 15% Off Airport Pickup)",p3:"Contact / WhatsApp / Telegram Link",bp:"💾 Save & Publish Ad Live",bpa:"⭐ Send Payment & Approval Notice",awt:"💎 TON / USDT Ad Payment",awd:"Tap address to copy; your listing stays pinned at the top.",bt:"🛂 Cross-Border Travel Guide",bx:"1. <b>Passport & Visa:</b> Passport-free inside Schengen; check visa rules outside.<br>2. <b>Transit:</b> Take airport shuttle/ring bus or rail hub first.<br>3. <b>Payment:</b> Prepare eSIM, Visa/Mastercard & local currency.",ok:"✅ Your ad has been saved to Firebase!",err:"⚠️ Please enter business name and description.",cp:"TON address copied!",nt:"Your ad request is recorded! Admin notified."},
-      zh:{cs:"🏛️ 热门景点",ca:"✈️ 机场与接驳",cc:"🏢 使领馆",ch:"🏨 酒店住宿",nm:"地图",nl:"列表",na:"投放广告",nb:"国家/边境",ah:"📢 旅游商家广告投放",ab:"置顶推荐",as:"向该城市的全球游客展示您的酒店、包车、地接或餐厅。",p1:"商家或路线名称（例如：以弗所VIP包车）",p2:"优惠详情（例如：机场接机85折优惠）",p3:"联系方式 / 微信 / WhatsApp / Telegram",bp:"💾 保存并立即发布广告",bpa:"⭐ 发送支付与审核通知",awt:"💎 TON / USDT 广告支付",awd:"点击复制钱包地址，支付后您的广告将在顶部置顶。",bt:"🛂 跨境出行指南",bx:"1. <b>护照与签证：</b>申根区内免边检；前往非申根国家请核对签证。<br>2. <b>交通枢纽：</b>先搭乘机场接驳巴士或地铁前往航站楼。<br>3. <b>网络与支付：</b>备好 eSIM 流量、Visa/Mastercard 及支付宝。",ok:"✅ 您的广告已成功保存至数据库！",err:"⚠️ 请输入商家名称和广告内容。",cp:"钱包地址已复制！",nt:"您的广告申请已记录！"}
-    };
-
-    const DATA={
-      izmir:{lat:38.4192,lon:27.1287,chip:{tr:"🇹🇷 İzmir",en:"🇹🇷 Izmir",zh:"🇹🇷 伊兹密尔"},co:{tr:"🇹🇷 Türkiye",en:"🇹🇷 Turkey",zh:"🇹🇷 土耳其"},rg:{tr:"Ege",en:"Aegean",zh:"爱琴海"},inf:{tr:"Para: TRY ₺ • Kart: İzmirim Kart • Çin'e 90 gün vizesiz",en:"Currency: TRY ₺ • Card: Izmirim Kart • 90d visa-free China",zh:"货币：里拉 TRY ₺ • 交通卡：Izmirim Kart • 中国免签90天"},
-        s:{tr:[["Saat Kulesi & Konak","Metro, Vapur ve Kemeraltı"],["Efes Antik Kenti","İZBAN ile Selçuk"],["Tarihi Asansör & Kordon","Alsancak sahil"]],en:[["Clock Tower & Konak","Metro, Ferry & Bazaar"],["Ephesus Ancient City","Direct via IZBAN Rail"],["Historical Elevator","Alsancak Promenade"]],zh:[["钟楼 & 科纳克广场","地铁轮渡及集市枢纽"],["以弗所古城","乘坐 IZBAN 城铁直达"],["历史电梯 & 海滨大道","阿尔桑贾克海滨"]]},
-        a:{tr:[["Adnan Menderes (ADB)","İZBAN & ESHOT 200-202-204 Ring"],["Havaş Servisleri","Alsancak, Urla, Çeşme ring"]],en:[["Adnan Menderes Airport (ADB)","IZBAN Rail & ESHOT 200/202/204 Ring"],["Havas Shuttles","Direct to Alsancak & Cesme"]],zh:[["阿德南·曼德列斯机场 (ADB)","IZBAN 城铁及 200/202/204 机场巴士"],["Havas 机场大巴","直达市中心与切什梅"]]},
-        c:{tr:[["Çin İzmir Başkonsolosluğu","Alsancak / Konak"],["İtalya & Yunanistan Konsolosluğu","Alsancak Kordon"]],en:[["Consulate of China","Alsancak / Konak"],["Consulates of Italy & Greece","Alsancak Coast"]],zh:[["中国驻伊兹密尔总领事馆","科纳克区 Alsancak"],["意大利与希腊领事馆","海滨使馆区"]]},
-        h:{tr:[["Swissôtel Büyük Efes","Alsancak Merkez • 5 Yıldız"],["Wyndham Grand Özdilek","Balçova Sahil • Termal"]],en:[["Swissotel Buyuk Efes","Alsancak Center • 5-Star"],["Wyndham Grand Ozdilek","Balcova Coast • Thermal"]],zh:[["伊兹密尔瑞士大酒店","市中心核心区 • 五星级"],["温德姆至尊酒店","巴尔乔瓦海岸 • 温泉"]]}},
-      istanbul:{lat:41.0082,lon:28.9784,chip:{tr:"🇹🇷 İstanbul",en:"🇹🇷 Istanbul",zh:"🇹🇷 伊斯坦布尔"},co:{tr:"🇹🇷 Türkiye",en:"🇹🇷 Turkey",zh:"🇹🇷 土耳其"},rg:{tr:"Marmara",en:"Marmara",zh:"马尔马拉"},inf:{tr:"Para: TRY ₺ • Kart: İstanbulkart • Acil: 112",en:"Currency: TRY ₺ • Card: Istanbulkart • SOS: 112",zh:"货币：TRY ₺ • 交通卡：Istanbulkart • 紧急：112"},
-        s:{tr:[["Ayasofya & Sultanahmet","T1 Tramvay"],["Galata Kulesi & Boğaz","Eminönü Vapur Hattı"]],en:[["Hagia Sophia & Sultanahmet","T1 Tram Station"],["Galata Tower & Bosphorus","Eminonu Ferry Line"]],zh:[["圣索菲亚大教堂","T1 有轨电车直达"],["加拉太塔 & 海峡轮渡","Eminönü 公共码头"]]},
-        a:{tr:[["İstanbul Havalimanı (IST)","M11 Metro & Havaist Ring"],["Sabiha Gökçen (SAW)","M4 Metro & Havabus Ring"]],en:[["Istanbul Airport (IST)","M11 Metro & Havaist Ring"],["Sabiha Gokcen (SAW)","M4 Metro & Havabus"]],zh:[["伊斯坦布尔新机场 (IST)","M11 地铁及 Havaist 巴士"],["萨比哈机场 (SAW)","M4 地铁直达亚洲区"]]},
-        c:{tr:[["Çin İstanbul Başkonsolosluğu","Tarabya, Sarıyer"],["Avustralya Başkonsolosluğu","Elmadağ, Şişli"]],en:[["Consulate of China","Tarabya, Sariyer"],["Australian Consulate","Elmadag, Sisli"]],zh:[["中国驻伊斯坦布尔总领事馆","萨勒耶尔区 Tarabya"],["澳大利亚总领事馆","希什利区 Elmadağ"]]},
-        h:{tr:[["Four Seasons Sultanahmet","Tarihi Yarımada"],["CVK Park Bosphorus","Taksim Meydanı"]],en:[["Four Seasons Sultanahmet","Old City Center"],["CVK Park Bosphorus","Taksim Square"]],zh:[["苏丹艾哈迈德四季酒店","老城区核心"],["博斯普鲁斯 CVK 酒店","塔克西姆广场"]]}},
-      beijing:{lat:39.9042,lon:116.4074,chip:{tr:"🇨🇳 Pekin",en:"🇨🇳 Beijing",zh:"🇨🇳 北京"},co:{tr:"🇨🇳 Çin",en:"🇨🇳 China",zh:"🇨🇳 中国"},rg:{tr:"Doğu Asya",en:"East Asia",zh:"东亚"},inf:{tr:"Para: CNY ¥ • Alipay/WeChat • Avustralya 30 gün vizesiz",en:"Currency: CNY ¥ • Alipay/WeChat • Australia 30d visa-free",zh:"货币：人民币 ¥ • 支付宝/微信乘车 • 澳护照免签30天"},
-        s:{tr:[["Yasak Şehir (Forbidden City)","Metro Line 1 - Tiananmen East"],["Çin Seddi (Mutianyu)","Qianmen ring otobüsü"]],en:[["Forbidden City","Subway Line 1 - Tiananmen East"],["Great Wall (Mutianyu)","Qianmen Shuttle Bus"]],zh:[["故宫博物院","地铁1号线天安门东"],["慕田峪/八达岭长城","前门旅游直通车/高铁"]]},
-        a:{tr:[["Beijing Capital (PEK)","Capital Airport Express Treni"],["Beijing Daxing (PKX)","Daxing Express Metro (19 dk)"]],en:[["Beijing Capital (PEK)","Airport Express Train"],["Beijing Daxing (PKX)","Daxing Express Metro (19m)"]],zh:[["北京首都机场 (PEK)","首都机场快轨直达东直门"],["北京大兴机场 (PKX)","大兴机场线19分钟进城"]]},
-        c:{tr:[["Türkiye Pekin Büyükelçiliği","Sanlitun Dong 5 Jie, Chaoyang"],["Avustralya Büyükelçiliği","Dongzhimenwai, Chaoyang"]],en:[["Embassy of Turkey","Sanlitun Dong 5 Jie, Chaoyang"],["Australian Embassy","Dongzhimenwai, Chaoyang"]],zh:[["土耳其驻华大使馆","朝阳区三里屯东五街"],["澳大利亚驻华大使馆","朝阳区东直门外大街"]]},
-        h:{tr:[["The Peninsula Beijing","Wangfujing Merkez"],["Novotel Beijing Peace","Metro Line 5 yanı"]],en:[["The Peninsula Beijing","Wangfujing Center"],["Novotel Beijing Peace","Near Subway Line 5"]],zh:[["北京王府半岛酒店","王府井步行街旁"],["北京诺富特和平宾馆","近地铁5号线"]]}},
-      paris:{lat:48.8566,lon:2.3522,chip:{tr:"🇫🇷 Paris",en:"🇫🇷 Paris",zh:"🇫🇷 巴黎"},co:{tr:"🇫🇷 Fransa",en:"🇫🇷 France",zh:"🇫🇷 法国"},rg:{tr:"Schengen",en:"Schengen",zh:"申根区"},inf:{tr:"Para: EUR € • Kart: Navigo Easy",en:"Currency: EUR € • Card: Navigo Easy",zh:"货币：欧元 € • 交通卡：Navigo Easy"},
-        s:{tr:[["Eyfel Kulesi","RER C & Metro Line 6"],["Louvre Müzesi","Metro Line 1 & 7"]],en:[["Eiffel Tower","RER C & Metro Line 6"],["Louvre Museum","Metro Line 1 & 7"]],zh:[["埃菲尔铁塔","RER C 线及地铁6号线"],["卢浮宫博物馆","地铁1/7号线直达"]]},
-        a:{tr:[["Charles de Gaulle (CDG)","RER B Treni & RoissyBus Ring"],["Orly Havalimanı (ORY)","Metro Line 14 direkt"]],en:[["Charles de Gaulle (CDG)","RER B Train & RoissyBus"],["Orly Airport (ORY)","Direct Metro Line 14"]],zh:[["戴高乐机场 (CDG)","RER B 快线及 RoissyBus 巴士"],["奥利机场 (ORY)","地铁14号线直达市中心"]]},
-        c:{tr:[["Türkiye Paris Başkonsolosluğu","Boulogne-Billancourt"],["Çin & Avustralya Elçilikleri","7. & 15. Arrondissement"]],en:[["Consulate of Turkey","Boulogne-Billancourt"],["China & Australia Embassies","7th & 15th Arr."]],zh:[["土耳其驻巴黎总领事馆","布洛涅-比扬古"],["中国及澳大利亚大使馆","巴黎7区/15区"]]},
-        h:{tr:[["Pullman Paris Tour Eiffel","Eyfel Kulesi yanı"],["CitizenM Gare de Lyon","Hızlı tren garı üstü"]],en:[["Pullman Paris Tour Eiffel","Next to Eiffel Tower"],["CitizenM Gare de Lyon","Above Rail Station"]],zh:[["埃菲尔铁塔铂尔曼酒店","铁塔旁"],["里昂车站 CitizenM 酒店","高铁地铁枢纽上盖"]]}},
-      london:{lat:51.5074,lon:-0.1278,chip:{tr:"🇬🇧 Londra",en:"🇬🇧 London",zh:"🇬🇧 伦敦"},co:{tr:"🇬🇧 İngiltere",en:"🇬🇧 UK",zh:"🇬🇧 英国"},rg:{tr:"Batı Avrupa",en:"Western Europe",zh:"西欧"},inf:{tr:"Para: GBP £ • Temassız kart / Oyster",en:"Currency: GBP £ • Contactless / Oyster",zh:"货币：英镑 £ • 闪付或 Oyster 卡"},
-        s:{tr:[["Big Ben & London Eye","Westminster Metro"],["British Museum","Tottenham Court Rd"]],en:[["Big Ben & London Eye","Westminster Tube"],["British Museum","Tottenham Court Rd"]],zh:[["大本钟 & 伦敦眼","威斯敏斯特地铁站"],["大英博物馆","免费入场，近地铁站"]]},
-        a:{tr:[["Heathrow (LHR)","Elizabeth Line & Heathrow Express"],["Gatwick (LGW)","Gatwick Express Treni"]],en:[["Heathrow Airport (LHR)","Elizabeth Line & Express"],["Gatwick Airport (LGW)","Gatwick Express Train"]],zh:[["希思罗机场 (LHR)","伊丽莎白线及机场快线"],["盖特威克机场 (LGW)","盖特威克快线直达维多利亚站"]]},
-        c:{tr:[["Türkiye Londra Başkonsolosluğu","Knightsbridge"],["Çin Büyükelçiliği","49 Portland Place"]],en:[["Consulate of Turkey","Knightsbridge"],["Embassy of China","49 Portland Place"]],zh:[["土耳其驻伦敦总领事馆","骑士桥 Rutland Gardens"],["中国驻英国大使馆","波特兰广场49号"]]},
-        h:{tr:[["Park Plaza Westminster","London Eye karşısı"],["Premier Inn King's Cross","Eurostar tren garı yanı"]],en:[["Park Plaza Westminster","Opposite London Eye"],["Premier Inn King's Cross","Next to Eurostar"]],zh:[["威斯敏斯特公园广场酒店","伦敦眼对面"],["国王十字 Premier Inn","欧洲之星高铁站旁"]]}},
-      tokyo:{lat:35.6762,lon:139.6503,chip:{tr:"🇯🇵 Tokyo",en:"🇯🇵 Tokyo",zh:"🇯🇵 东京"},co:{tr:"🇯🇵 Japonya",en:"🇯🇵 Japan",zh:"🇯🇵 日本"},rg:{tr:"Doğu Asya",en:"East Asia",zh:"东亚"},inf:{tr:"Para: JPY ¥ • Kart: Suica / Pasmo",en:"Currency: JPY ¥ • Card: Suica / Pasmo",zh:"货币：日元 ¥ • 交通卡：Suica 西瓜卡"},
-        s:{tr:[["Senso-ji Tapınağı","Asakusa Metro"],["Shibuya & Shinjuku","JR Yamanote Ring Hattı"]],en:[["Senso-ji Temple","Asakusa Subway"],["Shibuya & Shinjuku","JR Yamanote Loop Line"]],zh:[["浅草寺","浅草地铁站步行即达"],["涩谷 & 新宿","JR 山手线环线直达"]]},
-        a:{tr:[["Narita (NRT)","Narita Express & Skyliner"],["Haneda (HND)","Tokyo Monorail (15 dk)"]],en:[["Narita Airport (NRT)","Narita Express & Skyliner"],["Haneda Airport (HND)","Tokyo Monorail (15m)"]],zh:[["成田国际机场 (NRT)","成田特快及 Skyliner 直达市区"],["羽田国际机场 (HND)","东京单轨电车15分钟进城"]]},
-        c:{tr:[["Türkiye Tokyo Büyükelçiliği","Jingumae, Shibuya-ku"],["Çin & Avustralya Elçilikleri","Minato-ku"]],en:[["Embassy of Turkey","Jingumae, Shibuya-ku"],["China & Australia Embassies","Minato-ku"]],zh:[["土耳其驻日本大使馆","涩谷区神宫前"],["中国及澳大利亚大使馆","港区 Minato-ku"]]},
-        h:{tr:[["Hotel Gracery Shinjuku","Shinjuku istasyonu yanı"],["APA Hotel Asakusa","Havaalanı direkt hattı"]],en:[["Hotel Gracery Shinjuku","Near Shinjuku Station"],["APA Hotel Asakusa","Direct Airport Subway Line"]],zh:[["新宿格拉斯丽酒店","新宿站步行5分钟"],["浅草 APA 酒店","直通羽田及成田机场"]]}
-    };
-
-    function drawTiles(la,lo,z){
-      lat=la;lon=lo;zoom=z;
-      const n=Math.pow(2,z),xt=Math.floor((lo+180)/360*n),lr=la*Math.PI/180;
-      const yt=Math.floor((1-Math.log(Math.tan(lr)+1/Math.cos(lr))/Math.PI)/2*n);
-      const g=document.getElementById('tile-grid');g.innerHTML='';
-      for(let dy=-1;dy<=1;dy++){
-        for(let dx=-1;dx<=1;dx++){
-          const img=document.createElement('img');
-          const tx=(xt+dx+n)%n,ty=yt+dy;
-          img.src=TILE_HOST+z+'/'+tx+'/'+ty+'.png';
+    function renderTiles(la, lo, z) {
+      curLat = la; curLon = lo; curZoom = z;
+      const n = Math.pow(2, z);
+      const xt = Math.floor((lo + 180) / 360 * n);
+      const lr = la * Math.PI / 180;
+      const yt = Math.floor((1 - Math.log(Math.tan(lr) + 1 / Math.cos(lr)) / Math.PI) / 2 * n);
+      const g = document.getElementById('grid');
+      g.innerHTML = '';
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const img = document.createElement('img');
+          const tx = (xt + dx + n) % n;
+          const ty = Math.min(n - 1, Math.max(0, yt + dy));
+          img.src = TILE_SRV + z + '/' + tx + '/' + ty + '.png';
           g.appendChild(img);
         }
       }
     }
-    function zoomMap(d){drawTiles(lat,lon,Math.min(16,Math.max(4,zoom+d)));}
 
-    async function loadFirebaseAds(){
-      try{
-        const res=await fetch(DB_BASE);
-        const data=await res.json();
-        if(data){
-          const remoteAds=Object.values(data).reverse();
-          sponsoredAds=[...remoteAds,...sponsoredAds];
-          renderAll();
+    function zoomBy(d) {
+      renderTiles(curLat, curLon, Math.min(16, Math.max(2, curZoom + d)));
+    }
+
+    async function findPlace() {
+      const q = document.getElementById('q').value.trim();
+      if (!q) return;
+      document.getElementById('loc-name').textContent = "⏳ Searching...";
+      try {
+        const res = await fetch(GEO_SRV + encodeURIComponent(q) + "&count=1&language=en&format=json");
+        const data = await res.json();
+        if (data.results && data.results.length > 0) {
+          const p = data.results[0];
+          const label = [p.name, p.country].filter(Boolean).join(", ");
+          document.getElementById('loc-name').textContent = "📍 " + label;
+          activeFilter = (p.name || p.country || "").toLowerCase();
+          renderTiles(p.latitude, p.longitude, p.feature_code === "PCLI" ? 5 : 11);
+          renderAds();
+        } else {
+          document.getElementById('loc-name').textContent = "❌ Not found";
         }
-      }catch(e){}
+      } catch (e) {
+        document.getElementById('loc-name').textContent = "⚠️ Network error";
+      }
     }
 
-    async function saveAdToFirebase(){
-      const biz=document.getElementById('ad-biz').value.trim();
-      const desc=document.getElementById('ad-desc').value.trim();
-      const link=document.getElementById('ad-link').value.trim();
-      const cty=document.getElementById('ad-city').value;
-      if(!biz||!desc){alert(L_UI[lang].err);return;}
-
-      const newAd={city:cty,name:'⭐ '+biz,desc:desc+(link?' • '+link:''),ts:Date.now()};
-      try{
-        await fetch(DB_BASE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(newAd)});
-      }catch(e){}
-
-      sponsoredAds.unshift(newAd);
-      document.getElementById('ad-biz').value='';
-      document.getElementById('ad-desc').value='';
-      document.getElementById('ad-link').value='';
-      renderAll();
-      alert(L_UI[lang].ok);
+    async function loadAds() {
+      try {
+        const res = await fetch(FIREBASE_DB);
+        const data = await res.json();
+        if (data) {
+          const dbList = Object.values(data).reverse();
+          ads = [...dbList, ...ads];
+          renderAds();
+        }
+      } catch (e) {}
     }
 
-    function notifyAdmin(){alert(L_UI[lang].nt);}
+    async function publishAd() {
+      const country = document.getElementById('f-country').value.trim();
+      const city = document.getElementById('f-city').value.trim();
+      const title = document.getElementById('f-title').value.trim();
+      const desc = document.getElementById('f-desc').value.trim();
+      const contact = document.getElementById('f-contact').value.trim();
+      if (!country || !city || !title || !desc) {
+        alert("Please fill in Country, City, Business Name, and Description.");
+        return;
+      }
+      const item = { country, city, title, desc, contact, ts: Date.now() };
+      try {
+        await fetch(FIREBASE_DB, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(item)
+        });
+      } catch (e) {}
 
-    function renderAll(){
-      const d=DATA[city],t=L_UI[lang];
-      document.getElementById('co-name').textContent=d.co[lang];
-      document.getElementById('co-reg').textContent=d.rg[lang];
-      document.getElementById('co-info').innerHTML=d.inf[lang];
+      ads.unshift(item);
+      document.getElementById('f-country').value = '';
+      document.getElementById('f-city').value = '';
+      document.getElementById('f-title').value = '';
+      document.getElementById('f-desc').value = '';
+      document.getElementById('f-contact').value = '';
+      activeFilter = city.toLowerCase();
+      renderAds();
+      alert("Your ad is now live worldwide!");
+      openTab('map', document.querySelectorAll('.nav-btn')[0]);
+    }
 
-      const ov=document.getElementById('map-cards'),lb=document.getElementById('list-box');
-      ov.innerHTML='';lb.innerHTML='';
+    function renderAds() {
+      const strip = document.getElementById('map-ads');
+      const list = document.getElementById('all-ads-list');
+      strip.innerHTML = '';
+      list.innerHTML = '';
 
-      sponsoredAds.filter(a=>a.city===city||a.city==='all').forEach(ad=>{
-        ov.innerHTML+=`<div class="mini-pin-card ad-card"><b>${ad.name}</b><span>${ad.desc}</span></div>`;
-        lb.innerHTML+=`<div class="card sponsored"><div class="card-title"><span>${ad.name}</span><span class="badge gold">${t.ab}</span></div><p>${ad.desc}</p></div>`;
+      const filtered = activeFilter
+        ? ads.filter(a => (a.city + " " + a.country).toLowerCase().includes(activeFilter))
+        : ads;
+      const showMapAds = filtered.length ? filtered : ads;
+
+      showMapAds.forEach(a => {
+        strip.innerHTML += `<div class="ad-mini"><b>⭐ ${a.title}</b><span>${a.desc}</span><small>📍 ${a.city}, ${a.country} ${a.contact ? '• ' + a.contact : ''}</small></div>`;
       });
 
-      d[cat][lang].forEach(x=>{
-        ov.innerHTML+=`<div class="mini-pin-card"><b>${x[0]}</b><span>${x[1]}</span></div>`;
-        lb.innerHTML+=`<div class="card"><div class="card-title"><span>${x[0]}</span></div><p>${x[1]}</p></div>`;
+      ads.forEach(a => {
+        list.innerHTML += `<div class="card gold"><h3><span>⭐ ${a.title}</span><span class="tag">${a.city}, ${a.country}</span></h3><p>${a.desc}</p><p style="color:#14b8a6;margin-top:6px;font-weight:600;">${a.contact || ''}</p></div>`;
       });
     }
 
-    function pickCity(k){city=k;document.getElementById('ad-city').value=k;drawTiles(DATA[k].lat,DATA[k].lon,12);renderAll();}
-    function setCat(c,b){cat=c;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderAll();}
-    function goTab(id,b){document.querySelectorAll('.tab-page').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));document.getElementById('tab-'+id).classList.add('active');b.classList.add('active');}
-    function copyTon(){navigator.clipboard.writeText(document.getElementById('ton-addr').textContent);alert(L_UI[lang].cp);}
-
-    function setLang(l,b){
-      lang=l;document.querySelectorAll('.lang-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');
-      const t=L_UI[l];
-      document.getElementById('c-s').textContent=t.cs;document.getElementById('c-a').textContent=t.ca;
-      document.getElementById('c-c').textContent=t.cc;document.getElementById('c-h').textContent=t.ch;
-      document.getElementById('n-map').textContent=t.nm;document.getElementById('n-list').textContent=t.nl;
-      document.getElementById('n-ads').textContent=t.na;document.getElementById('n-border').textContent=t.nb;
-      document.getElementById('ad-head').textContent=t.ah;document.getElementById('ad-badge').textContent=t.ab;
-      document.getElementById('ad-sub').textContent=t.as;
-      document.getElementById('ad-biz').placeholder=t.p1;
-      document.getElementById('ad-desc').placeholder=t.p2;
-      document.getElementById('ad-link').placeholder=t.p3;
-      document.getElementById('btn-save-db').textContent=t.bp;
-      document.getElementById('btn-pay-ad').textContent=t.bpa;
-      document.getElementById('ad-wallet-title').textContent=t.awt;document.getElementById('ad-wallet-desc').textContent=t.awd;
-      document.getElementById('bd-title').textContent=t.bt;document.getElementById('bd-text').innerHTML=t.bx;
-      const bar=document.getElementById('quick-cities-bar');bar.innerHTML='';
-      Object.keys(DATA).forEach(k=>{bar.innerHTML+=`<button class="q-btn" onclick="pickCity('${k}')">${DATA[k].chip[l]}</button>`;});
-      renderAll();
+    function openTab(id, btn) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      btn.classList.add('active');
     }
 
-    setLang('tr',document.querySelector('.lang-btn.active'));
-    drawTiles(38.4192,27.1287,12);
-    loadFirebaseAds();
+    function copyTon() {
+      navigator.clipboard.writeText(document.getElementById('ton-box').textContent);
+      alert("TON wallet address copied!");
+    }
+
+    renderTiles(curLat, curLon, curZoom);
+    renderAds();
+    loadAds();
   </script>
 </body>
 </html>
