@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>World Travel Map & Ads</title>
+  <title>World Travel Map & Lifetime Ads</title>
   <script src="https://telegram.org"></script>
   <style>
     :root{--bg:#0b1120;--card:#1e293b;--border:#334155;--text:#f8fafc;--muted:#94a3b8;--accent:#14b8a6;--gold:#f59e0b;--red:#ef4444}
@@ -14,29 +14,33 @@
     .search-btn{background:var(--accent);color:#042f2e;border:none;padding:0 16px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer}
     main{flex:1;overflow-y:auto;position:relative;padding-bottom:64px}
     .tab{display:none;height:100%}.tab.active{display:block}
-    .map-box{position:relative;width:100%;height:calc(100vh - 122px);background:#0f172a;overflow:hidden;display:flex;align-items:center;justify-content:center}
-    .tile-grid{display:grid;grid-template-columns:repeat(3,256px);grid-template-rows:repeat(3,256px);width:768px;height:768px;flex-shrink:0}
+    .map-box{position:relative;width:100%;height:calc(100vh - 122px);background:#0f172a;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none}
+    .tile-grid{display:grid;grid-template-columns:repeat(3,256px);grid-template-rows:repeat(3,256px);width:768px;height:768px;flex-shrink:0;pointer-events:none}
     .tile-grid img{width:256px;height:256px;display:block}
-    .pin{position:absolute;top:50%;left:50%;transform:translate(-50%,-100%);font-size:30px;z-index:5;pointer-events:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,0.8))}
+    .pin{position:absolute;top:50%;left:50%;transform:translate(-50%,-100%);font-size:28px;z-index:5;pointer-events:none;opacity:0.65}
     
-    /* Harita Üzerindeki Reklam Noktaları (Pins) */
     .pins-layer{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:8}
     .ad-dot{
       position:absolute;transform:translate(-50%,-100%);pointer-events:auto;cursor:pointer;
       background:linear-gradient(135deg,#f59e0b,#d97706);color:#0b1120;font-weight:800;
       font-size:11px;padding:4px 8px;border-radius:14px;border:2px solid #fff;
-      box-shadow:0 4px 12px rgba(0,0,0,0.75);white-space:nowrap;display:flex;align-items:center;gap:3px;
+      box-shadow:0 4px 12px rgba(0,0,0,0.8);white-space:nowrap;display:flex;align-items:center;gap:3px;
     }
     .ad-dot::after{
       content:'';position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);
       border-width:6px 5px 0;border-style:solid;border-color:#fff transparent transparent;
     }
 
-    /* Harita Noktasına Tıklayınca Açılan Bilgi Kartı */
+    .pick-banner{
+      position:absolute;top:54px;left:12px;right:56px;background:rgba(20,184,166,0.96);color:#042f2e;
+      padding:8px 12px;border-radius:10px;font-size:12px;font-weight:800;z-index:16;display:none;
+      box-shadow:0 4px 14px rgba(0,0,0,0.6);
+    }
+
     .pin-popup{
       position:absolute;bottom:14px;left:14px;right:14px;background:rgba(15,23,42,0.97);
       border:1px solid var(--gold);border-radius:14px;padding:12px;z-index:15;display:none;
-      box-shadow:0 10px 25px rgba(0,0,0,0.8);
+      box-shadow:0 10px 25px rgba(0,0,0,0.85);
     }
     .pin-popup-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
     .pin-popup-head b{color:var(--gold);font-size:14px}
@@ -60,6 +64,7 @@
     .card p{font-size:13px;color:var(--muted);line-height:1.45}
     .inp{width:100%;background:#0f172a;border:1px solid var(--border);color:#fff;padding:10px 12px;border-radius:8px;font-size:13px;margin-top:9px;outline:none}
     .file-label{display:block;width:100%;background:#0f172a;border:1px dashed var(--accent);color:var(--accent);padding:11px;border-radius:8px;font-size:13px;text-align:center;margin-top:9px;cursor:pointer;font-weight:600}
+    .pin-select-btn{display:block;width:100%;background:#0f172a;border:1px solid var(--gold);color:var(--gold);padding:11px;border-radius:8px;font-size:13px;text-align:center;margin-top:9px;cursor:pointer;font-weight:700}
     .btn{width:100%;padding:12px;border-radius:10px;border:none;font-weight:700;font-size:14px;cursor:pointer;margin-top:10px}
     .btn-accent{background:var(--accent);color:#042f2e}
     .btn-gold{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff}
@@ -75,23 +80,24 @@
 <body>
 
   <div class="search-header">
-    <input type="text" id="q" class="search-inp" placeholder="Search any city or country worldwide..." onkeypress="if(event.key==='Enter')findPlace()" />
+    <input type="text" id="q" class="search-inp" placeholder="Search any city, village, or country..." onkeypress="if(event.key==='Enter')findPlace()" />
     <button class="search-btn" onclick="findPlace()">Go</button>
   </div>
 
   <main>
     <div id="tab-map" class="tab active">
-      <div class="map-box" id="map-box">
+      <div class="map-box" id="map-box" onclick="handleMapTap(event)">
         <div class="tile-grid" id="grid"></div>
         <div class="pins-layer" id="pins-layer"></div>
         <div class="pin">📍</div>
         <div class="loc-badge" id="loc-name">🌍 World Map</div>
-        <div class="admin-pill" id="secret-admin-btn" onclick="openSecretAdmin()">🛡️ Admin</div>
-        <div class="zoom-box">
+        <div class="pick-banner" id="pick-banner">👆 Tap anywhere on the map to pin your exact spot!</div>
+        <div class="admin-pill" id="secret-admin-btn" onclick="event.stopPropagation();openSecretAdmin()">🛡️ Admin</div>
+        <div class="zoom-box" onclick="event.stopPropagation()">
           <button class="z-btn" onclick="zoomBy(1)">+</button>
           <button class="z-btn" onclick="zoomBy(-1)">−</button>
         </div>
-        <div class="pin-popup" id="pin-popup"></div>
+        <div class="pin-popup" id="pin-popup" onclick="event.stopPropagation()"></div>
       </div>
     </div>
 
@@ -102,35 +108,49 @@
     <div id="tab-post" class="tab">
       <div class="wrap">
         <div class="card gold">
-          <h3><span>📢 Post Tourism Ad</span><span class="tag">From $10/mo</span></h3>
-          <p>Your ad appears both in Listings and as a Gold Pin directly on the World Map.</p>
+          <h3><span>📢 Post Lifetime Ad</span><span class="tag">$10 One-Time • Forever</span></h3>
+          <p>Single global price: Pay once ($10) and your business stays pinned on the World Map forever.</p>
+
+          <select id="f-cat" class="inp">
+            <option value="🏨 Hotel">Category: 🏨 Hotel</option>
+            <option value="🛏️ Motel">Category: 🛏️ Motel</option>
+            <option value="🏡 Guesthouse / Hostel">Category: 🏡 Guesthouse / Hostel</option>
+            <option value="🧭 Tour Guide">Category: 🧭 Tour Guide</option>
+            <option value="🚌 Tours & Excursions">Category: 🚌 Tours & Excursions</option>
+            <option value="🚐 Transfer / Car Rental">Category: 🚐 Transfer / Car Rental</option>
+            <option value="🍽️ Restaurant / Cafe">Category: 🍽️ Restaurant / Cafe</option>
+            <option value="⭐ Other Tourism Service">Category: ⭐ Other Tourism Service</option>
+          </select>
+
           <input type="text" id="f-country" class="inp" placeholder="Country (e.g. Italy, Spain, Turkey, China)" />
-          <input type="text" id="f-city" class="inp" placeholder="City / Region (e.g. Kunming, Izmir, Sicily)" />
-          <input type="text" id="f-title" class="inp" placeholder="Business or Tour Name" />
-          <input type="text" id="f-desc" class="inp" placeholder="Offer & Description" />
+          <input type="text" id="f-city" class="inp" placeholder="City / District (e.g. Izmir, Kunming, Sicily)" />
+          <input type="text" id="f-title" class="inp" placeholder="Business, Hotel, or Guide Name" />
+          <input type="text" id="f-desc" class="inp" placeholder="Services, Prices & Details" />
           <input type="text" id="f-contact" class="inp" placeholder="Contact (WhatsApp / Telegram / Website)" />
 
-          <label class="file-label" for="f-img" id="img-label">📷 Upload Business / Tour Photo (Optional)</label>
+          <button type="button" class="pin-select-btn" id="pick-pin-btn" onclick="startMapPinPick()">📍 Tap on Map to Pin Exact Location (Recommended)</button>
+          <small id="coords-status" style="color:#14b8a6;font-size:11px;display:block;margin-top:4px;">Or location will be auto-detected from City & Country.</small>
+
+          <label class="file-label" for="f-img" id="img-label">📷 Upload Photo (Optional)</label>
           <input type="file" id="f-img" accept="image/*" style="display:none" onchange="handleImageUpload(this)" />
           <img id="img-preview" class="ad-photo" style="display:none;margin-top:8px;" />
 
-          <select id="f-plan" class="inp" onchange="updatePayInfo()">
-            <option value="Monthly - $10 (10 USDT / TON)">Monthly Featured: $10 / month (10 USDT or TON)</option>
-            <option value="Yearly - $120 (120 USDT / TON)">Yearly Featured: $120 / year (120 USDT or TON)</option>
-            <option value="Monthly Stars - 500 Stars">Monthly via Telegram Stars: 500 Stars / month</option>
-          </select>
+          <div class="card" style="margin-top:10px;padding:10px;background:#0f172a;">
+            <b style="color:#f59e0b;font-size:13px;">💎 Global Flat Price: $10 One-Time (Lifetime / Forever)</b>
+            <p style="font-size:12px;margin-top:3px;">No monthly or yearly fees. Pay once, stay listed forever.</p>
+          </div>
 
           <select id="f-method" class="inp" onchange="updatePayInfo()">
-            <option value="TON">Pay with TON Wallet (TON Network)</option>
-            <option value="USDT">Pay with USDT (TRC20 Network)</option>
-            <option value="STARS">Pay with Telegram Stars (@Tuncay3615)</option>
+            <option value="TON">Pay 10 USDT / TON via TON Wallet</option>
+            <option value="USDT">Pay 10 USDT (TRC20 Network)</option>
+            <option value="STARS">Pay 500 Telegram Stars (@Tuncay3615)</option>
           </select>
 
           <div class="wallet" id="pay-wallet-box" onclick="copyPayAddress()"></div>
-          <small style="color:#94a3b8;font-size:11px;display:block;margin-top:4px;">Tap address above to copy, complete payment, then paste TXID below:</small>
+          <small style="color:#94a3b8;font-size:11px;display:block;margin-top:4px;">Tap address above to copy, complete $10 payment, then paste TXID below:</small>
 
           <input type="text" id="f-txid" class="inp" placeholder="Payment TXID / Hash or Telegram @username" />
-          <button class="btn btn-gold" id="submit-btn" onclick="submitAdForApproval()">Submit Ad & Payment Proof</button>
+          <button class="btn btn-gold" id="submit-btn" onclick="submitAdForApproval()">Submit Lifetime Ad ($10 Forever)</button>
         </div>
       </div>
     </div>
@@ -143,7 +163,7 @@
   <nav>
     <button class="nav-btn active" id="nav-map-btn" onclick="openTab('map',this)"><span class="nav-icon">🗺️</span><span>Map</span></button>
     <button class="nav-btn" onclick="openTab('list',this)"><span class="nav-icon">📋</span><span>Listings</span></button>
-    <button class="nav-btn" onclick="openTab('post',this)"><span class="nav-icon">📢</span><span>Post Ad</span></button>
+    <button class="nav-btn" id="nav-post-btn" onclick="openTab('post',this)"><span class="nav-icon">📢</span><span>Post Ad</span></button>
   </nav>
 
   <script>
@@ -167,7 +187,7 @@
     const WALLETS = {
       TON: "UQBfR_KjgkFwKSoKjBsVhJegxiACFW84YP8838Sj7bjTv9WF",
       USDT: "TYourTRC20WalletAddressHereReplaceThis0000000",
-      STARS: "Send 500 Stars (Monthly) or 6000 Stars (Yearly) to @Tuncay3615"
+      STARS: "Send 500 Telegram Stars ($10 Lifetime) to @Tuncay3615"
     };
 
     const DB_ROOT = atob("aHR0cHM6Ly9nYW1lbGV2ZWwtNWNlMTgtZGVmYXVsdC1ydGRiLmZpcmViYXNlaW8uY29tL3RyYXZlbF9hZHM=");
@@ -175,14 +195,44 @@
     const GEO_BASE = atob("aHR0cHM6Ly9nZW9jb2RpbmctYXBpLm9wZW4tbWV0ZW8uY29tL3YxL3NlYXJjaD9uYW1lPQ==");
 
     let curLat = 28.0, curLon = 25.0, curZoom = 3, uploadedImgBase64 = "";
+    let pickingPinMode = false, customLat = null, customLon = null;
     let allRecords = {};
 
     const defaultAds = [
-      { id:"d1", status:"approved", country:"Turkey", city:"Izmir", lat:38.4192, lon:27.1287, title:"VIP Ephesus & Izmir Tour", desc:"Private car with English & Chinese guide", contact:"@Tuncay3615", image:"" },
-      { id:"d2", status:"approved", country:"China", city:"Beijing", lat:39.9042, lon:116.4074, title:"Great Wall Private Transfer", desc:"Direct hotel pickup & English speaking driver", contact:"@Tuncay3615", image:"" },
-      { id:"d3", status:"approved", country:"Italy", city:"Sicily", lat:37.5999, lon:14.0153, title:"Sicily Coastal Boat & Wine Tour", desc:"Daily departures from Palermo & Catania", contact:"@Tuncay3615", image:"" },
-      { id:"d4", status:"approved", country:"China", city:"Kunming", lat:25.0389, lon:102.7183, title:"Kunming Stone Forest VIP Guide", desc:"Full-day private tour & airport pickup", contact:"@Tuncay3615", image:"" }
+      { id:"d1", status:"approved", category:"🚌 Tours & Excursions", country:"Turkey", city:"Izmir", lat:38.4192, lon:27.1287, title:"VIP Ephesus & Izmir Tour", desc:"Private car with English & Chinese guide • Lifetime Verified", contact:"@Tuncay3615", image:"" },
+      { id:"d2", status:"approved", category:"🚐 Transfer / Car Rental", country:"China", city:"Beijing", lat:39.9042, lon:116.4074, title:"Great Wall Private Transfer", desc:"Direct hotel pickup & English speaking driver", contact:"@Tuncay3615", image:"" },
+      { id:"d3", status:"approved", category:"🏨 Hotel", country:"Italy", city:"Sicily", lat:37.5999, lon:14.0153, title:"Palermo Sea View Boutique Hotel", desc:"Central rooms & coastal boat tours", contact:"@Tuncay3615", image:"" },
+      { id:"d4", status:"approved", category:"🧭 Tour Guide", country:"China", city:"Kunming", lat:25.0389, lon:102.7183, title:"Kunming Stone Forest Local Guide", desc:"Full-day private tour & airport pickup", contact:"@Tuncay3615", image:"" }
     ];
+
+    function startMapPinPick() {
+      pickingPinMode = true;
+      openTab('map', document.getElementById('nav-map-btn'));
+      document.getElementById('pick-banner').style.display = 'block';
+      document.getElementById('pin-popup').style.display = 'none';
+    }
+
+    function handleMapTap(e) {
+      if (!pickingPinMode) return;
+      const box = document.getElementById('map-box');
+      const rect = box.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const clickY = e.clientY - rect.top;
+
+      const centerPx = latLonToWorldPx(curLat, curLon, curZoom);
+      const targetPxX = centerPx.x + (clickX - box.clientWidth / 2);
+      const targetPxY = centerPx.y + (clickY - box.clientHeight / 2);
+      const coords = worldPxToLatLon(targetPxX, targetPxY, curZoom);
+
+      customLat = Number(coords.lat.toFixed(5));
+      customLon = Number(coords.lon.toFixed(5));
+      pickingPinMode = false;
+      document.getElementById('pick-banner').style.display = 'none';
+
+      openTab('post', document.getElementById('nav-post-btn'));
+      document.getElementById('pick-pin-btn').textContent = `✅ Exact Map Spot Pinned (${customLat}, ${customLon})`;
+      document.getElementById('coords-status').textContent = "Exact map coordinates saved! Complete the form below.";
+    }
 
     function handleImageUpload(input) {
       const file = input.files[0];
@@ -229,6 +279,14 @@
       return { x, y };
     }
 
+    function worldPxToLatLon(x, y, z) {
+      const n = Math.pow(2, z) * 256;
+      const lon = (x / n) * 360 - 180;
+      const latRad = Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n)));
+      const lat = latRad * 180 / Math.PI;
+      return { lat, lon };
+    }
+
     function renderTiles(la, lo, z) {
       curLat = la; curLon = lo; curZoom = z;
       const n = Math.pow(2, z);
@@ -260,19 +318,21 @@
       const halfH = box.clientHeight / 2;
       const approved = getApprovedAds();
 
-      approved.forEach(ad => {
+      approved.forEach((ad, idx) => {
         if (typeof ad.lat !== 'number' || typeof ad.lon !== 'number') return;
         const pt = latLonToWorldPx(ad.lat, ad.lon, curZoom);
         const screenX = halfW + (pt.x - centerPx.x);
         const screenY = halfH + (pt.y - centerPx.y);
 
-        if (screenX >= -40 && screenX <= box.clientWidth + 40 && screenY >= -40 && screenY <= box.clientHeight + 40) {
+        if (screenX >= -50 && screenX <= box.clientWidth + 50 && screenY >= -50 && screenY <= box.clientHeight + 50) {
           const dot = document.createElement('div');
           dot.className = 'ad-dot';
           dot.style.left = screenX + 'px';
           dot.style.top = screenY + 'px';
-          dot.innerHTML = `⭐ ${ad.title.slice(0, 18)}${ad.title.length > 18 ? '…' : ''}`;
-          dot.onclick = () => showPinPopup(ad);
+          dot.style.zIndex = 10 + idx;
+          const icon = (ad.category || '⭐').split(' ')[0];
+          dot.innerHTML = `${icon} ${ad.title.slice(0, 16)}${ad.title.length > 16 ? '…' : ''}`;
+          dot.onclick = (ev) => { ev.stopPropagation(); showPinPopup(ad); };
           layer.appendChild(dot);
         }
       });
@@ -281,11 +341,13 @@
     function showPinPopup(ad) {
       const pop = document.getElementById('pin-popup');
       const imgTag = ad.image ? `<img src="${ad.image}" />` : '';
+      const catBadge = ad.category ? `<span class="tag" style="margin-bottom:5px;display:inline-block;">${ad.category} • Lifetime</span>` : '';
       pop.innerHTML = `
         <div class="pin-popup-head">
-          <b>⭐ ${ad.title}</b>
+          <b>${ad.title}</b>
           <button class="close-pop" onclick="document.getElementById('pin-popup').style.display='none'">✕</button>
         </div>
+        ${catBadge}
         ${imgTag}
         <p>${ad.desc}</p>
         <small>📍 ${ad.city}, ${ad.country} ${ad.contact ? '• ' + ad.contact : ''}</small>
@@ -296,11 +358,11 @@
     function focusAdOnMap(la, lo, label) {
       openTab('map', document.getElementById('nav-map-btn'));
       document.getElementById('loc-name').textContent = "📍 " + label;
-      renderTiles(la, lo, 11);
+      renderTiles(la, lo, 13);
     }
 
     function zoomBy(d) {
-      renderTiles(curLat, curLon, Math.min(16, Math.max(2, curZoom + d)));
+      renderTiles(curLat, curLon, Math.min(17, Math.max(2, curZoom + d)));
     }
 
     async function geocodeCoords(query) {
@@ -327,7 +389,7 @@
       const hit = await geocodeCoords(q);
       if (hit) {
         document.getElementById('loc-name').textContent = "📍 " + hit.name;
-        renderTiles(hit.lat, hit.lon, hit.isCountry ? 5 : 11);
+        renderTiles(hit.lat, hit.lon, hit.isCountry ? 5 : 12);
       } else {
         document.getElementById('loc-name').textContent = "❌ Location not found";
       }
@@ -345,12 +407,12 @@
     }
 
     async function submitAdForApproval() {
+      const category = document.getElementById('f-cat').value;
       const country = document.getElementById('f-country').value.trim();
       const city = document.getElementById('f-city').value.trim();
       const title = document.getElementById('f-title').value.trim();
       const desc = document.getElementById('f-desc').value.trim();
       const contact = document.getElementById('f-contact').value.trim();
-      const plan = document.getElementById('f-plan').value;
       const method = document.getElementById('f-method').value;
       const txid = document.getElementById('f-txid').value.trim();
 
@@ -360,15 +422,21 @@
       }
 
       const btn = document.getElementById('submit-btn');
-      btn.textContent = "⏳ Locating & Submitting...";
+      btn.textContent = "⏳ Pinning & Submitting...";
       btn.disabled = true;
 
-      const geo = await geocodeCoords(city + ", " + country);
-      const adLat = geo ? geo.lat : curLat;
-      const adLon = geo ? geo.lon : curLon;
+      let adLat = customLat;
+      let adLon = customLon;
+      if (adLat === null || adLon === null) {
+        const geo = await geocodeCoords(city + ", " + country);
+        adLat = geo ? geo.lat : curLat;
+        adLon = geo ? geo.lon : curLon;
+      }
 
       const payload = {
-        country, city, title, desc, contact, plan, method, txid,
+        category, country, city, title, desc, contact,
+        plan: "Lifetime ($10 One-Time / Forever)",
+        method, txid,
         lat: adLat,
         lon: adLon,
         image: uploadedImgBase64 || "",
@@ -386,20 +454,22 @@
         const saved = await res.json();
         allRecords[saved.name] = payload;
 
-        alert(isAdmin ? "✅ Ad pinned on Map & added to Listings!" : "✅ Ad submitted! It will appear on Map & Listings once verified.");
+        alert(isAdmin ? "✅ Lifetime Ad pinned on Map & published forever!" : "✅ Lifetime Ad submitted! Goes live on Map & Listings after $10 verification.");
         document.getElementById('f-title').value = '';
         document.getElementById('f-desc').value = '';
         document.getElementById('f-txid').value = '';
+        customLat = null; customLon = null;
         uploadedImgBase64 = '';
         document.getElementById('img-preview').style.display = 'none';
-        document.getElementById('img-label').textContent = "📷 Upload Business / Tour Photo (Optional)";
+        document.getElementById('img-label').textContent = "📷 Upload Photo (Optional)";
+        document.getElementById('pick-pin-btn').textContent = "📍 Tap on Map to Pin Exact Location (Recommended)";
         renderPublicAds();
         renderMapPins();
         if (isAdmin) renderAdminList();
       } catch (e) {
         alert("⚠️ Database connection error.");
       } finally {
-        btn.textContent = "Submit Ad & Payment Proof";
+        btn.textContent = "Submit Lifetime Ad ($10 Forever)";
         btn.disabled = false;
       }
     }
@@ -415,16 +485,17 @@
     function renderPublicAds() {
       const approved = getApprovedAds();
       const list = document.getElementById('all-ads-list');
-      list.innerHTML = `<div class="card"><h3><span>🌍 Featured Global Listings</span><span class="tag green">${approved.length} Active</span></h3><p>Tap any listing to view its exact pin on the World Map.</p></div>`;
+      list.innerHTML = `<div class="card"><h3><span>🌍 Global Lifetime Listings</span><span class="tag green">${approved.length} Active Forever</span></h3><p>Hotels, Motels, Guesthouses, Guides & Tours worldwide.</p></div>`;
 
       approved.forEach(a => {
         const imgTag = a.image ? `<img src="${a.image}" class="ad-photo" />` : '';
         const hasCoords = typeof a.lat === 'number' && typeof a.lon === 'number';
-        const mapBtn = hasCoords ? `<button class="btn btn-accent" style="padding:8px;font-size:12px;" onclick="focusAdOnMap(${a.lat},${a.lon},'${a.city.replace(/'/g,"")}, ${a.country.replace(/'/g,"")}')">📍 Show on Map</button>` : '';
+        const mapBtn = hasCoords ? `<button class="btn btn-accent" style="padding:8px;font-size:12px;" onclick="focusAdOnMap(${a.lat},${a.lon},'${a.city.replace(/'/g,"")}, ${a.country.replace(/'/g,"")}')">📍 Show Exact Pin on Map</button>` : '';
         list.innerHTML += `
           <div class="card gold">
             ${imgTag}
-            <h3><span>⭐ ${a.title}</span><span class="tag">${a.city}, ${a.country}</span></h3>
+            <h3><span>${a.title}</span><span class="tag">${a.category || '⭐ Featured'}</span></h3>
+            <p style="color:#f59e0b;font-size:12px;margin-bottom:4px;">📍 ${a.city}, ${a.country}</p>
             <p>${a.desc}</p>
             <p style="color:#14b8a6;margin-top:6px;font-weight:600;">${a.contact || ''}</p>
             ${mapBtn}
@@ -447,7 +518,7 @@
         .filter(([id, ad]) => ad && ad.title)
         .reverse();
 
-      box.innerHTML = `<div class="card"><h3><span>🛡️ Admin (@Tuncay3615)</span><span class="tag green">${entries.length} Ads</span></h3><p>Manage submitted ads and verify $10/mo or $120/yr payments.</p></div>`;
+      box.innerHTML = `<div class="card"><h3><span>🛡️ Admin (@Tuncay3615)</span><span class="tag green">${entries.length} Total</span></h3><p>Approve $10 Lifetime ads to publish them permanently on the map.</p></div>`;
 
       if (!entries.length) {
         box.innerHTML += `<div class="card"><p>No submitted ads yet.</p></div>`;
@@ -461,13 +532,13 @@
           <div class="card ${isApproved ? '' : 'gold'}">
             ${imgTag}
             <h3><span>${ad.title}</span><span class="tag ${isApproved ? 'green' : ''}">${(ad.status || 'PENDING').toUpperCase()}</span></h3>
-            <p><b>Location:</b> ${ad.city}, ${ad.country}<br>
+            <p><b>Category:</b> ${ad.category || '-'}<br>
+               <b>Location:</b> ${ad.city}, ${ad.country} (${ad.lat}, ${ad.lon})<br>
                <b>Offer:</b> ${ad.desc}<br>
                <b>Contact:</b> ${ad.contact || '-'}<br>
-               <b>Plan:</b> ${ad.plan || '-'} (${ad.method || '-'})<br>
-               <b>TXID / Proof:</b> <span style="color:#14b8a6;">${ad.txid || '-'}</span></p>
+               <b>Payment ($10):</b> ${ad.method || '-'} • <span style="color:#14b8a6;">${ad.txid || '-'}</span></p>
             <div class="btn-row">
-              ${!isApproved ? `<button class="btn btn-accent" onclick="approveAd('${id}')">✅ Approve</button>` : ''}
+              ${!isApproved ? `<button class="btn btn-accent" onclick="approveAd('${id}')">✅ Approve Forever</button>` : ''}
               <button class="btn btn-red" onclick="deleteAd('${id}')">🗑️ Delete</button>
             </div>
           </div>`;
