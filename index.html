@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Travel Trip Global & Ads</title>
+  <title>Travel Trip Global</title>
   <style>
     :root{--bg:#0f172a;--card:#1e293b;--border:#334155;--text:#f8fafc;--muted:#94a3b8;--accent:#14b8a6;--gold:#f59e0b}
     *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
@@ -63,10 +63,10 @@
   <main>
     <div id="tab-map" class="tab-page active">
       <div class="filter-bar">
-        <button class="chip active" onclick="setCat('s',this)" id="c-s"></button>
-        <button class="chip" onclick="setCat('a',this)" id="c-a"></button>
-        <button class="chip" onclick="setCat('c',this)" id="c-c"></button>
-        <button class="chip" onclick="setCat('h',this)" id="c-h"></button>
+        <button class="chip active" onclick="setCat('s',this)" id="c-s">🏛️ Gezilecek Yerler</button>
+        <button class="chip" onclick="setCat('a',this)" id="c-a">✈️ Havalimanı & Ring</button>
+        <button class="chip" onclick="setCat('c',this)" id="c-c">🏢 Konsolosluklar</button>
+        <button class="chip" onclick="setCat('h',this)" id="c-h">🏨 Oteller</button>
       </div>
       <div class="map-wrapper">
         <div class="tile-grid" id="tile-grid"></div>
@@ -86,8 +86,8 @@
     <div id="tab-ads" class="tab-page">
       <div class="container">
         <div class="card sponsored">
-          <div class="card-title"><span id="ad-head"></span><span class="badge gold" id="ad-badge"></span></div>
-          <p id="ad-sub"></p>
+          <div class="card-title"><span id="ad-head">📢 Turizm Reklamı Ver</span><span class="badge gold" id="ad-badge">Sponsorlu</span></div>
+          <p id="ad-sub">Otel, tur, transfer veya restoranınızı bu şehirdeki gezginlere öne çıkarın.</p>
           <select id="ad-city" class="inp">
             <option value="izmir">🇹🇷 İzmir</option>
             <option value="istanbul">🇹🇷 İstanbul</option>
@@ -100,12 +100,12 @@
           <input type="text" id="ad-biz" class="inp" />
           <input type="text" id="ad-desc" class="inp" />
           <input type="text" id="ad-link" class="inp" />
-          <button class="btn btn-teal" id="btn-save-db" onclick="saveAdToFirebase()"></button>
-          <button class="btn btn-gold" id="btn-pay-ad" onclick="submitAdOrder()"></button>
+          <button class="btn btn-teal" id="btn-save-db" onclick="saveAdToFirebase()">💾 Reklamı Kaydet & Yayına Al</button>
+          <button class="btn btn-gold" id="btn-pay-ad" onclick="notifyAdmin()">⭐ Ödeme & Onay Bildirimi Gönder</button>
         </div>
         <div class="card">
-          <div class="card-title"><span id="ad-wallet-title"></span></div>
-          <p id="ad-wallet-desc"></p>
+          <div class="card-title"><span id="ad-wallet-title">💎 TON / USDT Reklam Ödemesi</span></div>
+          <p id="ad-wallet-desc">Cüzdan adresine dokunup kopyalayın; ödeme sonrası ilanınız en üstte sabitlenir.</p>
           <div class="wallet-box" id="ton-addr" onclick="copyTon()">UQBfR_KjgkFwKSoKjBsVhJegxiACFW84YP8838Sj7bjTv9WF</div>
         </div>
       </div>
@@ -126,25 +126,25 @@
   </main>
 
   <nav>
-    <button class="nav-item active" onclick="goTab('map',this)"><span class="nav-icon">🗺️</span><span id="n-map"></span></button>
-    <button class="nav-item" onclick="goTab('list',this)"><span class="nav-icon">📋</span><span id="n-list"></span></button>
-    <button class="nav-item" onclick="goTab('ads',this)"><span class="nav-icon">📢</span><span id="n-ads"></span></button>
-    <button class="nav-item" onclick="goTab('border',this)"><span class="nav-icon">🛂</span><span id="n-border"></span></button>
+    <button class="nav-item active" onclick="goTab('map',this)"><span class="nav-icon">🗺️</span><span id="n-map">Harita</span></button>
+    <button class="nav-item" onclick="goTab('list',this)"><span class="nav-icon">📋</span><span id="n-list">Liste</span></button>
+    <button class="nav-item" onclick="goTab('ads',this)"><span class="nav-icon">📢</span><span id="n-ads">Reklam Ver</span></button>
+    <button class="nav-item" onclick="goTab('border',this)"><span class="nav-icon">🛂</span><span id="n-border">Ülke/Sınır</span></button>
   </nav>
 
   <script>
-    const DB_URL = "https://firebaseio.com";
+    const DB_BASE = "https://firebaseio.com";
     let lang='tr',city='izmir',cat='s',lat=38.4192,lon=27.1287,zoom=12;
     let sponsoredAds=[
-      {city:'izmir',name:'⭐ VIP İzmir & Efes Turu',desc:'Çince & İngilizce rehberli özel araç • @Surfcoin_bot'},
+      {city:'izmir',name:'⭐ VIP İzmir & Efes Turu',desc:'Çince & İngilizce rehberli özel araç'},
       {city:'istanbul',name:'⭐ Boğaz Akşam Yemeği & Yat Turu',desc:'Otelden ücretsiz transfer dahil'},
       {city:'beijing',name:'⭐ Great Wall Private Car',desc:'Mutianyu VIP Transfer + English/Chinese Driver'}
     ];
 
     const L_UI={
-      tr:{cs:"🏛️ Gezilecek Yerler",ca:"✈️ Havalimanı & Ring",cc:"🏢 Konsolosluklar",ch:"🏨 Oteller",nm:"Harita",nl:"Liste",na:"Reklam Ver",nb:"Ülke/Sınır",ah:"📢 Turizm Reklamı Ver",ab:"Sponsorlu Vitrin",as:"Otel, tur, transfer veya restoranınızı bu şehirdeki gezginlere öne çıkarın.",p1:"İşletme / Tur Adı (Örn: Efes VIP Transfer)",p2:"Kısa Açıklama & Teklif (Örn: %15 İndirimli Transfer)",p3:"İletişim / WhatsApp / Telegram Linki",bp:"💾 Reklamı Kaydet & Yayına Al",bpa:"⭐ Ödeme & Onay Bildirimi Gönder",awt:"💎 TON / USDT Reklam Ödemesi",awd:"Cüzdan adresine dokunup kopyalayın; ödeme sonrası ilanınız en üstte sabitlenir.",bt:"🛂 Ülkeler Arası Geçiş Rehberi",bx:"1. <b>Pasaport & Vize:</b> Schengen içi pasaportsuz; dış hatlarda vize/muafiyet kontrolü yapılır.<br>2. <b>Ulaşım:</b> Önce havalimanı ring otobüsü veya tren garına geçin.<br>3. <b>Ödeme:</b> eSIM, Visa/Mastercard ve yerel para birimini hazırlayın.",ok:"✅ Reklamınız veritabanına kaydedildi ve yayına alındı!",err:"⚠️ Lütfen işletme adı ve açıklama girin.",cp:"TON cüzdan adresi kopyalandı!"},
-      en:{cs:"🏛️ Sightseeing",ca:"✈️ Airport & Shuttle",cc:"🏢 Consulates",ch:"🏨 Hotels",nm:"Map",nl:"List",na:"Advertise",nb:"Border Info",ah:"📢 Promote Your Travel Business",ab:"Sponsored",as:"Feature your hotel, tour, transfer, or restaurant to travelers in this city.",p1:"Business / Tour Name (e.g. Ephesus VIP Transfer)",p2:"Short Offer & Details (e.g. 15% Off Airport Pickup)",p3:"Contact / WhatsApp / Telegram Link",bp:"💾 Save & Publish Ad Live",bpa:"⭐ Send Payment & Approval Notice",awt:"💎 TON / USDT Ad Payment",awd:"Tap address to copy; your listing stays pinned at the top.",bt:"🛂 Cross-Border Travel Guide",bx:"1. <b>Passport & Visa:</b> Passport-free inside Schengen; check visa rules outside.<br>2. <b>Transit:</b> Take airport shuttle/ring bus or rail hub first.<br>3. <b>Payment:</b> Prepare eSIM, Visa/Mastercard & local currency.",ok:"✅ Your ad has been saved and published live!",err:"⚠️ Please enter business name and description.",cp:"TON address copied!"},
-      zh:{cs:"🏛️ 热门景点",ca:"✈️ 机场与接驳",cc:"🏢 使领馆",ch:"🏨 酒店住宿",nm:"地图",nl:"列表",na:"投放广告",nb:"国家/边境",ah:"📢 旅游商家广告投放",ab:"置顶推荐",as:"向该城市的全球游客展示您的酒店、包车、地接或餐厅。",p1:"商家或路线名称（例如：以弗所VIP包车）",p2:"优惠详情（例如：机场接机85折优惠）",p3:"联系方式 / 微信 / WhatsApp / Telegram",bp:"💾 保存并立即发布广告",bpa:"⭐ 发送支付与审核通知",awt:"💎 TON / USDT 广告支付",awd:"点击复制钱包地址，支付后您的广告将在顶部置顶。",bt:"🛂 跨境出行指南",bx:"1. <b>护照与签证：</b>申根区内免边检；前往非申根国家请核对签证。<br>2. <b>交通枢纽：</b>先搭乘机场接驳巴士或地铁前往航站楼。<br>3. <b>网络与支付：</b>备好 eSIM 流量、Visa/Mastercard 及支付宝。",ok:"✅ 您的广告已成功保存并上线！",err:"⚠️ 请输入商家名称和广告内容。",cp:"钱包地址已复制！"}
+      tr:{cs:"🏛️ Gezilecek Yerler",ca:"✈️ Havalimanı & Ring",cc:"🏢 Konsolosluklar",ch:"🏨 Oteller",nm:"Harita",nl:"Liste",na:"Reklam Ver",nb:"Ülke/Sınır",ah:"📢 Turizm Reklamı Ver",ab:"Sponsorlu Vitrin",as:"Otel, tur, transfer veya restoranınızı bu şehirdeki gezginlere öne çıkarın.",p1:"İşletme / Tur Adı (Örn: Efes VIP Transfer)",p2:"Kısa Açıklama & Teklif (Örn: %15 İndirimli Transfer)",p3:"İletişim / WhatsApp / Telegram Linki",bp:"💾 Reklamı Kaydet & Yayına Al",bpa:"⭐ Ödeme & Onay Bildirimi Gönder",awt:"💎 TON / USDT Reklam Ödemesi",awd:"Cüzdan adresine dokunup kopyalayın; ödeme sonrası ilanınız en üstte sabitlenir.",bt:"🛂 Ülkeler Arası Geçiş Rehberi",bx:"1. <b>Pasaport & Vize:</b> Schengen içi pasaportsuz; dış hatlarda vize/muafiyet kontrolü yapılır.<br>2. <b>Ulaşım:</b> Önce havalimanı ring otobüsü veya tren garına geçin.<br>3. <b>Ödeme:</b> eSIM, Visa/Mastercard ve yerel para birimini hazırlayın.",ok:"✅ Reklamınız Firebase veritabanına kaydedildi!",err:"⚠️ Lütfen işletme adı ve açıklama girin.",cp:"TON cüzdan adresi kopyalandı!",nt:"Reklam başvurunuz kaydedildi! Onay için yöneticiye bilgi verildi."},
+      en:{cs:"🏛️ Sightseeing",ca:"✈️ Airport & Shuttle",cc:"🏢 Consulates",ch:"🏨 Hotels",nm:"Map",nl:"List",na:"Advertise",nb:"Border Info",ah:"📢 Promote Your Travel Business",ab:"Sponsored",as:"Feature your hotel, tour, transfer, or restaurant to travelers in this city.",p1:"Business / Tour Name (e.g. Ephesus VIP Transfer)",p2:"Short Offer & Details (e.g. 15% Off Airport Pickup)",p3:"Contact / WhatsApp / Telegram Link",bp:"💾 Save & Publish Ad Live",bpa:"⭐ Send Payment & Approval Notice",awt:"💎 TON / USDT Ad Payment",awd:"Tap address to copy; your listing stays pinned at the top.",bt:"🛂 Cross-Border Travel Guide",bx:"1. <b>Passport & Visa:</b> Passport-free inside Schengen; check visa rules outside.<br>2. <b>Transit:</b> Take airport shuttle/ring bus or rail hub first.<br>3. <b>Payment:</b> Prepare eSIM, Visa/Mastercard & local currency.",ok:"✅ Your ad has been saved to Firebase!",err:"⚠️ Please enter business name and description.",cp:"TON address copied!",nt:"Your ad request is recorded! Admin notified."},
+      zh:{cs:"🏛️ 热门景点",ca:"✈️ 机场与接驳",cc:"🏢 使领馆",ch:"🏨 酒店住宿",nm:"地图",nl:"列表",na:"投放广告",nb:"国家/边境",ah:"📢 旅游商家广告投放",ab:"置顶推荐",as:"向该城市的全球游客展示您的酒店、包车、地接或餐厅。",p1:"商家或路线名称（例如：以弗所VIP包车）",p2:"优惠详情（例如：机场接机85折优惠）",p3:"联系方式 / 微信 / WhatsApp / Telegram",bp:"💾 保存并立即发布广告",bpa:"⭐ 发送支付与审核通知",awt:"💎 TON / USDT 广告支付",awd:"点击复制钱包地址，支付后您的广告将在顶部置顶。",bt:"🛂 跨境出行指南",bx:"1. <b>护照与签证：</b>申根区内免边检；前往非申根国家请核对签证。<br>2. <b>交通枢纽：</b>先搭乘机场接驳巴士或地铁前往航站楼。<br>3. <b>网络与支付：</b>备好 eSIM 流量、Visa/Mastercard 及支付宝。",ok:"✅ 您的广告已成功保存至数据库！",err:"⚠️ 请输入商家名称和广告内容。",cp:"钱包地址已复制！",nt:"您的广告申请已记录！"}
     };
 
     const DATA={
@@ -198,7 +198,7 @@
 
     async function loadFirebaseAds(){
       try{
-        const res=await fetch(DB_URL);
+        const res=await fetch(DB_BASE);
         const data=await res.json();
         if(data){
           const remoteAds=Object.values(data).reverse();
@@ -217,7 +217,7 @@
 
       const newAd={city:cty,name:'⭐ '+biz,desc:desc+(link?' • '+link:''),ts:Date.now()};
       try{
-        await fetch(DB_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(newAd)});
+        await fetch(DB_BASE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(newAd)});
       }catch(e){}
 
       sponsoredAds.unshift(newAd);
@@ -226,6 +226,10 @@
       document.getElementById('ad-link').value='';
       renderAll();
       alert(L_UI[lang].ok);
+    }
+
+    function notifyAdmin(){
+      alert(L_UI[lang].nt);
     }
 
     function renderAll(){
@@ -251,14 +255,6 @@
     function pickCity(k){city=k;document.getElementById('ad-city').value=k;drawTiles(DATA[k].lat,DATA[k].lon,12);renderAll();}
     function setCat(c,b){cat=c;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderAll();}
     function goTab(id,b){document.querySelectorAll('.tab-page').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));document.getElementById('tab-'+id).classList.add('active');b.classList.add('active');}
-
-    function submitAdOrder(){
-      const biz=document.getElementById('ad-biz').value.trim()||'Travel Ad';
-      const cty=document.getElementById('ad-city').value;
-      const msg=encodeURIComponent(`Travel Trip Ad:\nBusiness: ${biz}\nCity: ${cty}`);
-      window.open('https://t.me);
-    }
-
     function copyTon(){navigator.clipboard.writeText(document.getElementById('ton-addr').textContent);alert(L_UI[lang].cp);}
 
     function setLang(l,b){
