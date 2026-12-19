@@ -27,7 +27,6 @@
     }
     .lang-btn.active { background: var(--accent); color: #042f2e; border-color: var(--accent); }
 
-    /* Global Search Bar */
     .search-bar {
       padding: 8px 12px; background: #0b1120; border-bottom: 1px solid var(--border);
       display: flex; gap: 6px;
@@ -41,7 +40,6 @@
       border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer;
     }
 
-    /* Category Filters */
     .filter-bar {
       padding: 8px 12px; background: var(--card); border-bottom: 1px solid var(--border);
       display: flex; gap: 6px; overflow-x: auto; white-space: nowrap;
@@ -60,7 +58,7 @@
     main { flex: 1; overflow-y: auto; position: relative; padding-bottom: 64px; }
     .tab-page { display: none; height: 100%; }
     .tab-page.active { display: block; }
-    #map { width: 100%; height: calc(100vh - 210px); z-index: 1; }
+    #map { width: 100%; height: calc(100vh - 205px); z-index: 1; background: #1e293b; }
 
     .container { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
@@ -109,7 +107,6 @@
   </div>
 
   <main>
-    <!-- 1. KÜRESEL HARİTA & KATEGORİ TARAMA -->
     <div id="tab-map" class="tab-page active">
       <div class="filter-bar">
         <button class="chip active" onclick="fetchCategory('sights', this)" data-i18n="fSights">🏛️ Görülecek Yerler</button>
@@ -124,7 +121,6 @@
       <div id="map"></div>
     </div>
 
-    <!-- 2. ÜLKE BİLGİSİ & SINIR GEÇİŞ REHBERİ -->
     <div id="tab-country" class="tab-page">
       <div class="container">
         <div class="card">
@@ -146,17 +142,15 @@
       </div>
     </div>
 
-    <!-- 3. ACİL DURUM & KONSOLOSLUK LİSTESİ -->
     <div id="tab-list" class="tab-page">
       <div class="container" id="results-list">
         <div class="card">
           <div class="card-title"><span>📋 Bulunan Noktalar</span></div>
-          <p>Harita sekmesinde seçtiğiniz kategoriye (Konsolosluk, Havalimanı/Ring, Otel veya Gezi Noktaları) ait adres ve telefon detayları burada listelenir.</p>
+          <p>Harita sekmesinde seçtiğiniz kategoriye ait adres ve telefon detayları burada listelenir.</p>
         </div>
       </div>
     </div>
 
-    <!-- 4. ÜCRETSİZ & BAĞIŞ -->
     <div id="tab-donate" class="tab-page">
       <div class="container">
         <div class="card">
@@ -164,7 +158,7 @@
           <p data-i18n="donDesc">Dünya çapında tüm konsolosluk, havalimanı, ring hattı, otel ve gezi noktası verileri ücretsiz sunulmaktadır. Dilerseniz gönüllü bağış ile destek olabilirsiniz.</p>
           <button class="donate-btn btn-stars" onclick="donateStars()">⭐ Telegram Stars ile Destek Ol</button>
           <button class="donate-btn btn-ton" onclick="copyWallet()">💎 TON / USDT Cüzdan Adresini Kopyala</button>
-          <div class="wallet-box" id="ton-address">UQBurayaKendiTONCuzdanAdresiniziYazin00000000</div>
+          <div class="wallet-box" id="ton-address">UQBfR_KjgkFwKSoKjBsVhJegxiACFW84YP8838Sj7bjTv9WF</div>
         </div>
       </div>
     </div>
@@ -200,7 +194,6 @@
     }).addTo(map);
     const markersLayer = L.layerGroup().addTo(map);
 
-    // Dünyadaki Herhangi Bir Şehri/Ülkeyi Arama (Nominatim + REST Countries)
     async function searchGlobalPlace() {
       const q = document.getElementById('city-input').value.trim();
       if (!q) return;
@@ -221,11 +214,10 @@
         if (countryCode) loadCountryInfo(countryCode);
         fetchCategory(currentCategory);
       } catch (e) {
-        document.getElementById('scan-count').textContent = "⚠️ Arama hatası";
+        document.getElementById('scan-count').textContent = "⚠️ Bağlantı hatası";
       }
     }
 
-    // Seçilen Ülkenin Para Birimi, Dili ve Sınır Komşularını Getirme (Ücretsiz)
     async function loadCountryInfo(code) {
       try {
         const res = await fetch(`https://restcountries.com{code}`);
@@ -245,7 +237,6 @@
       } catch (e) {}
     }
 
-    // Harita Merkezindeki Konsolosluk, Havalimanı/Ring, Otel ve Gezi Noktalarını Çekme
     async function fetchCategory(cat, btnEl) {
       currentCategory = cat;
       if (btnEl) {
@@ -345,7 +336,6 @@
       });
     }
 
-    // Başlangıçta İzmir verilerini yükle
     loadCountryInfo('TR');
     fetchCategory('sights');
   </script>
