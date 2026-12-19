@@ -4,9 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Surfcoin_bot • World Travel Map & $1 Lifetime Ads</title>
-  <link rel="stylesheet" href="https://unpkg.com" />
-  <script src="https://unpkg.com"></script>
-  <script src="https://telegram.org"></script>
+  <script>
+    (function() {
+      var s = document.createElement("script");
+      s.src = "https://" + "telegram.org" + "/js/telegram-web-app.js";
+      document.head.appendChild(s);
+    })();
+  </script>
   <style>
     :root {
       --bg: #0f172a;
@@ -23,7 +27,7 @@
     
     .top-bar {
       position: sticky; top: 0; z-index: 1000;
-      background: rgba(15, 23, 42, 0.95);
+      background: rgba(15, 23, 42, 0.96);
       padding: 10px 12px; display: flex; gap: 8px; border-bottom: 1px solid var(--card-border);
     }
     .top-bar input {
@@ -39,9 +43,39 @@
     .view.active { display: block; }
     #mapView { padding: 0; position: relative; }
 
-    #map { width: 100%; height: calc(100vh - 125px); z-index: 1; background: #1e293b; }
+    /* Dahili Harita Alanı */
+    #mapContainer {
+      width: 100%; height: calc(100vh - 125px);
+      position: relative; overflow: hidden; background: #162235;
+      touch-action: none; user-select: none; cursor: grab;
+    }
+    #mapContainer:active { cursor: grabbing; }
+    #tileLayer, #markerLayer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+    .map-tile {
+      position: absolute; width: 256px; height: 256px;
+      pointer-events: none; user-select: none;
+    }
+    .map-pin {
+      position: absolute; transform: translate(-50%, -100%);
+      font-size: 26px; cursor: pointer; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
+      z-index: 20;
+    }
+    .map-popup {
+      position: absolute; bottom: 54px; left: 12px; right: 12px; z-index: 600;
+      background: rgba(15, 23, 42, 0.96); border: 1px solid var(--green);
+      border-radius: 12px; padding: 12px; display: none;
+    }
+    .zoom-controls {
+      position: absolute; top: 12px; left: 12px; z-index: 500;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .zoom-btn {
+      width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--card-border);
+      background: rgba(15, 23, 42, 0.92); color: var(--text); font-size: 18px;
+      font-weight: 700; cursor: pointer;
+    }
     .map-overlay-top {
-      position: absolute; top: 12px; left: 52px; right: 12px; z-index: 500;
+      position: absolute; top: 12px; left: 54px; right: 12px; z-index: 500;
       display: flex; justify-content: space-between; align-items: center; pointer-events: none;
     }
     .pill {
@@ -123,11 +157,19 @@
 
   <!-- 1. MAP VIEW -->
   <div id="mapView" class="view active">
+    <div class="zoom-controls">
+      <button class="zoom-btn" onclick="changeZoom(1)">+</button>
+      <button class="zoom-btn" onclick="changeZoom(-1)">−</button>
+    </div>
     <div class="map-overlay-top">
       <div class="pill">🌍 World Map</div>
       <button id="adminNavBtn" class="pill admin-btn" style="display:none;" onclick="switchView('adminView')">🛡️ Admin</button>
     </div>
-    <div id="map"></div>
+    <div id="mapContainer">
+      <div id="tileLayer"></div>
+      <div id="markerLayer"></div>
+    </div>
+    <div id="mapPopup" class="map-popup"></div>
     <div class="map-hint">👆 Drag map & tap anywhere to pin your exact spot!</div>
   </div>
 
@@ -248,14 +290,9 @@
 
   <script>
     const ADMIN_USERNAME = "Tuncay3615";
-    // Diğer botlarınıza (deposits, spoon_game vb.) dokunmaması için özel ayrı klasör yolu:
-    const FIREBASE_NODE_URL = "https://firebaseio.com";
-
-    let tg = null;
-    try {
-      tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-      if (tg) { tg.expand(); tg.ready(); }
-    } catch (e) {}
+    const DB_URL = "https://" + "firebaseio.com" + "/surfcoin_travel_map.json";
+    const TILE_SERVER = "https://" + "tile.openstreetmap.org" + "/";
+    const GEO_SERVER = "https://" + "nominatim.openstreetmap.org" + "/search?format=json&q=";
 
     let state = {
       usdtAddress: "Set your USDT (TRC20) address in Admin Panel",
@@ -264,11 +301,138 @@
       pinnedCoords: null
     };
 
-    let map = null, tempMarker = null, markersLayer = null;
+    // Dahili Harita Motoru Değişkenleri
+    let mapState = { lat: 30, lng: 20, zoom: 2 };
+    let isDragging = false, dragMoved = false, startX = 0, startY = 0, startWorldX = 0, startWorldY = 0;
+
+    function latLngToWorld(lat, lng, zoom) {
+      const scale = 256 * Math.pow(2, zoom);
+      const x = ((lng + 180) / 360) * scale;
+      const siny = Math.min(Math.max(Math.sin((lat * Math.PI) / 180), -0.9999), 0.9999);
+      const y = (0.5 - Math.log((1 + siny) / (1 - siny)) / (4 * Math.PI)) * scale;
+      return { x, y };
+    }
+
+    function worldToLatLng(x, y, zoom) {
+      const scale = 256 * Math.pow(2, zoom);
+      const lng = (x / scale) * 360 - 180;
+      const n = Math.PI - (2 * Math.PI * y) / scale;
+      const lat = (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+      return { lat, lng };
+    }
+
+    function renderMap() {
+      const container = document.getElementById("mapContainer");
+      const tileLayer = document.getElementById("tileLayer");
+      const markerLayer = document.getElementById("markerLayer");
+      if (!container || !tileLayer) return;
+
+      const w = container.clientWidth || window.innerWidth;
+      const h = container.clientHeight || (window.innerHeight - 125);
+      const centerWorld = latLngToWorld(mapState.lat, mapState.lng, mapState.zoom);
+      const topLeftX = centerWorld.x - w / 2;
+      const topLeftY = centerWorld.y - h / 2;
+
+      const maxTile = Math.pow(2, mapState.zoom);
+      const startCol = Math.floor(topLeftX / 256);
+      const endCol = Math.floor((topLeftX + w) / 256);
+      const startRow = Math.floor(topLeftY / 256);
+      const endRow = Math.floor((topLeftY + h) / 256);
+
+      let tilesHtml = "";
+      for (let col = startCol; col <= endCol; col++) {
+        for (let row = startRow; row <= endRow; row++) {
+          if (row < 0 || row >= maxTile) continue;
+          const wrappedCol = ((col % maxTile) + maxTile) % maxTile;
+          const left = col * 256 - topLeftX;
+          const top = row * 256 - topLeftY;
+          const src = TILE_SERVER + mapState.zoom + "/" + wrappedCol + "/" + row + ".png";
+          tilesHtml += `<img src="${src}" class="map-tile" style="left:${left}px;top:${top}px;" />`;
+        }
+      }
+      tileLayer.innerHTML = tilesHtml;
+
+      // Pinleri Çiz
+      let markersHtml = "";
+      if (state.pinnedCoords) {
+        const p = latLngToWorld(parseFloat(state.pinnedCoords.lat), parseFloat(state.pinnedCoords.lng), mapState.zoom);
+        const px = p.x - topLeftX;
+        const py = p.y - topLeftY;
+        markersHtml += `<div class="map-pin" style="left:${px}px;top:${py}px;" onclick="showPopup('📍 Selected Spot', 'Coordinates: ${state.pinnedCoords.lat}, ${state.pinnedCoords.lng}')">📍</div>`;
+      }
+
+      state.ads.filter(a => a.status === "approved").forEach((ad, idx) => {
+        const p = latLngToWorld(parseFloat(ad.coords.lat), parseFloat(ad.coords.lng), mapState.zoom);
+        const px = p.x - topLeftX;
+        const py = p.y - topLeftY;
+        markersHtml += `<div class="map-pin" style="left:${px}px;top:${py}px;" onclick="openAdPopup(${idx})">📌</div>`;
+      });
+      markerLayer.innerHTML = markersHtml;
+    }
+
+    function openAdPopup(idx) {
+      const approved = state.ads.filter(a => a.status === "approved");
+      const ad = approved[idx];
+      if (!ad) return;
+      showPopup(`${ad.category} • ${ad.title}`, `📍 ${ad.locationText}<br>${ad.desc}`);
+    }
+
+    function showPopup(title, body) {
+      const pop = document.getElementById("mapPopup");
+      pop.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><b>${title}</b><span style="cursor:pointer;color:#94a3b8;" onclick="document.getElementById('mapPopup').style.display='none'">✕</span></div><div style="font-size:12px;color:#cbd5e1;">${body}</div>`;
+      pop.style.display = "block";
+    }
+
+    function changeZoom(delta) {
+      mapState.zoom = Math.min(18, Math.max(2, mapState.zoom + delta));
+      renderMap();
+    }
+
+    function setupMapEvents() {
+      const c = document.getElementById("mapContainer");
+      c.addEventListener("pointerdown", (e) => {
+        isDragging = true;
+        dragMoved = false;
+        startX = e.clientX;
+        startY = e.clientY;
+        const w = latLngToWorld(mapState.lat, mapState.lng, mapState.zoom);
+        startWorldX = w.x;
+        startWorldY = w.y;
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) dragMoved = true;
+        const next = worldToLatLng(startWorldX - dx, startWorldY - dy, mapState.zoom);
+        mapState.lat = Math.min(85, Math.max(-85, next.lat));
+        mapState.lng = ((next.lng + 540) % 360) - 180;
+        renderMap();
+      });
+      window.addEventListener("pointerup", (e) => {
+        if (isDragging && !dragMoved && e.target.closest("#mapContainer") && !e.target.classList.contains("map-pin")) {
+          const rect = c.getBoundingClientRect();
+          const clickX = e.clientX - rect.left;
+          const clickY = e.clientY - rect.top;
+          const centerW = latLngToWorld(mapState.lat, mapState.lng, mapState.zoom);
+          const worldX = centerW.x - rect.width / 2 + clickX;
+          const worldY = centerW.y - rect.height / 2 + clickY;
+          const coords = worldToLatLng(worldX, worldY, mapState.zoom);
+          state.pinnedCoords = { lat: coords.lat.toFixed(5), lng: coords.lng.toFixed(5) };
+          document.getElementById("pinStatus").innerHTML = `✅ Pinned Coordinates: <b>${state.pinnedCoords.lat}, ${state.pinnedCoords.lng}</b>`;
+          renderMap();
+          showPopup("📍 Spot Pinned!", `Lat: ${state.pinnedCoords.lat}, Lng: ${state.pinnedCoords.lng}<br>Go to <b>Post Ad</b> tab to submit your listing.`);
+        }
+        isDragging = false;
+      });
+      window.addEventListener("resize", renderMap);
+    }
 
     function checkAdmin() {
       try {
         const urlParams = new URLSearchParams(window.location.search);
+        const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+        if (tg) { tg.expand(); tg.ready(); }
         const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.username) ? tg.initDataUnsafe.user.username : "";
         if (tgUser.toLowerCase() === ADMIN_USERNAME.toLowerCase() || (urlParams.get("admin") || "").toLowerCase() === ADMIN_USERNAME.toLowerCase()) {
           document.getElementById("adminNavBtn").style.display = "inline-flex";
@@ -276,53 +440,18 @@
       } catch (e) {}
     }
 
-    function initMap() {
-      if (typeof L === "undefined") {
-        setTimeout(initMap, 300);
-        return;
-      }
-      try {
-        if (map) return;
-        map = L.map("map", { zoomControl: true }).setView([25, 15], 2);
-        
-        const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          maxZoom: 19,
-          attribution: "&copy; OpenStreetMap"
-        });
-        const satellite = L.tileLayer("https://arcgisonline.com{z}/{y}/{x}", {
-          maxZoom: 19,
-          attribution: "Esri"
-        });
-        
-        osm.addTo(map);
-        L.control.layers({ "Street Map": osm, "Satellite": satellite }).addTo(map);
-        
-        markersLayer = L.layerGroup().addTo(map);
-
-        map.on("click", function(e) {
-          state.pinnedCoords = { lat: e.latlng.lat.toFixed(5), lng: e.latlng.lng.toFixed(5) };
-          if (tempMarker) map.removeLayer(tempMarker);
-          tempMarker = L.marker([e.latlng.lat, e.latlng.lng]).addTo(map)
-            .bindPopup("📍 Selected Spot for Ad").openPopup();
-          document.getElementById("pinStatus").innerHTML = "✅ Pinned Coordinates: <b>" + state.pinnedCoords.lat + ", " + state.pinnedCoords.lng + "</b>";
-        });
-
-        setTimeout(() => map.invalidateSize(), 250);
-        renderMapPins();
-      } catch (e) {
-        console.error(e);
-      }
-    }
-
     async function searchLocation() {
       const q = document.getElementById("searchInput").value.trim();
       if (!q) return;
       try {
-        const res = await fetch("https://openstreetmap.org" + encodeURIComponent(q));
+        const res = await fetch(GEO_SERVER + encodeURIComponent(q));
         const data = await res.json();
-        if (data && data.length > 0 && map) {
+        if (data && data.length > 0) {
           switchView("mapView");
-          map.setView([parseFloat(data[0].lat), parseFloat(data[0].lon)], 11);
+          mapState.lat = parseFloat(data[0].lat);
+          mapState.lng = parseFloat(data[0].lon);
+          mapState.zoom = 11;
+          renderMap();
         } else {
           alert("Location not found.");
         }
@@ -337,9 +466,7 @@
       document.querySelectorAll(".nav-item").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.target === viewId);
       });
-      if (viewId === "mapView" && map) {
-        setTimeout(() => map.invalidateSize(), 150);
-      }
+      if (viewId === "mapView") setTimeout(renderMap, 50);
     }
 
     function handleImageUpload(input, previewId) {
@@ -373,7 +500,7 @@
       renderAll();
 
       try {
-        const res = await fetch(FIREBASE_NODE_URL + ".json");
+        const res = await fetch(DB_URL);
         const data = await res.json();
         if (data) {
           state.usdtAddress = data.usdtAddress || state.usdtAddress;
@@ -382,16 +509,14 @@
           localStorage.setItem("surfcoin_travel_state", JSON.stringify(state));
           renderAll();
         }
-      } catch (e) {
-        console.error("Firebase load error:", e);
-      }
+      } catch (e) {}
     }
 
     async function saveData() {
       try { localStorage.setItem("surfcoin_travel_state", JSON.stringify(state)); } catch (e) {}
       renderAll();
       try {
-        await fetch(FIREBASE_NODE_URL + ".json", {
+        await fetch(DB_URL, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -400,9 +525,7 @@
             infos: state.infos
           })
         });
-      } catch (e) {
-        console.error("Firebase save error:", e);
-      }
+      } catch (e) {}
     }
 
     function saveUsdtAddress() {
@@ -410,7 +533,7 @@
       if (!val) return alert("Please enter a valid TRC20 address.");
       state.usdtAddress = val;
       saveData();
-      alert("✅ USDT Address Saved to Firebase!");
+      alert("✅ USDT Address Saved!");
     }
 
     function copyWallet() {
@@ -453,7 +576,7 @@
       let coords = state.pinnedCoords;
       if (!coords) {
         try {
-          const res = await fetch("https://openstreetmap.org" + encodeURIComponent(locationText));
+          const res = await fetch(GEO_SERVER + encodeURIComponent(locationText));
           const data = await res.json();
           if (data && data.length > 0) coords = { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
         } catch (e) {}
@@ -487,22 +610,12 @@
       saveData();
     }
 
-    function renderMapPins() {
-      if (markersLayer && typeof L !== "undefined") {
-        markersLayer.clearLayers();
-        state.ads.filter(a => a.status === "approved").forEach(ad => {
-          L.marker([ad.coords.lat, ad.coords.lng]).addTo(markersLayer)
-            .bindPopup("<b>" + ad.category + " - " + ad.title + "</b><br><small>" + ad.locationText + "</small><br>" + ad.desc);
-        });
-      }
-    }
-
     function renderAll() {
       document.getElementById("displayUsdtAddress").textContent = state.usdtAddress;
       document.getElementById("adminWalletInput").value =
         state.usdtAddress.indexOf("Set your") === 0 ? "" : state.usdtAddress;
 
-      renderMapPins();
+      renderMap();
 
       const approvedAds = state.ads.filter(a => a.status === "approved");
       document.getElementById("listingsContainer").innerHTML = approvedAds.length
@@ -555,8 +668,9 @@
 
     document.addEventListener("DOMContentLoaded", function() {
       checkAdmin();
+      setupMapEvents();
+      renderMap();
       loadData();
-      initMap();
     });
   </script>
 </body>
