@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Surfcoin_bot • World Travel Map & $1 Lifetime Ads</title>
-  <link rel="stylesheet" href="https://cloudflare.com" />
-  <script src="https://cloudflare.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com" />
+  <script src="https://unpkg.com"></script>
   <script src="https://telegram.org"></script>
   <style>
     :root {
@@ -41,7 +41,7 @@
 
     #map { width: 100%; height: calc(100vh - 125px); z-index: 1; background: #1e293b; }
     .map-overlay-top {
-      position: absolute; top: 12px; left: 50px; right: 12px; z-index: 500;
+      position: absolute; top: 12px; left: 52px; right: 12px; z-index: 500;
       display: flex; justify-content: space-between; align-items: center; pointer-events: none;
     }
     .pill {
@@ -248,7 +248,8 @@
 
   <script>
     const ADMIN_USERNAME = "Tuncay3615";
-    const FIREBASE_DB_URL = "";
+    // Diğer botlarınıza (deposits, spoon_game vb.) dokunmaması için özel ayrı klasör yolu:
+    const FIREBASE_NODE_URL = "https://firebaseio.com";
 
     let tg = null;
     try {
@@ -276,19 +277,25 @@
     }
 
     function initMap() {
+      if (typeof L === "undefined") {
+        setTimeout(initMap, 300);
+        return;
+      }
       try {
-        if (typeof L === "undefined") return;
+        if (map) return;
         map = L.map("map", { zoomControl: true }).setView([25, 15], 2);
         
-        const streets = L.tileLayer("https://arcgisonline.com{z}/{y}/{x}", {
-          attribution: "Esri"
+        const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: "&copy; OpenStreetMap"
         });
         const satellite = L.tileLayer("https://arcgisonline.com{z}/{y}/{x}", {
+          maxZoom: 19,
           attribution: "Esri"
         });
         
-        streets.addTo(map);
-        L.control.layers({ "Map": streets, "Satellite": satellite }).addTo(map);
+        osm.addTo(map);
+        L.control.layers({ "Street Map": osm, "Satellite": satellite }).addTo(map);
         
         markersLayer = L.layerGroup().addTo(map);
 
@@ -299,6 +306,9 @@
             .bindPopup("📍 Selected Spot for Ad").openPopup();
           document.getElementById("pinStatus").innerHTML = "✅ Pinned Coordinates: <b>" + state.pinnedCoords.lat + ", " + state.pinnedCoords.lng + "</b>";
         });
+
+        setTimeout(() => map.invalidateSize(), 250);
+        renderMapPins();
       } catch (e) {
         console.error(e);
       }
@@ -340,12 +350,12 @@
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement("canvas");
-          const maxW = 700;
+          const maxW = 600;
           const scale = Math.min(1, maxW / img.width);
           canvas.width = img.width * scale;
           canvas.height = img.height * scale;
           canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          const compressed = canvas.toDataURL("image/jpeg", 0.7);
+          const compressed = canvas.toDataURL("image/jpeg", 0.65);
           const previewEl = document.getElementById(previewId);
           previewEl.src = compressed;
           previewEl.style.display = "block";
@@ -357,38 +367,42 @@
 
     async function loadData() {
       try {
-        const saved = JSON.parse(localStorage.getItem("surfcoin_state") || "null");
+        const saved = JSON.parse(localStorage.getItem("surfcoin_travel_state") || "null");
         if (saved) state = Object.assign(state, saved);
       } catch (e) {}
-
-      if (FIREBASE_DB_URL) {
-        try {
-          const cleanUrl = FIREBASE_DB_URL.replace(/\/$/, "");
-          const res = await fetch(cleanUrl + "/surfcoin.json");
-          const data = await res.json();
-          if (data) {
-            state.usdtAddress = data.usdtAddress || state.usdtAddress;
-            state.ads = data.ads ? Object.values(data.ads) : [];
-            state.infos = data.infos ? Object.values(data.infos) : [];
-          }
-        } catch (e) {}
-      }
       renderAll();
+
+      try {
+        const res = await fetch(FIREBASE_NODE_URL + ".json");
+        const data = await res.json();
+        if (data) {
+          state.usdtAddress = data.usdtAddress || state.usdtAddress;
+          state.ads = data.ads ? (Array.isArray(data.ads) ? data.ads.filter(Boolean) : Object.values(data.ads)) : [];
+          state.infos = data.infos ? (Array.isArray(data.infos) ? data.infos.filter(Boolean) : Object.values(data.infos)) : [];
+          localStorage.setItem("surfcoin_travel_state", JSON.stringify(state));
+          renderAll();
+        }
+      } catch (e) {
+        console.error("Firebase load error:", e);
+      }
     }
 
     async function saveData() {
-      try { localStorage.setItem("surfcoin_state", JSON.stringify(state)); } catch (e) {}
-      if (FIREBASE_DB_URL) {
-        try {
-          const cleanUrl = FIREBASE_DB_URL.replace(/\/$/, "");
-          await fetch(cleanUrl + "/surfcoin.json", {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(state)
-          });
-        } catch (e) {}
-      }
+      try { localStorage.setItem("surfcoin_travel_state", JSON.stringify(state)); } catch (e) {}
       renderAll();
+      try {
+        await fetch(FIREBASE_NODE_URL + ".json", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            usdtAddress: state.usdtAddress,
+            ads: state.ads,
+            infos: state.infos
+          })
+        });
+      } catch (e) {
+        console.error("Firebase save error:", e);
+      }
     }
 
     function saveUsdtAddress() {
@@ -396,7 +410,7 @@
       if (!val) return alert("Please enter a valid TRC20 address.");
       state.usdtAddress = val;
       saveData();
-      alert("✅ USDT Address Updated!");
+      alert("✅ USDT Address Saved to Firebase!");
     }
 
     function copyWallet() {
@@ -473,11 +487,7 @@
       saveData();
     }
 
-    function renderAll() {
-      document.getElementById("displayUsdtAddress").textContent = state.usdtAddress;
-      document.getElementById("adminWalletInput").value =
-        state.usdtAddress.indexOf("Set your") === 0 ? "" : state.usdtAddress;
-
+    function renderMapPins() {
       if (markersLayer && typeof L !== "undefined") {
         markersLayer.clearLayers();
         state.ads.filter(a => a.status === "approved").forEach(ad => {
@@ -485,6 +495,14 @@
             .bindPopup("<b>" + ad.category + " - " + ad.title + "</b><br><small>" + ad.locationText + "</small><br>" + ad.desc);
         });
       }
+    }
+
+    function renderAll() {
+      document.getElementById("displayUsdtAddress").textContent = state.usdtAddress;
+      document.getElementById("adminWalletInput").value =
+        state.usdtAddress.indexOf("Set your") === 0 ? "" : state.usdtAddress;
+
+      renderMapPins();
 
       const approvedAds = state.ads.filter(a => a.status === "approved");
       document.getElementById("listingsContainer").innerHTML = approvedAds.length
