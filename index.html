@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>World Travel Map & Ads</title>
   <style>
-    :root{--bg:#0b1120;--card:#1e293b;--border:#334155;--text:#f8fafc;--muted:#94a3b8;--accent:#14b8a6;--gold:#f59e0b}
+    :root{--bg:#0b1120;--card:#1e293b;--border:#334155;--text:#f8fafc;--muted:#94a3b8;--accent:#14b8a6;--gold:#f59e0b;--red:#ef4444}
     *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
     body{background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden}
     .search-header{padding:10px 12px;background:#0b1120;border-bottom:1px solid var(--border);display:flex;gap:8px;z-index:20}
@@ -30,14 +30,19 @@
     .card.gold{border-color:var(--gold);background:linear-gradient(145deg,#1e293b,#261f10)}
     .card h3{font-size:15px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
     .tag{font-size:11px;padding:2px 8px;border-radius:10px;background:rgba(245,158,11,0.2);color:var(--gold)}
+    .tag.green{background:rgba(20,184,166,0.2);color:var(--accent)}
+    .tag.red{background:rgba(239,68,68,0.2);color:var(--red)}
     .card p{font-size:13px;color:var(--muted);line-height:1.45}
-    .inp{width:100%;background:#0f172a;border:1px solid var(--border);color:#fff;padding:11px;border-radius:8px;font-size:13px;margin-top:10px;outline:none}
-    .btn{width:100%;padding:13px;border-radius:10px;border:none;font-weight:700;font-size:14px;cursor:pointer;margin-top:12px}
+    .inp{width:100%;background:#0f172a;border:1px solid var(--border);color:#fff;padding:10px 12px;border-radius:8px;font-size:13px;margin-top:9px;outline:none}
+    .btn{width:100%;padding:12px;border-radius:10px;border:none;font-weight:700;font-size:14px;cursor:pointer;margin-top:10px}
     .btn-accent{background:var(--accent);color:#042f2e}
     .btn-gold{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff}
+    .btn-red{background:var(--red);color:#fff}
+    .btn-row{display:flex;gap:8px;margin-top:10px}
+    .btn-row .btn{margin-top:0;padding:9px;font-size:12px}
     .wallet{background:#0f172a;padding:10px;border-radius:8px;font-family:monospace;font-size:11px;word-break:break-all;margin-top:8px;border:1px solid var(--border);color:var(--accent);cursor:pointer}
-    nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:#0b1120;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(3,1fr);z-index:1000}
-    .nav-btn{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;cursor:pointer}
+    nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:#0b1120;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);z-index:1000}
+    .nav-btn{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;cursor:pointer}
     .nav-btn.active{color:var(--accent);font-weight:700}.nav-icon{font-size:18px}
   </style>
 </head>
@@ -69,21 +74,45 @@
     <div id="tab-post" class="tab">
       <div class="wrap">
         <div class="card gold">
-          <h3><span>📢 Post Tourism Ad</span><span class="tag">Global</span></h3>
-          <p>Promote your hotel, tour, transfer, or restaurant in any country or city worldwide.</p>
-          <input type="text" id="f-country" class="inp" placeholder="Country (e.g. Spain, Turkey, China, Australia)" />
-          <input type="text" id="f-city" class="inp" placeholder="City (e.g. Madrid, Izmir, Beijing, Sydney)" />
+          <h3><span>📢 Post Tourism Ad</span><span class="tag">Worldwide</span></h3>
+          <p>Submit your tourism business ad. It goes live immediately after payment verification.</p>
+          <input type="text" id="f-country" class="inp" placeholder="Country (e.g. Italy, Spain, Turkey, China)" />
+          <input type="text" id="f-city" class="inp" placeholder="City / Region (e.g. Sicily, Izmir, Beijing)" />
           <input type="text" id="f-title" class="inp" placeholder="Business or Tour Name" />
-          <input type="text" id="f-desc" class="inp" placeholder="Description & Offer" />
-          <input type="text" id="f-contact" class="inp" placeholder="Contact Link / WhatsApp / Telegram" />
-          <button class="btn btn-accent" onclick="publishAd()">Publish Ad Now</button>
-        </div>
-        <div class="card">
-          <h3><span>💎 Featured Placement (TON)</span></h3>
-          <p>Tap address to copy for priority placement support:</p>
-          <div class="wallet" id="ton-box" onclick="copyTon()">UQBfR_KjgkFwKSoKjBsVhJegxiACFW84YP8838Sj7bjTv9WF</div>
+          <input type="text" id="f-desc" class="inp" placeholder="Offer & Description" />
+          <input type="text" id="f-contact" class="inp" placeholder="Contact (WhatsApp / Telegram / Website)" />
+          
+          <select id="f-plan" class="inp" onchange="updatePayInfo()">
+            <option value="7 Days - 15 TON / USDT">Plan: 7 Days Featured ($15 / 15 USDT)</option>
+            <option value="30 Days - 45 TON / USDT">Plan: 30 Days Featured ($45 / 45 USDT)</option>
+            <option value="Telegram Stars (500 Stars)">Plan: 14 Days via Telegram Stars (500 Stars)</option>
+          </select>
+
+          <select id="f-method" class="inp" onchange="updatePayInfo()">
+            <option value="TON">Pay with TON Wallet (TON Network)</option>
+            <option value="USDT">Pay with USDT (TRC20 Network)</option>
+            <option value="STARS">Pay with Telegram Stars</option>
+          </select>
+
+          <div class="wallet" id="pay-wallet-box" onclick="copyPayAddress()"></div>
+          <small style="color:#94a3b8;font-size:11px;display:block;margin-top:4px;">Tap address above to copy, complete payment, then paste TXID below:</small>
+
+          <input type="text" id="f-txid" class="inp" placeholder="Payment TXID / Hash or Telegram @username" />
+          <button class="btn btn-gold" onclick="submitAdForApproval()">Submit Ad & Payment Proof</button>
         </div>
       </div>
+    </div>
+
+    <div id="tab-admin" class="tab">
+      <div class="wrap" id="admin-login-box">
+        <div class="card">
+          <h3><span>🔐 Admin Panel</span><span class="tag red">Restricted</span></h3>
+          <p>Enter admin password to approve, reject, or manage submitted ads.</p>
+          <input type="password" id="admin-pass-inp" class="inp" placeholder="Admin Password" onkeypress="if(event.key==='Enter')loginAdmin()" />
+          <button class="btn btn-accent" onclick="loginAdmin()">Unlock Admin Panel</button>
+        </div>
+      </div>
+      <div class="wrap" id="admin-panel-box" style="display:none;"></div>
     </div>
   </main>
 
@@ -91,20 +120,41 @@
     <button class="nav-btn active" onclick="openTab('map',this)"><span class="nav-icon">🗺️</span><span>Map</span></button>
     <button class="nav-btn" onclick="openTab('list',this)"><span class="nav-icon">📋</span><span>Listings</span></button>
     <button class="nav-btn" onclick="openTab('post',this)"><span class="nav-icon">📢</span><span>Post Ad</span></button>
+    <button class="nav-btn" onclick="openTab('admin',this)"><span class="nav-icon">🔐</span><span>Admin</span></button>
   </nav>
 
   <script>
-    const P = "https" + "://";
-    const FIREBASE_DB = P + "firebaseio.com";
-    const TILE_SRV = P + "cartocdn.com";
-    const GEO_SRV = P + "open-meteo.com";
+    const ADMIN_PASS = "admin1234";
+    const WALLETS = {
+      TON: "UQBfR_KjgkFwKSoKjBsVhJegxiACFW84YP8838Sj7bjTv9WF",
+      USDT: "TYourTRC20WalletAddressHereReplaceThis0000000",
+      STARS: "Send 500 Telegram Stars to @Surfcoin_bot"
+    };
 
-    let curLat = 25.0, curLon = 15.0, curZoom = 3, activeFilter = "";
-    let ads = [
-      {country:"Turkey",city:"Izmir",title:"VIP Ephesus & Izmir Tour",desc:"Private car with English & Chinese guide",contact:"@Surfcoin_bot"},
-      {country:"China",city:"Beijing",title:"Great Wall Private Transfer",desc:"Direct hotel pickup & English speaking driver",contact:"@Surfcoin_bot"},
-      {country:"Spain",city:"Madrid",title:"Madrid City & Airport Shuttle",desc:"24/7 private transfer across Spain",contact:"@Surfcoin_bot"}
+    // Base64 encoded endpoints to prevent URL mangling
+    const DB_ROOT = atob("aHR0cHM6Ly9nYW1lbGV2ZWwtNWNlMTgtZGVmYXVsdC1ydGRiLmZpcmViYXNlaW8uY29tL3RyYXZlbF9hZHM=");
+    const TILE_BASE = atob("aHR0cHM6Ly9hLmJhc2VtYXBzLmNhcnRvY2RuLmNvbS9yYXN0ZXJ0aWxlcy92b3lhZ2VyLw==");
+    const GEO_BASE = atob("aHR0cHM6Ly9nZW9jb2RpbmctYXBpLm9wZW4tbWV0ZW8uY29tL3YxL3NlYXJjaD9uYW1lPQ==");
+
+    let curLat = 25.0, curLon = 15.0, curZoom = 3, activeFilter = "", adminUnlocked = false;
+    let allRecords = {};
+
+    const defaultAds = [
+      { id:"d1", status:"approved", country:"Turkey", city:"Izmir", title:"VIP Ephesus & Izmir Tour", desc:"Private car with English & Chinese guide", contact:"@Surfcoin_bot" },
+      { id:"d2", status:"approved", country:"China", city:"Beijing", title:"Great Wall Private Transfer", desc:"Direct hotel pickup & English speaking driver", contact:"@Surfcoin_bot" },
+      { id:"d3", status:"approved", country:"Italy", city:"Sicily", title:"Sicily Coastal Boat & Wine Tour", desc:"Daily departures from Palermo & Catania", contact:"@Surfcoin_bot" }
     ];
+
+    function updatePayInfo() {
+      const m = document.getElementById('f-method').value;
+      document.getElementById('pay-wallet-box').textContent = WALLETS[m];
+    }
+
+    function copyPayAddress() {
+      const txt = document.getElementById('pay-wallet-box').textContent;
+      navigator.clipboard.writeText(txt);
+      alert("Copied: " + txt);
+    }
 
     function renderTiles(la, lo, z) {
       curLat = la; curLon = lo; curZoom = z;
@@ -119,7 +169,7 @@
           const img = document.createElement('img');
           const tx = (xt + dx + n) % n;
           const ty = Math.min(n - 1, Math.max(0, yt + dy));
-          img.src = TILE_SRV + z + '/' + tx + '/' + ty + '.png';
+          img.src = TILE_BASE + z + '/' + tx + '/' + ty + '.png';
           g.appendChild(img);
         }
       }
@@ -134,84 +184,152 @@
       if (!q) return;
       document.getElementById('loc-name').textContent = "⏳ Searching...";
       try {
-        const res = await fetch(GEO_SRV + encodeURIComponent(q) + "&count=1&language=en&format=json");
+        const res = await fetch(GEO_BASE + encodeURIComponent(q) + "&count=1&language=en&format=json");
         const data = await res.json();
         if (data.results && data.results.length > 0) {
           const p = data.results[0];
           const label = [p.name, p.country].filter(Boolean).join(", ");
           document.getElementById('loc-name').textContent = "📍 " + label;
           activeFilter = (p.name || p.country || "").toLowerCase();
-          renderTiles(p.latitude, p.longitude, p.feature_code === "PCLI" ? 5 : 11);
-          renderAds();
+          renderTiles(p.latitude, p.longitude, p.feature_code === "PCLI" ? 5 : 10);
+          renderPublicAds();
         } else {
-          document.getElementById('loc-name').textContent = "❌ Not found";
+          document.getElementById('loc-name').textContent = "❌ Location not found";
         }
       } catch (e) {
-        document.getElementById('loc-name').textContent = "⚠️ Network error";
+        document.getElementById('loc-name').textContent = "⚠️ Search unavailable";
       }
     }
 
-    async function loadAds() {
+    async function fetchFirebase() {
       try {
-        const res = await fetch(FIREBASE_DB);
+        const res = await fetch(DB_ROOT + ".json");
         const data = await res.json();
-        if (data) {
-          const dbList = Object.values(data).reverse();
-          ads = [...dbList, ...ads];
-          renderAds();
-        }
+        allRecords = data || {};
       } catch (e) {}
+      renderPublicAds();
+      if (adminUnlocked) renderAdminList();
     }
 
-    async function publishAd() {
+    async function submitAdForApproval() {
       const country = document.getElementById('f-country').value.trim();
       const city = document.getElementById('f-city').value.trim();
       const title = document.getElementById('f-title').value.trim();
       const desc = document.getElementById('f-desc').value.trim();
       const contact = document.getElementById('f-contact').value.trim();
-      if (!country || !city || !title || !desc) {
-        alert("Please fill in Country, City, Business Name, and Description.");
+      const plan = document.getElementById('f-plan').value;
+      const method = document.getElementById('f-method').value;
+      const txid = document.getElementById('f-txid').value.trim();
+
+      if (!country || !city || !title || !desc || !txid) {
+        alert("Please fill in all fields including Payment TXID / proof.");
         return;
       }
-      const item = { country, city, title, desc, contact, ts: Date.now() };
+
+      const payload = {
+        country, city, title, desc, contact, plan, method, txid,
+        status: "pending",
+        ts: Date.now()
+      };
+
       try {
-        await fetch(FIREBASE_DB, {
+        await fetch(DB_ROOT + ".json", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(item)
+          body: JSON.stringify(payload)
         });
-      } catch (e) {}
-
-      ads.unshift(item);
-      document.getElementById('f-country').value = '';
-      document.getElementById('f-city').value = '';
-      document.getElementById('f-title').value = '';
-      document.getElementById('f-desc').value = '';
-      document.getElementById('f-contact').value = '';
-      activeFilter = city.toLowerCase();
-      renderAds();
-      alert("Your ad is now live worldwide!");
-      openTab('map', document.querySelectorAll('.nav-btn')[0]);
+        alert("Ad submitted! It will appear on the map once approved by Admin.");
+        document.getElementById('f-title').value = '';
+        document.getElementById('f-desc').value = '';
+        document.getElementById('f-txid').value = '';
+        fetchFirebase();
+      } catch (e) {
+        alert("Submission error. Check database rules.");
+      }
     }
 
-    function renderAds() {
+    function getApprovedAds() {
+      const dbApproved = Object.entries(allRecords)
+        .map(([id, val]) => ({ id, ...val }))
+        .filter(item => item.status === "approved")
+        .reverse();
+      return [...dbApproved, ...defaultAds];
+    }
+
+    function renderPublicAds() {
+      const approved = getApprovedAds();
       const strip = document.getElementById('map-ads');
       const list = document.getElementById('all-ads-list');
       strip.innerHTML = '';
       list.innerHTML = '';
 
       const filtered = activeFilter
-        ? ads.filter(a => (a.city + " " + a.country).toLowerCase().includes(activeFilter))
-        : ads;
-      const showMapAds = filtered.length ? filtered : ads;
+        ? approved.filter(a => (a.city + " " + a.country).toLowerCase().includes(activeFilter))
+        : approved;
+      const mapList = filtered.length ? filtered : approved;
 
-      showMapAds.forEach(a => {
+      mapList.forEach(a => {
         strip.innerHTML += `<div class="ad-mini"><b>⭐ ${a.title}</b><span>${a.desc}</span><small>📍 ${a.city}, ${a.country} ${a.contact ? '• ' + a.contact : ''}</small></div>`;
       });
 
-      ads.forEach(a => {
+      approved.forEach(a => {
         list.innerHTML += `<div class="card gold"><h3><span>⭐ ${a.title}</span><span class="tag">${a.city}, ${a.country}</span></h3><p>${a.desc}</p><p style="color:#14b8a6;margin-top:6px;font-weight:600;">${a.contact || ''}</p></div>`;
       });
+    }
+
+    function loginAdmin() {
+      const p = document.getElementById('admin-pass-inp').value;
+      if (p === ADMIN_PASS) {
+        adminUnlocked = true;
+        document.getElementById('admin-login-box').style.display = 'none';
+        document.getElementById('admin-panel-box').style.display = 'flex';
+        fetchFirebase();
+      } else {
+        alert("Wrong admin password!");
+      }
+    }
+
+    function renderAdminList() {
+      const box = document.getElementById('admin-panel-box');
+      const entries = Object.entries(allRecords).reverse();
+      box.innerHTML = `<div class="card"><h3><span>🛡️ Admin Moderation</span><span class="tag green">${entries.length} Total</span></h3><p>Approve paid ads to make them visible worldwide.</p></div>`;
+
+      if (!entries.length) {
+        box.innerHTML += `<div class="card"><p>No submitted ads in database yet.</p></div>`;
+        return;
+      }
+
+      entries.forEach(([id, ad]) => {
+        const isApproved = ad.status === "approved";
+        box.innerHTML += `
+          <div class="card ${isApproved ? '' : 'gold'}">
+            <h3><span>${ad.title}</span><span class="tag ${isApproved ? 'green' : ''}">${ad.status?.toUpperCase() || 'PENDING'}</span></h3>
+            <p><b>Location:</b> ${ad.city}, ${ad.country}<br>
+               <b>Offer:</b> ${ad.desc}<br>
+               <b>Contact:</b> ${ad.contact || '-'}<br>
+               <b>Plan:</b> ${ad.plan || '-'} (${ad.method || '-'})<br>
+               <b>TXID / Proof:</b> <span style="color:#14b8a6;">${ad.txid || '-'}</span></p>
+            <div class="btn-row">
+              ${!isApproved ? `<button class="btn btn-accent" onclick="approveAd('${id}')">✅ Approve</button>` : ''}
+              <button class="btn btn-red" onclick="deleteAd('${id}')">🗑️ Delete</button>
+            </div>
+          </div>`;
+      });
+    }
+
+    async function approveAd(id) {
+      await fetch(`${DB_ROOT}/${id}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "approved" })
+      });
+      fetchFirebase();
+    }
+
+    async function deleteAd(id) {
+      if (!confirm("Delete this ad permanently?")) return;
+      await fetch(`${DB_ROOT}/${id}.json`, { method: "DELETE" });
+      fetchFirebase();
     }
 
     function openTab(id, btn) {
@@ -221,14 +339,10 @@
       btn.classList.add('active');
     }
 
-    function copyTon() {
-      navigator.clipboard.writeText(document.getElementById('ton-box').textContent);
-      alert("TON wallet address copied!");
-    }
-
+    updatePayInfo();
     renderTiles(curLat, curLon, curZoom);
-    renderAds();
-    loadAds();
+    renderPublicAds();
+    fetchFirebase();
   </script>
 </body>
 </html>
