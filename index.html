@@ -224,13 +224,6 @@
     let pickingPinMode = false, customLat = null, customLon = null;
     let allRecords = {};
 
-    const defaultAds = [
-      { id:"d1", status:"approved", category:"🚌 Tours & Excursions", country:"Turkey", city:"Izmir", lat:38.4192, lon:27.1287, title:"VIP Ephesus & Izmir Tour", desc:"Private car with English & Chinese guide • Lifetime Verified", contact:"@Tuncay3615", image:"" },
-      { id:"d2", status:"approved", category:"🚐 Transfer / Car Rental", country:"China", city:"Beijing", lat:39.9042, lon:116.4074, title:"Great Wall Private Transfer", desc:"Direct hotel pickup & English speaking driver", contact:"@Tuncay3615", image:"" },
-      { id:"d3", status:"approved", category:"🏨 Hotel", country:"Italy", city:"Sicily", lat:37.5999, lon:14.0153, title:"Palermo Sea View Boutique Hotel", desc:"Central rooms & coastal boat tours", contact:"@Tuncay3615", image:"" },
-      { id:"d4", status:"approved", category:"🧭 Tour Guide", country:"China", city:"Kunming", lat:25.0389, lon:102.7183, title:"Kunming Stone Forest Local Guide", desc:"Full-day private tour & airport pickup", contact:"@Tuncay3615", image:"" }
-    ];
-
     function startMapPinPick() {
       pickingPinMode = true;
       openTab('map', document.getElementById('nav-map-btn'));
@@ -259,7 +252,6 @@
       document.getElementById('coords-status').textContent = "Exact map coordinates saved! Complete the form below.";
     }
 
-    // Haritada Parmakla Sürükleme (Pan) + İki Parmakla Yakınlaştırma (Pinch-to-Zoom)
     (function setupMapGestures() {
       const box = document.getElementById('map-box');
       const grid = document.getElementById('grid');
@@ -330,7 +322,6 @@
         }
       });
 
-      // Mouse drag & scroll wheel support
       box.addEventListener('mousedown', (e) => {
         if (e.target.closest('.zoom-box, .ad-dot, .pin-popup, .loc-badge, .admin-pill')) return;
         isDragging = true;
@@ -616,17 +607,21 @@
     }
 
     function getApprovedAds() {
-      const dbApproved = Object.entries(allRecords)
+      return Object.entries(allRecords)
         .map(([id, val]) => ({ id, ...val }))
         .filter(item => item && item.title && item.status === "approved")
         .reverse();
-      return [...dbApproved, ...defaultAds];
     }
 
     function renderPublicAds() {
       const approved = getApprovedAds();
       const list = document.getElementById('all-ads-list');
       list.innerHTML = `<div class="card"><h3><span>🌍 Global Lifetime Listings</span><span class="tag green">${approved.length} Active Forever</span></h3><p>Hotels, Motels, Guesthouses, Guides & Tours worldwide.</p></div>`;
+
+      if (!approved.length) {
+        list.innerHTML += `<div class="card"><p>No active listings yet. Be the first to pin your business on the World Map!</p></div>`;
+        return;
+      }
 
       approved.forEach(a => {
         const imgTag = a.image ? `<img src="${a.image}" class="ad-photo" />` : '';
